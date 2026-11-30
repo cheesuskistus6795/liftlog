@@ -1,5 +1,5 @@
 "use strict";
-/* Plane 1, sections 1 and 2: splits and the cycle. The app prescribes nothing: any splits, any order, any length. */
+/* Plane 1, splits and the cycle. The app prescribes nothing: any splits, any order, any length. */
 const SAVE_FAILED='Saving failed. Your latest changes are not stored.';
 const change=(fn,msg)=>{const ok=commit(fn);render();if(!ok)toast(tx(SAVE_FAILED));else if(msg)toast(msg)};
 /* asks only if something would be lost */
@@ -24,11 +24,11 @@ function nameField(el,old,set){
   if(!commit(()=>set(v))){toast(tx(SAVE_FAILED));el.value=old()}
   showWarn()}
 
-const STEPS=['Split','Cycle','Exercises'];
+const STEPS=['Split','Cycle'];
 const steps=()=>`<div class="steps" role="group" aria-label="${tx('Plan')}">${STEPS.map((s,i)=>`<button data-step="${i+1}" aria-pressed="${S.step===i+1}"><small>${i+1}</small>${tx(s)}</button>`).join('')}</div>`;
 const next=n=>`<button class="finish" data-step="${n}">${tx('Next:')} ${tx(STEPS[n-1])}</button>`;
 const btn=(a,id,label,sign,off)=>`<button class="mini" data-c="${a}" data-id="${id}" aria-label="${esc(label)}"${off?' disabled':''}>${sign}</button>`;
-const planHTML=()=>steps()+[splitsHTML,cycleHTML,exercisesHTML][S.step-1]();
+const planHTML=()=>steps()+[splitsHTML,cycleHTML][S.step-1]();
 function splitsHTML(){
   return S.splits.map(p=>{const nm=L10(p.name);return `<div class="line"><input class="txt" data-cf="name" data-id="${p.id}" maxlength="60" value="${esc(nm)}" aria-label="${tx('Name of the split')}">${btn('delsplit',p.id,`${tx('Delete')}: ${nm}`,'✕')}</div>`}).join('')
    +`<button class="wide" data-c="addsplit">+ ${tx('New split')}</button>${S.splits.length?next(2):''}`}
@@ -37,7 +37,7 @@ function cycleHTML(){
   return `<p class="meta">${n?`${t} ${tx('workouts in')} ${n} ${tx('days')}`:tx('Add the first day below.')}</p>
   ${S.cycle.map((c,i)=>`<div class="line"><span class="no">${i+1}</span><select class="txt" data-cf="day" data-id="${c.id}" aria-label="${tx('Day')} ${i+1}"><option value=""${c.split?'':' selected'}>${tx('Rest day')}</option>${S.splits.map(p=>`<option value="${p.id}"${c.split===p.id?' selected':''}>${esc(c.split===p.id?dayLabel(c):L10(p.name))}</option>`).join('')}</select>
    ${btn('up',c.id,`${tx('Day')} ${i+1}: ${tx('move up')}`,'▲',!i)}${btn('down',c.id,`${tx('Day')} ${i+1}: ${tx('move down')}`,'▼',i===n-1)}${btn('delday',c.id,`${tx('Day')} ${i+1}: ${tx('Delete')}`,'✕')}</div>`).join('')}
-  <p class="meta">${tx('Add a day:')}</p><div class="chips">${S.splits.map(p=>`<button class="chip" data-c="addday" data-id="${p.id}">+ ${esc(L10(p.name))}</button>`).join('')}<button class="chip" data-c="addday" data-id="">+ ${tx('Rest day')}</button></div>${t?next(3):''}`}
+  <p class="meta">${tx('Add a day:')}</p><div class="chips">${S.splits.map(p=>`<button class="chip" data-c="addday" data-id="${p.id}">+ ${esc(L10(p.name))}</button>`).join('')}<button class="chip" data-c="addday" data-id="">+ ${tx('Rest day')}</button></div>${t?`<button class="finish" data-sec="2">${tx('Next:')} ${tx('Exercises')}</button>`:''}`}
 const lossOf=id=>{const c=dayOf(id);return c.slots.length>0||hasValues([id])};
 const LOSS='The exercises and entered values of this session will be removed.';
 function cycleClick(a,id){

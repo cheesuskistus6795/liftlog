@@ -1,0 +1,95 @@
+"use strict";
+/* Plane 2, section 1: the machines of your gym. One machine can hold several exercises.
+   GEAR is the list to choose from; S.devices holds the chosen ones as editable copies plus own machines. */
+const GEAR=[
+ ['g-egym-chest','eGym Chest Press','eGym Brustpresse','Presse pectorale eGym','m',['epress']],
+ ['g-d4','Chest Press (D4)','Brustpresse (D4)','Développé assis (D4)','m',['d4']],
+ ['g-d8','Incline Chest Press (D8)','Schrägbankpresse (D8)','Développé incliné (D8)','m',['d8']],
+ ['g-chest','Chest Press Machine','Brustpresse (Maschine)','Presse pectorale','m',['seated-chest-press-machine']],
+ ['g-fly','Fly Machine','Fly-Maschine','Machine papillon','m',['fly','rfly']],
+ ['g-lat2','Lateral Raise Machine','Seitenheben-Maschine','Machine élévations latérales','m',['lat2']],
+ ['g-assist','Assisted Dip / Pull-up Machine','Dip- und Klimmzug-Maschine','Machine dips et tractions','m',['assisted-dip-machine','assisted-pull-up-machine']],
+ ['g-b4','Row Machine (B4)','Rudermaschine (B4)','Machine à ramer (B4)','m',['b4']],
+ ['g-ebic','eGym Biceps Curl','eGym Bizeps','eGym curl biceps','m',['ebic']],
+ ['g-back','Back Extension','Rückenstrecker','Banc à lombaires','m',['lowb','back-extension-machine']],
+ ['g-cable','Cable Station','Kabelzug','Poulie','c',['trih','trib','cbic','neck','cable-chest-press','cable-fly','cable-lateral-raise','cable-face-pull','cable-rear-delt-fly','cable-kickback','cable-pull-through','cable-adduction','cable-abduction','cable-crunch']],
+ ['g-latpd','Lat Pulldown','Latzug','Tirage vertical','c',['latpd']],
+ ['g-crow','Cable Row','Ruderzug','Rowing poulie','c',['crow']],
+ ['g-kick','Glute Kickback Machine','Kickback-Maschine','Machine kickback fessiers','m',['kick']],
+ ['g-lpress','Leg Press','Beinpresse','Presse à cuisses','m',['lpress','leg-press-calf-raise']],
+ ['g-hack','Hack Squat Machine','Hackenschmidt-Maschine','Hack squat','m',['hack-squat-machine']],
+ ['g-lcurl','Leg Curl','Beincurl-Maschine','Machine curl jambes','m',['lcurl']],
+ ['g-lext','Leg Extension','Beinstrecker','Extension des jambes','m',['lext']],
+ ['g-thrust','eGym Hip Thrust','eGym Hip Thrust','eGym hip thrust','m',['thrust']],
+ ['g-calf','Calf Machine','Waden-Maschine','Machine à mollets','m',['calfm']],
+ ['g-scalf','Seated Calf Machine','Wadenmaschine sitzend','Mollets assis','m',['seated-calf-raise']],
+ ['g-addu','Hip Adductor','Adduktoren-Maschine','Machine adducteurs','m',['addu']],
+ ['g-abdu','Hip Abductor','Abduktoren-Maschine','Machine abducteurs','m',['abdu']],
+ ['g-crunch','Crunch Machine','Crunch-Maschine','Machine à crunchs','m',['machine-crunch']],
+].map(([id,en,de,fr,type,exs])=>({id,name:{en,de,fr},type,exs}));
+const ON_GEAR=new Set(GEAR.flatMap(g=>g.exs));
+/* the listed machines that a set of exercises needs */
+const gearFor=exs=>{const s=new Set(exs);return clone(GEAR.filter(g=>g.exs.some(e=>s.has(e))))};
+const exsOfPlan=d=>[...d.cycle.map(c=>c.slots),...Object.values(d.spare)].flat().map(s=>s.ex);
+const alive=e=>!has(S.own,e)||!S.own[e].gone;
+const devOf=id=>S.devices.find(d=>d.id===id);
+/* What can be chosen, in groups. Own exercises without a machine stay reachable under 'other'. */
+function groups(){
+  const on=new Set(S.devices.flatMap(d=>d.exs)),own=ownIds().filter(i=>!on.has(i)),cat=Object.keys(EX).filter(i=>!ON_GEAR.has(i)&&!on.has(i));
+  const g=S.devices.map(d=>({id:d.id,name:L10(d.name),exs:d.exs.filter(alive)}));
+  g.push({id:'free',name:tx('Free weights'),exs:[...cat.filter(i=>!EX[i].bw),...own.filter(i=>!S.own[i].type&&!S.own[i].bw)]});
+  g.push({id:'body',name:tx('Bodyweight'),exs:[...cat.filter(i=>EX[i].bw),...own.filter(i=>S.own[i].bw)]});
+  const rest=own.filter(i=>S.own[i].type);if(rest.length)g.push({id:'other',name:tx('Other'),exs:rest});
+  return g}
+/* the kind a new own exercise gets, as an index into KINDS */
+const kindFor=g=>g==='free'?2:g==='body'?3:devOf(g)&&devOf(g).type==='c'?1:0;
+function addDevice(id){if(!devOf(id))S.devices.push(clone(GEAR.find(g=>g.id===id)))}
+function newDevice(name,type){const id='dev-'+uid();S.devices.push({id,name:name.trim(),type,exs:[]});return id}
+function delDevice(id){S.devices=S.devices.filter(d=>d.id!==id)}
+function linkEx(id,ex){const d=devOf(id);if(!d.exs.includes(ex))d.exs.push(ex)}
+function unlinkEx(id,ex){const d=devOf(id);d.exs=d.exs.filter(e=>e!==ex)}
+
+/* ---------- user interface ---------- */
+const nEx=n=>`${n} ${tx(n===1?'exercise':'exercises')}`;
+let devOpen='',devAdd=false;
+const SECS=['Devices','Assign','Overview'];
+const secs=()=>`<div class="steps" role="group" aria-label="${tx('Exercises')}">${SECS.map((s,i)=>`<button data-sec="${i+1}" aria-pressed="${S.sec===i+1}"><small>${i+1}</small>${tx(s)}</button>`).join('')}</div>`;
+const exHTML=()=>secs()+[devicesHTML,exercisesHTML,libraryHTML][S.sec-1]();
+const db=(a,id,label,sign,x)=>`<button class="mini" data-d="${a}" data-id="${id}"${x?` data-x="${x}"`:''} aria-label="${esc(label)}">${sign}</button>`;
+function deviceHTML(d){
+  const n=esc(L10(d.name)),exs=d.exs.filter(alive),open=devOpen===d.id;
+  const head=`<button class="dev" data-d="open" data-id="${d.id}" aria-expanded="${open}"><b>${n}</b><small>${nEx(exs.length)}</small></button>`;
+  if(!open)return head;
+  const more=allEx().filter(e=>!d.exs.includes(e.id));
+  return head+`<div class="card"><input class="txt" data-df="name" data-id="${d.id}" maxlength="60" value="${esc(L10(d.name))}" aria-label="${tx('Name of the device')}">
+   ${exs.map(e=>`<div class="line"><span class="grow">${esc(exName(e))}</span>${db('unlink',d.id,`${tx('Remove')}: ${exName(e)}`,'✕',e)}</div>`).join('')||`<p class="meta">${tx('No exercises on this device yet.')}</p>`}
+   <div class="line"><input class="txt" id="devex" maxlength="60" autocomplete="off" placeholder="${tx('New exercise')}" aria-label="${tx('Name of the exercise')}"><button class="mini" data-d="newex" data-id="${d.id}" aria-label="${tx('Create')}">+</button></div>
+   <select class="txt" data-df="link" data-id="${d.id}" aria-label="${tx('Add existing exercise')}"><option value="">${tx('Add existing exercise')}</option>${more.map(e=>`<option value="${e.id}">${esc(e.n)}</option>`).join('')}</select>
+   <div class="acts"><button class="link" data-d="del" data-id="${d.id}" aria-label="${tx('Remove device')}: ${n}">${tx('Remove device')}</button></div></div>`}
+function devicesHTML(){
+  if(devAdd){const free=GEAR.filter(g=>!devOf(g.id));
+    return `<button class="link" data-d="back">‹ ${tx('Back')}</button><h2 class="hd">${tx('Which devices does your gym have?')}</h2>
+     ${free.map(g=>`<button class="dev" data-d="add" data-id="${g.id}"><b>+ ${esc(L10(g.name))}</b><small>${g.exs.map(e=>esc(exName(e))).slice(0,3).join(', ')}${g.exs.length>3?' …':''}</small></button>`).join('')||`<p class="meta">${tx('All listed devices are chosen.')}</p>`}
+     <div class="card"><h3>${tx('Own device')}</h3><div class="own"><input class="txt" id="devname" maxlength="60" autocomplete="off" placeholder="${tx('Name')}" aria-label="${tx('Name of the device')}"><select class="txt" id="devtype" aria-label="${tx('Kind')}"><option value="m">${tx('Machine')}</option><option value="c">${tx('Cable')}</option></select><button class="wide" data-d="new">+ ${tx('Create')}</button></div></div>`}
+  return `<p class="meta">${tx('Free weights and bodyweight need no device.')}</p>${S.devices.map(deviceHTML).join('')||`<p class="empty">${tx('No devices chosen yet.')}</p>`}
+   <button class="finish" data-d="more">+ ${tx('Add device')}</button>`}
+function deviceClick(a,id,x){
+  if(a==='open'){devOpen=devOpen===id?'':id;render()}
+  else if(a==='more'){devAdd=true;render();scrollTo(0,0)}
+  else if(a==='back'){devAdd=false;render();scrollTo(0,0)}
+  else if(a==='add'){const n=L10(GEAR.find(g=>g.id===id).name);change(()=>addDevice(id),n+' ✓')}
+  else if(a==='new'){const n=$('#devname').value,t=$('#devtype').value;
+    if(!okText(n)||n.trim().length>60){toast(tx('Please enter a name.'));return}
+    let made='';if(!commit(()=>{made=newDevice(n,t)})){toast(tx(SAVE_FAILED));showWarn();return}
+    devAdd=false;devOpen=made;render();toast(n.trim()+' ✓')}
+  else if(a==='newex'){const n=$('#devex').value;
+    if(!okText(n)||n.trim().length>60){toast(tx('Please enter a name.'));return}
+    change(()=>linkEx(id,addOwn(n,kindFor(id))),n.trim()+' ✓')}
+  else if(a==='unlink')change(()=>unlinkEx(id,x));
+  else if(a==='del'){const d=devOf(id),u=d.exs.filter(e=>usedIn(e).length);
+    guard(u.length>0||!GEAR.some(g=>g.id===id),`${tx('Remove device')}: ${L10(d.name)}? ${u.length?tx('Its exercises stay in your sessions and in the history, but can no longer be chosen.'):tx('Its own exercises stay under Other.')}`,()=>change(()=>delDevice(id)))}}
+function deviceChange(el){
+  const id=el.dataset.id;
+  if(el.dataset.df==='link'){const v=el.value;if(v)change(()=>linkEx(id,v));return}
+  nameField(el,()=>L10(devOf(id).name),v=>{devOf(id).name=v});
+  const b=$(`.dev[data-id="${id}"] b`);if(b)b.textContent=L10(devOf(id).name)}

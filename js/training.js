@@ -16,7 +16,7 @@ function rowHTML(slot,id,s,i){
 const turned={};let lastMode='g';
 const tkey=slot=>S.pos+':'+slot.id;
 const backBody=(slot,id,n,mode)=>`<div class="fh"><h3>${n}</h3><button class="flipbtn" data-turn="${slot.id}" aria-label="${tx('Back to workout')}: ${n}">↺ ${tx('Workout')}</button></div>
-   <div class="seg2" role="group" aria-label="${tx('History')}: ${n}">${[['g','Graph'],['t','Table']].map(([m,l])=>`<button data-mode="${m}" data-id="${slot.id}" aria-pressed="${m===mode}">${tx(l)}</button>`).join('')}</div>${backHTML(id,mode)}`;
+   <div class="seg2" role="group" aria-label="${tx('History')}: ${n}">${[['g','Graph'],['t','Table']].map(([m,l])=>`<button data-mode="${m}" data-id="${slot.id}" aria-pressed="${m===mode}">${tx(l)}</button>`).join('')}</div>${backHTML(id,mode,slot.id)}`;
 function cardHTML(slot){
   const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)];
   return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}><div class="top"><div><h2>${n}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
@@ -58,3 +58,6 @@ function rollDice(id){
   if(!die||RM){done();return}
   die.classList.add('roll');let k=0;const t=setInterval(()=>{die.innerHTML=dieFace([3,4,5,6,1,2][k++%6])},70);
   setTimeout(()=>{clearInterval(t);die.innerHTML=dieFace(n);setTimeout(done,350)},650)}
+function setMetric(m,id){
+  const slot=slotOf(id),box=$(`.xf[data-slot="${id}"]`);metric=m;showBack(slot,box);
+  box.querySelector(`.xb [data-metric="${m}"]`).focus({preventScroll:true})}

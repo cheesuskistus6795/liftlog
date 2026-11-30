@@ -1,6 +1,6 @@
 "use strict";
 /* Page shell, navigation and events. Add a plane by adding a line to VIEWS. */
-const VIEWS={plan:['Plan',planHTML],ex:['Exercises',libraryHTML],train:['Workout',trainHTML],more:['Menu',moreHTML]};
+const VIEWS={plan:['Plan',planHTML],ex:['Exercises',exHTML],train:['Workout',trainHTML],more:['Menu',moreHTML]};
 const SHELL=`<div id="toast" role="status"></div>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zt"><div class="zin"><div class="zh"><h2 id="zt"></h2><button id="zx" data-zclose></button></div><canvas id="zc" class="fig" width="760" height="760"></canvas></div></div>
 <div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askt"><div class="zin"><p id="askt"></p><div id="askb"></div></div></div>
@@ -60,8 +60,10 @@ function onClick(e){
   if('ans'in d){answer(d.ans);return}
   if(d.zoom){openZoom(d.zoom,d.title);return}
   if(d.turn){turn(d.turn);return}
+  if(d.metric){setMetric(d.metric,d.id);return}
   if(d.mode){setMode(d.mode,d.id);return}
   if('reset'in d){resetPlan();return}
+  if(d.d){deviceClick(d.d,d.id,d.x);return}
   if(d.l){libClick(d.l,d.id);return}
   if(d.roll){rollDice(d.roll);return}
   if('finish'in d){finish();return}
@@ -70,8 +72,9 @@ function onClick(e){
   if(d.c){cycleClick(d.c,d.id);return}
   if(d.p){planClick(d.p,d.id);return}
   if(d.step){S.view='plan';S.step=+d.step;finder=false;scrollTo(0,0)}
-  else if(d.goday){S.view='plan';S.step=3;S.edit=d.goday;finder=false;scrollTo(0,0)}
-  else if(d.view){S.view=d.view;finder=false;scrollTo(0,0)}
+  else if(d.sec){S.view='ex';S.sec=+d.sec;finder=false;devAdd=false;scrollTo(0,0)}
+  else if(d.goday){S.view='ex';S.sec=2;S.edit=d.goday;finder=false;scrollTo(0,0)}
+  else if(d.view){S.view=d.view;finder=false;devAdd=false;scrollTo(0,0)}
   else if(d.day){S.pos=d.day;scrollTo(0,0)}
   else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];
     if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d&&slot.rest)startTimer(slot.rest)}
@@ -87,7 +90,7 @@ function boot(backend){
     if(el.tagName==='INPUT')el.toggleAttribute('aria-invalid',(el.dataset.k==='w'?num:reps)(el.value)===null);
     if(el.hasAttribute('aria-invalid'))el.setAttribute('aria-invalid','true');
     save();showWarn()});
-  document.addEventListener('change',e=>{const el=e.target;if(el.dataset.cf)cycleChange(el);else if(el.dataset.pf)planChange(el)});
+  document.addEventListener('change',e=>{const el=e.target;if(el.dataset.cf)cycleChange(el);else if(el.dataset.pf)planChange(el);else if(el.dataset.df)deviceChange(el)});
   $('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();render()});
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#zoom').hidden)modal('#zoom',false);else if(!$('#ask').hidden)answer('no')});
   startFit();save();render();fit();requestAnimationFrame(loop)}

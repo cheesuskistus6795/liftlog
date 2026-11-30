@@ -137,3 +137,8 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 .grid>.xf:not(.on) .xb{visibility:hidden;transition:visibility 0s .55s}.grid>.xf.on .xa{visibility:hidden;transition:visibility 0s .55s}
 @media (prefers-reduced-motion:reduce){.xi{transition:none}.grid>.xf .xa,.grid>.xf .xb{transition:none!important}}
 .wide+.finish,.chips+.finish{margin-top:12px}
+/* --- devices --- */
+.dev,.alts .dev{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;margin-bottom:8px;color:var(--ink)}.alts .dev{margin:0}
+.dev b{font-weight:600;min-width:0;overflow-wrap:anywhere}.dev small{color:var(--mute);font-size:13px;text-align:right;min-width:0;overflow-wrap:anywhere}.dev[aria-expanded=true]{border-color:var(--accent)}
+.card>.line{margin-top:8px}.grow{flex:1;min-width:0;overflow-wrap:anywhere}#found{max-height:none}
+.seg2.sm button{min-height:40px;font-size:13px;padding:4px 2px}

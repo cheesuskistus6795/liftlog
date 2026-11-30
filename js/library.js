@@ -1,5 +1,5 @@
 "use strict";
-/* Plane 2: your exercises. Filled by Plane 1: whatever a session uses appears here. */
+/* Plane 2, section 3: overview of the chosen exercises and the sessions they are in. */
 const usedIn=ex=>sessions().filter(c=>c.slots.some(s=>s.ex===ex));
 const kindOf=id=>{const x=exOf(id);return tx(x.type==='m'?'Machine':x.type==='c'?'Cable':x.bw?'Bodyweight':'Free weights')};
 /* own exercises that no session uses any more are listed last, so they can be deleted */
@@ -14,6 +14,6 @@ function libCard(id){
    <div class="chips">${u.map(c=>`<button class="chip" data-goday="${c.id}" aria-label="${esc(n)}: ${esc(dayLabel(c))}">${esc(dayLabel(c))}</button>`).join('')}</div>${del}</div>${figHTML(id)}</div></section>`}
 function libraryHTML(){
   const{used,idle}=libraryList();
-  return (used.length?`<div class="grid">${used.map(libCard).join('')}</div>`:`<p class="empty">${tx('Choose exercises in the plan and they appear here.')}</p><button class="finish" data-step="3">${tx('Add exercises')}</button>`)
+  return (used.length?`<div class="grid">${used.map(libCard).join('')}</div>`:`<p class="empty">${tx('Assign exercises to your sessions and they appear here.')}</p><button class="finish" data-sec="2">${tx('Add exercises')}</button>`)
    +(idle.length?`<h2 class="hd">${tx('Not used')}</h2><div class="grid">${idle.map(libCard).join('')}</div>`:'')}
-function libClick(a,id){if(a==='del')ask(`${tx('Delete')}: ${exName(id)}? ${tx('Your history stays.')}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>{S.own[id].gone=true})})}
+function libClick(a,id){if(a==='del')ask(`${tx('Delete')}: ${exName(id)}? ${tx('Your history stays.')}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>{S.own[id].gone=true;for(const d of S.devices)d.exs=d.exs.filter(e=>e!==id)})})}

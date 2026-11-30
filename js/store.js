@@ -1,8 +1,8 @@
 "use strict";
 /* The one shared, versioned data store. Every plane reads and writes through S and save()/commit().
    Rules: never overwrite data we could not read; never report success when a write failed.
-   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). */
-const KEY='fithack.v1',VERSION=3;
+   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. */
+const KEY='fithack.v1',VERSION=4;
 let S=null;
 const Store={
   backend:null,        // localStorage, or a stand-in during tests
@@ -16,9 +16,9 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 /* The default plan. IDs equal those of v1, so an open workout stays open during the move. */
 function defaultPlan(){
   return{splits:DEFAULT_PLAN.map(p=>({id:p.id,name:{...p.name}})),spare:{},
-    cycle:DEFAULT_PLAN.map(p=>({id:p.id,split:p.id,slots:p.slots.map(s=>({id:s.ex,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.rest,alts:[...s.alts]}))})),pos:DEFAULT_PLAN[0].id}}
+    cycle:DEFAULT_PLAN.map(p=>({id:p.id,split:p.id,slots:p.slots.map(s=>({id:s.ex,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.rest,alts:[...s.alts]}))})),pos:DEFAULT_PLAN[0].id,devices:gearFor(DEFAULT_PLAN.flatMap(p=>p.slots.map(s=>s.ex)))}}
 function freshState(){
-  return{v:VERSION,lang:'',view:'train',step:1,edit:'',...defaultPlan(),own:{},done:{},cur:{},saved:[],later:0,
+  return{v:VERSION,lang:'',view:'train',step:1,sec:1,edit:'',...defaultPlan(),own:{},done:{},cur:{},saved:[],later:0,
     hist:SEED.map((h,i)=>({id:'seed-'+i,date:0,seed:true,session:h.session,
       ex:h.ex.map(e=>({id:e.id,sets:e.sets.map(s=>({...s}))}))}))}}
 
@@ -33,11 +33,13 @@ const uniq=a=>new Set(a.map(x=>x.id)).size===a.length;
 const okSlot=s=>isObj(s)&&isKey(s.id)&&isId(s.ex)&&okInt(s.sets,1,20)&&okReps(s.reps)&&okInt(s.rest,0,900)&&Array.isArray(s.alts)&&s.alts.every(isId);
 const okSlots=a=>Array.isArray(a)&&a.every(okSlot)&&uniq(a);
 const okSplit=p=>isObj(p)&&isKey(p.id)&&okName(p.name);
-function okPlan(d){
+function okPlan3(d){
   if(!isObj(d)||!Array.isArray(d.splits)||!Array.isArray(d.cycle)||!d.splits.every(okSplit)||!uniq(d.splits)||!isObj(d.spare))return false;
   const ids=new Set(d.splits.map(p=>p.id));
   return d.cycle.every(c=>isObj(c)&&isKey(c.id)&&(c.split===null||ids.has(c.split))&&okSlots(c.slots))&&uniq(d.cycle)
     &&Object.entries(d.spare).every(([k,a])=>isKey(k)&&okSlots(a))}
+const okDevice=d=>isObj(d)&&isKey(d.id)&&okName(d.name)&&['m','c'].includes(d.type)&&Array.isArray(d.exs)&&d.exs.every(isId)&&new Set(d.exs).size===d.exs.length;
+const okPlan=d=>okPlan3(d)&&Array.isArray(d.devices)&&d.devices.every(okDevice)&&uniq(d.devices);
 /* plans written by v2: slots sit in the split */
 const okPlan2=d=>isObj(d)&&Array.isArray(d.splits)&&Array.isArray(d.cycle)&&d.splits.every(p=>okSplit(p)&&okSlots(p.slots))&&uniq(d.splits)
   &&d.cycle.every(c=>isObj(c)&&isKey(c.id)&&(c.split===null||d.splits.some(p=>p.id===c.split)))&&uniq(d.cycle);
@@ -46,13 +48,17 @@ function planFrom2(d){
   const of=id=>clone(d.splits.find(p=>p.id===id).slots),spare={};
   for(const p of d.splits)if(p.slots.length&&!d.cycle.some(c=>c.split===p.id))spare[p.id]=clone(p.slots);
   return{splits:d.splits.map(p=>({id:p.id,name:p.name})),spare,cycle:d.cycle.map(c=>({id:c.id,split:c.split,slots:c.split?of(c.split):[]})),pos:d.pos}}
+/* any older plan as a v4 plan: the machines its exercises need are already chosen */
+const planOk=(v,d)=>(v===2?okPlan2:v===3?okPlan3:okPlan)(d);
+function planUp(v,d){const p=v===2?planFrom2(d):d;return v<4?{...p,devices:gearFor(exsOfPlan(p))}:p}
 const okOwn=o=>isObj(o)&&Object.entries(o).every(([k,e])=>/^own-/.test(k)&&isKey(k)&&isObj(e)&&okText(e.name)&&['','m','c'].includes(e.type)&&typeof e.bw==='boolean');
 /* copy only known fields */
 const cleanName=n=>isObj(n)?{en:n.en,de:n.de,fr:n.fr}:n;
 const cleanSlots=a=>a.map(s=>({id:s.id,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.rest,alts:[...s.alts]}));
 const cleanPlan=d=>({splits:d.splits.map(p=>({id:p.id,name:cleanName(p.name)})),
   spare:Object.fromEntries(Object.entries(d.spare).map(([k,a])=>[k,cleanSlots(a)])),
-  cycle:d.cycle.map(c=>({id:c.id,split:c.split,slots:cleanSlots(c.slots)})),pos:d.cycle.some(c=>c.id===d.pos)?d.pos:''});
+  cycle:d.cycle.map(c=>({id:c.id,split:c.split,slots:cleanSlots(c.slots)})),pos:d.cycle.some(c=>c.id===d.pos)?d.pos:'',
+  devices:d.devices.map(x=>({id:x.id,name:cleanName(x.name),type:x.type,exs:[...x.exs]}))});
 const cleanOwn=o=>Object.fromEntries(Object.entries(o).map(([k,e])=>[k,{name:e.name,type:e.type,bw:e.bw,gone:!!e.gone}]));
 const validSet=s=>isObj(s)&&['w','a','r'].every(k=>typeof s[k]==='string');
 function validState(d){
@@ -60,14 +66,16 @@ function validState(d){
     &&d.hist.every(h=>isObj(h)&&typeof h.session==='string'&&typeof h.date==='number'&&(h.name===undefined||okName(h.name))&&Array.isArray(h.ex)
       &&h.ex.every(e=>isObj(e)&&typeof e.id==='string'&&Array.isArray(e.sets)&&e.sets.every(validSet)))
     &&Object.values(d.cur).every(c=>isObj(c)&&Object.values(c).every(e=>isObj(e)&&Array.isArray(e.sets)&&e.sets.every(validSet)))
-    &&(d.v<2||((d.v===2?okPlan2(d):okPlan(d))&&okOwn(d.own)))}
+    &&(d.v<2||(planOk(d.v,d)&&okOwn(d.own)))}
 /* Puts raw under its own key and proves it arrived. */
 function keepCopy(k,raw){try{Store.backend.setItem(k,raw);return Store.backend.getItem(k)===raw}catch(e){return false}}
-/* Older data -> v3. History, open workouts, own exercises and saved marks are taken over as they are. */
+/* Older data -> v4. History, open workouts, own exercises and saved marks are taken over as they are. */
 function migrate(d){
-  const n={...freshState(),...d,...(d.v===2?planFrom2(d):defaultPlan()),v:VERSION};
+  const n={...freshState(),...d,...(d.v===1?defaultPlan():planUp(d.v,d)),v:VERSION};
   if(d.v===1&&DEFAULT_PLAN.some(p=>p.id===d.session))n.pos=d.session;
-  delete n.session;delete n.hv;n.edit='';return n}
+  delete n.session;delete n.hv;n.edit='';
+  if(n.step===3){n.step=1;if(n.view==='plan'){n.view='ex';n.sec=2}}
+  return n}
 function fixPos(){
   const t=S.cycle.filter(c=>c.split);
   if(!t.some(c=>c.id===S.pos))S.pos=t.length?t[0].id:'';
@@ -83,7 +91,7 @@ function load(backend){
     let d=null;try{d=JSON.parse(raw)}catch(e){}
     if(isObj(d)&&d.v>VERSION){Store.problem='newer';Store.locked=true}
     else if(d&&d.v===VERSION&&validState(d))S=Object.assign(S,d);
-    else if(d&&(d.v===1||d.v===2)&&validState(d)){
+    else if(d&&(d.v>=1&&d.v<VERSION)&&validState(d)){
       S=migrate(d);
       if(!keepCopy(KEY+'.before-v'+VERSION,raw)){Store.problem='move';Store.locked=true}
     }else{
@@ -96,7 +104,7 @@ function load(backend){
   if(!Number.isFinite(S.later))S.later=0;
   if(!isObj(S.done))S.done={};
   if(!['plan','ex','train','more'].includes(S.view))S.view='train';
-  if(![1,2,3].includes(S.step))S.step=1;
+  if(![1,2].includes(S.step))S.step=1;if(![1,2,3].includes(S.sec))S.sec=1;
   if(!['en','de','fr'].includes(S.lang))S.lang=/^de/i.test(navigator.language)?'de':/^fr/i.test(navigator.language)?'fr':'en';
   fixPos();
 }
