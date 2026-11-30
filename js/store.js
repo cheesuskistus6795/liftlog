@@ -1,8 +1,8 @@
 "use strict";
 /* The one shared, versioned data store. Every plane reads and writes through S and save()/commit().
    Rules: never overwrite data we could not read; never report success when a write failed.
-   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. */
-const KEY='fithack.v1',VERSION=4;
+   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. */
+const KEY='fithack.v1',VERSION=5;
 let S=null;
 const Store={
   backend:null,        // localStorage, or a stand-in during tests
@@ -18,7 +18,7 @@ function defaultPlan(){
   return{splits:DEFAULT_PLAN.map(p=>({id:p.id,name:{...p.name}})),spare:{},
     cycle:DEFAULT_PLAN.map(p=>({id:p.id,split:p.id,slots:p.slots.map(s=>({id:s.ex,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.rest,alts:[...s.alts]}))})),pos:DEFAULT_PLAN[0].id,devices:gearFor(DEFAULT_PLAN.flatMap(p=>p.slots.map(s=>s.ex)))}}
 function freshState(){
-  return{v:VERSION,lang:'',view:'train',step:1,sec:1,edit:'',...defaultPlan(),own:{},done:{},cur:{},saved:[],later:0,
+  return{v:VERSION,lang:'',view:'train',step:1,sec:1,edit:'',...defaultPlan(),own:{},muscle:{},done:{},cur:{},saved:[],later:0,
     hist:SEED.map((h,i)=>({id:'seed-'+i,date:0,seed:true,session:h.session,
       ex:h.ex.map(e=>({id:e.id,sets:e.sets.map(s=>({...s}))}))}))}}
 
@@ -66,15 +66,14 @@ function validState(d){
     &&d.hist.every(h=>isObj(h)&&typeof h.session==='string'&&typeof h.date==='number'&&(h.name===undefined||okName(h.name))&&Array.isArray(h.ex)
       &&h.ex.every(e=>isObj(e)&&typeof e.id==='string'&&Array.isArray(e.sets)&&e.sets.every(validSet)))
     &&Object.values(d.cur).every(c=>isObj(c)&&Object.values(c).every(e=>isObj(e)&&Array.isArray(e.sets)&&e.sets.every(validSet)))
-    &&(d.v<2||(planOk(d.v,d)&&okOwn(d.own)))}
+    &&(d.v<2||(planOk(d.v,d)&&okOwn(d.own)&&(d.v<5||okMuscle(d.muscle))))}
 /* Puts raw under its own key and proves it arrived. */
 function keepCopy(k,raw){try{Store.backend.setItem(k,raw);return Store.backend.getItem(k)===raw}catch(e){return false}}
-/* Older data -> v4. History, open workouts, own exercises and saved marks are taken over as they are. */
+/* Older data -> v5. History, open workouts, own exercises and saved marks are taken over as they are. */
 function migrate(d){
-  const n={...freshState(),...d,...(d.v===1?defaultPlan():planUp(d.v,d)),v:VERSION};
+  const n={...freshState(),...d,...(d.v===1?defaultPlan():planUp(d.v,d)),v:VERSION,muscle:{}};
   if(d.v===1&&DEFAULT_PLAN.some(p=>p.id===d.session))n.pos=d.session;
-  delete n.session;delete n.hv;n.edit='';
-  if(n.step===3){n.step=1;if(n.view==='plan'){n.view='ex';n.sec=2}}
+  delete n.session;delete n.hv;n.edit='';if(n.step===3&&n.view==='plan')n.view='ex';n.step=n.sec=1;
   return n}
 function fixPos(){
   const t=S.cycle.filter(c=>c.split);
@@ -92,7 +91,7 @@ function load(backend){
     if(isObj(d)&&d.v>VERSION){Store.problem='newer';Store.locked=true}
     else if(d&&d.v===VERSION&&validState(d))S=Object.assign(S,d);
     else if(d&&(d.v>=1&&d.v<VERSION)&&validState(d)){
-      S=migrate(d);
+      S=migrate(d);dropUntouched();
       if(!keepCopy(KEY+'.before-v'+VERSION,raw)){Store.problem='move';Store.locked=true}
     }else{
       Store.problem='corrupt';
@@ -104,7 +103,7 @@ function load(backend){
   if(!Number.isFinite(S.later))S.later=0;
   if(!isObj(S.done))S.done={};
   if(!['plan','ex','train','more'].includes(S.view))S.view='train';
-  if(![1,2].includes(S.step))S.step=1;if(![1,2,3].includes(S.sec))S.sec=1;
+  if(![1,2].includes(S.step))S.step=1;if(![1,2].includes(S.sec))S.sec=1;
   if(!['en','de','fr'].includes(S.lang))S.lang=/^de/i.test(navigator.language)?'de':/^fr/i.test(navigator.language)?'fr':'en';
   fixPos();
 }

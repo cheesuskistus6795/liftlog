@@ -20,7 +20,7 @@ const backBody=(slot,id,n,mode)=>`<div class="fh"><h3>${n}</h3><button class="fl
 function cardHTML(slot){
   const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)];
   return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}><div class="top"><div><h2>${n}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
-   <p class="meta">${en.sets.length} × ${slot.reps} ${tx('reps')} · ${tx('rest')} ${slot.rest}s</p>
+   <p class="meta">${tx(muscleOf(id))} · ${tx('rest')} ${slot.rest}s</p>
    <button class="dbtn" data-roll="${slot.id}" aria-label="${tx('Roll the dice')}: ${n}"><span class="die" data-die="${slot.id}">${dieFace(en.dice||5)}</span><span>${en.dice?`${en.dice} ${tx('sets')}`:tx('Roll the dice')}</span></button></div>${figHTML(id)}</div>
    <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
    <div class="acts"><button class="link" data-add="${slot.id}">${tx('Add set')}</button><button class="link" data-rem="${slot.id}">${tx('Remove set')}</button>
@@ -47,7 +47,7 @@ function timelineHTML(){
 function trainHTML(){
   if(!S.pos)return `<p class="empty">${tx('Your cycle has no training day yet.')}</p><button class="finish" data-step="2">${tx('Set up cycle')}</button>`;
   const p=curSession();
-  if(!p.slots.length)return timelineHTML()+`<p class="empty">${tx('This session has no exercises yet.')}</p><button class="finish" data-goday="${S.pos}">${tx('Add exercises')}</button>`;
+  if(!p.slots.length)return timelineHTML()+`<p class="empty">${tx('This session has no exercises yet.')}</p><button class="finish" data-sec="1">${tx('Add exercises')}</button>`;
   return timelineHTML()+`<div class="grid">${p.slots.map(cardHTML).join('')}</div><button class="finish" data-finish>${tx('Finish workout')}</button>`}
 const rolling={};
 function rollDice(id){

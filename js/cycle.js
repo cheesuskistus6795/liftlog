@@ -37,7 +37,7 @@ function cycleHTML(){
   return `<p class="meta">${n?`${t} ${tx('workouts in')} ${n} ${tx('days')}`:tx('Add the first day below.')}</p>
   ${S.cycle.map((c,i)=>`<div class="line"><span class="no">${i+1}</span><select class="txt" data-cf="day" data-id="${c.id}" aria-label="${tx('Day')} ${i+1}"><option value=""${c.split?'':' selected'}>${tx('Rest day')}</option>${S.splits.map(p=>`<option value="${p.id}"${c.split===p.id?' selected':''}>${esc(c.split===p.id?dayLabel(c):L10(p.name))}</option>`).join('')}</select>
    ${btn('up',c.id,`${tx('Day')} ${i+1}: ${tx('move up')}`,'▲',!i)}${btn('down',c.id,`${tx('Day')} ${i+1}: ${tx('move down')}`,'▼',i===n-1)}${btn('delday',c.id,`${tx('Day')} ${i+1}: ${tx('Delete')}`,'✕')}</div>`).join('')}
-  <p class="meta">${tx('Add a day:')}</p><div class="chips">${S.splits.map(p=>`<button class="chip" data-c="addday" data-id="${p.id}">+ ${esc(L10(p.name))}</button>`).join('')}<button class="chip" data-c="addday" data-id="">+ ${tx('Rest day')}</button></div>${t?`<button class="finish" data-sec="2">${tx('Next:')} ${tx('Exercises')}</button>`:''}`}
+  <p class="meta">${tx('Add a day:')}</p><div class="chips">${S.splits.map(p=>`<button class="chip" data-c="addday" data-id="${p.id}">+ ${esc(L10(p.name))}</button>`).join('')}<button class="chip" data-c="addday" data-id="">+ ${tx('Rest day')}</button></div>${t?`<button class="finish" data-sec="1">${tx('Next:')} ${tx('Exercises')}</button>`:''}`}
 const lossOf=id=>{const c=dayOf(id);return c.slots.length>0||hasValues([id])};
 const LOSS='The exercises and entered values of this session will be removed.';
 function cycleClick(a,id){

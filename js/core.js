@@ -44,7 +44,7 @@ const addOnOf=(id,i)=>{const p=prev(id,i);return p&&exOf(id).type?p.a:''};
 /* live values belong to a day of the cycle, so the same split twice keeps its values apart */
 function entry(slot,day){
   day=day||S.pos;const c=S.cur[day]||(S.cur[day]={});
-  return c[slot.id]||(c[slot.id]={alt:null,open:false,sets:Array.from({length:slot.sets},(_,i)=>newSet(addOnOf(slot.ex,i)))})}
+  return c[slot.id]||(c[slot.id]={alt:null,open:false,sets:Array.from({length:startSets(slot.ex)},(_,i)=>newSet(addOnOf(slot.ex,i)))})}
 const activeEx=(slot,en)=>en.alt||slot.ex;
 const defReps=slot=>slot.reps.split('–')[0];
 const filled=s=>s.d||s.w.trim()!==''||s.r.trim()!=='';

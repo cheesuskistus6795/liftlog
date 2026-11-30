@@ -142,3 +142,9 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 .dev b{font-weight:600;min-width:0;overflow-wrap:anywhere}.dev small{color:var(--mute);font-size:13px;text-align:right;min-width:0;overflow-wrap:anywhere}.dev[aria-expanded=true]{border-color:var(--accent)}
 .card>.line{margin-top:8px}.grow{flex:1;min-width:0;overflow-wrap:anywhere}#found{max-height:none}
 .seg2.sm button{min-height:40px;font-size:13px;padding:4px 2px}
+/* --- devices with exercises --- */
+.gh{margin:14px 0 8px}.gh .dev{margin:0;flex:1}.gh .dev b{font:700 21px/1.1 var(--disp)}
+.mus{max-width:100%;min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mute);font:500 15px var(--body);padding:0 8px;margin-top:6px}
+.ex>.chips{margin:10px 0 0}.ex .chip{min-width:44px}.list{display:grid;gap:10px;margin:10px 0}.list .ex{margin:0}.list .line,.ex .top .line{margin:8px 0 0}
+.card .own{margin-top:8px}.txt+.hd,.txt+.grid{margin-top:14px}
+.list{grid-template-columns:minmax(0,1fr)}.ex h2{overflow-wrap:anywhere;hyphens:auto}.txt+.txt,.txt+.chips{margin-top:8px}
