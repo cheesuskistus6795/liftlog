@@ -5,7 +5,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const tx=k=>{const t=Object.prototype.hasOwnProperty.call(TXT,k)&&TXT[k],i={de:0,fr:1}[S.lang];return t&&i!==undefined?t[i]:k};
 const LOC=()=>({de:'de-CH',fr:'fr-CH'}[S.lang]||'en-GB');
 const L10=n=>n[S.lang]||n.en;
-const exName=id=>EX[id]?L10(EX[id].name):id;
+const exName=id=>Object.prototype.hasOwnProperty.call(EX,id)?L10(EX[id].name):id;
 const getPlan=()=>DEFAULT_PLAN;                       // Plane 2 will supply user-built plans here
 const sessionOf=id=>getPlan().find(p=>p.id===id);
 const curSession=()=>sessionOf(S.session);

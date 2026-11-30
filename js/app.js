@@ -5,12 +5,12 @@ const SHELL=`<div id="toast" role="status"></div>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zt"><div class="zin"><div class="zh"><h2 id="zt"></h2><button id="zx" data-zclose></button></div><canvas id="zc" class="fig" width="760" height="760"></canvas></div></div>
 <div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askt"><div class="zin"><p id="askt"></p><div id="askb"></div></div></div>
 <div id="page"><main><header><h1>Lift Log</h1><div class="hr"><nav class="views" id="views"></nav><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header>
-<div id="warn" role="alert" hidden></div><div id="app"></div></main>
+<div id="warn" role="alert" hidden></div><div id="remind" hidden></div><div id="app"></div></main>
 <div id="timer"><div class="in"><div id="tm">0:00</div><div class="lbl" id="tl"></div><button data-t="-15">−15</button><button data-t="15">+15</button><button data-t="0"></button></div></div></div>`;
 const WARN={corrupt:'Saved data could not be read. The original was kept; the app started fresh.',newer:'This data comes from a newer app version. Nothing will be saved here.',blocked:'This browser blocks storage. Nothing will be saved.',full:'Saving failed. Your latest changes are not stored.'};
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',2600)}
 /* a button's identity across re-renders, so keyboard focus survives them */
-const focusSel=el=>el&&el.closest&&el.closest('#app,#views')&&Object.keys(el.dataset).length?el.tagName.toLowerCase()+Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):'';
+const focusSel=el=>el&&el.closest&&el.closest('#app,#views,#remind')&&Object.keys(el.dataset).length?el.tagName.toLowerCase()+Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):'';
 function showWarn(){
   const p=Store.problem,w=$('#warn');let m=p?tx(WARN[p]):'';
   if(p==='corrupt'&&Store.locked)m=tx('Saved data could not be read or backed up. Nothing will be saved, so it is not overwritten.');
@@ -22,7 +22,7 @@ function render(){
   $('#zx').textContent=tx('Close');document.documentElement.lang=S.lang;
   const l=$('#lang');l.value=S.lang;l.setAttribute('aria-label',tx('Language'));
   $('#timer [data-t="0"]').textContent=tx('Skip');if(!$('#timer').classList.contains('on'))$('#tl').textContent=tx('Rest');
-  showWarn();
+  showWarn();showReminder();
   if(sel){const el=$(sel);if(el)el.focus({preventScroll:true})}}
 let back='';
 function modal(id,open){
@@ -43,9 +43,9 @@ function finish(){
   if(r.bad){render();toast(tx('Check the highlighted values first.'));return}
   if(!r.loose){doFinish(false);return}
   ask(`${tx('Sets filled in but not ticked:')} ${r.loose}`,[['with','Save them too'],...(r.done?[['without','Leave them out']]:[]),['no','Keep training']],k=>{if(k!=='no')doFinish(k==='with')})}
-function wipe(){ask(tx('Delete all saved workouts?'),[['yes','Delete all data'],['no','Cancel']],k=>{
-  if(k!=='yes')return;const h=S.hist,c=S.cur;S.hist=[];S.cur={};
-  if(!save()){S.hist=h;S.cur=c;toast(tx('Saving failed. Your latest changes are not stored.'))}render()})}
+function wipe(){ask(tx('Delete all saved workouts?')+(unsaved()?` ${tx('Not backed up:')} ${unsaved()}`:''),[['yes','Delete all data'],['no','Cancel']],k=>{
+  if(k!=='yes')return;const h=S.hist,c=S.cur,sv=S.saved,lt=S.later;S.hist=[];S.cur={};S.saved=[];S.later=0;
+  if(!save()){S.hist=h;S.cur=c;S.saved=sv;S.later=lt;toast(tx('Saving failed. Your latest changes are not stored.'))}render()})}
 function onClick(e){
   const t=e.target.closest('button');
   if(!t){if(e.target.id==='zoom')modal('#zoom',false);return}
@@ -57,6 +57,7 @@ function onClick(e){
   if('flip'in d){const f=t.closest('.flip'),on=f.classList.toggle('on');f.querySelector('.front').inert=on;f.querySelector('.back').inert=!on;f.querySelector(on?'.back .flipbtn':'.front .flipbtn').focus();return}
   if(d.roll){rollDice(d.roll);return}
   if('finish'in d){finish();return}
+  if(d.bk){backupClick(d.bk);return}
   if('wipe'in d){wipe();return}
   if(d.view){S.view=d.view;scrollTo(0,0)}
   else if(d.sess){S.session=d.sess;scrollTo(0,0)}

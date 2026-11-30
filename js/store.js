@@ -9,7 +9,7 @@ const Store={
   locked:false,        // true = writing would destroy something we could not read
 };
 function freshState(){
-  return{v:VERSION,lang:'',view:'train',hv:'ex',session:DEFAULT_PLAN[0].id,cur:{},
+  return{v:VERSION,lang:'',view:'train',hv:'ex',session:DEFAULT_PLAN[0].id,cur:{},saved:[],later:0,
     hist:SEED.map((h,i)=>({id:'seed-'+i,date:0,seed:true,session:h.session,
       ex:h.ex.map(e=>({id:e.id,sets:e.sets.map(s=>({...s}))}))}))}}
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
@@ -37,6 +37,8 @@ function load(backend){
     }
   }
   if(!DEFAULT_PLAN.some(p=>p.id===S.session))S.session=DEFAULT_PLAN[0].id;
+  if(!Array.isArray(S.saved))S.saved=[];
+  if(!Number.isFinite(S.later))S.later=0;
   if(!['train','history'].includes(S.view))S.view='train';
   if(!['ex','wk'].includes(S.hv))S.hv='ex';
   if(!['en','de','fr'].includes(S.lang))S.lang=/^de/i.test(navigator.language)?'de':/^fr/i.test(navigator.language)?'fr':'en';

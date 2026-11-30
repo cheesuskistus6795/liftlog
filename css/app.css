@@ -105,3 +105,5 @@ html.ph main{padding:10px}html.ph h1{font-size:30px}html.ph .row,html.ph .cols{g
 .row input[aria-invalid=true]{border-color:#ff5c5c;color:#ff8a8a}
 #toast{z-index:30;width:max-content;max-width:calc(var(--vw,100vw) - 24px);text-align:center}
 #timer button{min-height:44px}
+.bk{display:flex;gap:8px;flex-wrap:wrap}.bk button{flex:1;min-height:44px;border:1.5px solid var(--accent);background:none;color:var(--accent);border-radius:8px;padding:8px 12px;font-weight:600}.bk button:disabled{border-color:var(--line);color:var(--mute);cursor:default}
+#remind{border:1.5px solid var(--accent);border-radius:10px;padding:12px;margin-bottom:12px}#remind p{margin:0 0 8px}

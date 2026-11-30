@@ -65,5 +65,22 @@ const TXT={
  "Saved data could not be read. The original was kept; the app started fresh.":["Gespeicherte Daten waren unlesbar. Das Original wurde aufbewahrt, die App startet neu.","Données illisibles. L'original est conservé, l'app repart à zéro."],
  "Saved data could not be read or backed up. Nothing will be saved, so it is not overwritten.":["Gespeicherte Daten konnten weder gelesen noch gesichert werden. Es wird nichts gespeichert, damit sie nicht überschrieben werden.","Données ni lisibles ni sauvegardables. Rien ne sera enregistré pour ne pas les écraser."],
  "This data comes from a newer app version. Nothing will be saved here.":["Diese Daten stammen aus einer neueren App-Version. Hier wird nichts gespeichert.","Ces données viennent d'une version plus récente. Rien ne sera enregistré ici."],
- "This browser blocks storage. Nothing will be saved.":["Dieser Browser blockiert den Speicher. Es wird nichts gespeichert.","Ce navigateur bloque le stockage. Rien ne sera enregistré."]
+ "This browser blocks storage. Nothing will be saved.":["Dieser Browser blockiert den Speicher. Es wird nichts gespeichert.","Ce navigateur bloque le stockage. Rien ne sera enregistré."],
+ "Back up":["Sichern","Sauvegarder"],
+ "Back up now":["Jetzt sichern","Sauvegarder maintenant"],
+ "Restore":["Wiederherstellen","Restaurer"],
+ "Later":["Später","Plus tard"],
+ "No":["Nein","Non"],
+ "Yes, saved":["Ja, gespeichert","Oui, enregistré"],
+ "Not backed up:":["Noch nicht gesichert:","Non sauvegardées :"],
+ "Workouts without a backup:":["Trainings ohne Sicherung:","Séances sans sauvegarde :"],
+ "Is the backup file saved?":["Ist die Sicherungsdatei gespeichert?","Le fichier de sauvegarde est-il enregistré ?"],
+ "Backup noted.":["Sicherung vermerkt.","Sauvegarde notée."],
+ "This is not a valid backup. Nothing was changed.":["Das ist keine gültige Sicherung. Es wurde nichts geändert.","Ce n'est pas une sauvegarde valide. Rien n'a été modifié."],
+ "This backup comes from a newer app version.":["Diese Sicherung stammt aus einer neueren App-Version.","Cette sauvegarde vient d'une version plus récente."],
+ "Everything in this backup is already here.":["Alles aus dieser Sicherung ist schon da.","Tout le contenu de cette sauvegarde est déjà là."],
+ "New workouts in this backup:":["Neue Trainings in dieser Sicherung:","Nouvelles séances dans cette sauvegarde :"],
+ "Existing ones stay.":["Vorhandene bleiben.","Les séances existantes restent."],
+ "Saving failed. Nothing was restored.":["Speichern fehlgeschlagen. Es wurde nichts wiederhergestellt.","Échec de l'enregistrement. Rien n'a été restauré."],
+ "Restored:":["Wiederhergestellt:","Restaurées :"]
 };

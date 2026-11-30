@@ -33,8 +33,8 @@ function histGroups(){
   groups.push({session:'',ids:[...by.keys()].filter(i=>!seen.has(i))});
   return{by,groups:groups.filter(g=>g.ids.length)}}
 function histHTML(){
-  if(!S.hist.length)return `<p class="empty">${tx('No workouts saved yet. Finish a session and it shows up here.')}</p>`;
-  const seg=`<div class="views seg">${[['ex','By exercise'],['wk','By workout']].map(([k,l])=>`<button data-hv="${k}" aria-pressed="${S.hv===k}">${tx(l)}</button>`).join('')}</div>`;
+  if(!S.hist.length)return backupBar()+`<p class="empty">${tx('No workouts saved yet. Finish a session and it shows up here.')}</p>`;
+  const seg=backupBar()+`<div class="views seg">${[['ex','By exercise'],['wk','By workout']].map(([k,l])=>`<button data-hv="${k}" aria-pressed="${S.hv===k}">${tx(l)}</button>`).join('')}</div>`;
   if(S.hv==='ex'){const{by,groups}=histGroups();
     return seg+groups.map(g=>`<h2 class="hd">${g.session?sessName(g.session):tx('Other')}</h2><div class="grid">${g.ids.map(i=>histCard(i,by.get(i))).join('')}</div>`).join('')}
   return seg+S.hist.slice().reverse().map(h=>`<div class="hist"><h3>${sessName(h.session)}<span>${h.seed?tx('From your notes'):new Date(h.date).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</span></h3>
