@@ -33,6 +33,7 @@ function rig(P){
     const l=ik(J['i'+N],[F[0],F[1],F[2]*s],TH,SK,[Kp[0],Kp[1],Kp[2]*s]);J['k'+N]=l[0];J['a'+N]=l[1];J.err=Math.max(J.err,l[2]);
     J['t'+N]=vadd(l[1],[Math.cos(fp)*FT,-Math.sin(fp)*FT,0]);
   }
+  if(P.roll){const r=P.roll*D2R,c=Math.cos(r),s=Math.sin(r),o=P.ry||0,turn=(v,y0)=>[v[0],y0+(v[1]-y0)*c+v[2]*s,-(v[1]-y0)*s+v[2]*c];for(const k in J)if(Array.isArray(J[k]))J[k]=turn(J[k],k==='u'||k==='n'?0:o)}
   J.wM=vmul(vadd(J.wR,J.wL),.5);J.aM=vmul(vadd(J.aR,J.aL),.5);
   return J}
 

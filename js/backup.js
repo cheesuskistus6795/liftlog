@@ -26,7 +26,7 @@ function parseBackup(text){
       for(const s of e.sets)if(!validSet(s)||num(s.w)===null||num(s.a)===null||reps(s.r)===null)return{error:'bad'};
       ex.push({id:e.id,sets:e.sets.map(s=>({w:s.w,a:s.a,r:s.r}))})}
     hist.push({id:h.id,date:h.date,session:h.session,...(h.name===undefined?{}:{name:cleanName(h.name)}),ex})}
-  return{hist,own:d.v>1?cleanOwn(d.own):{},muscle:{...d.muscle},plan:d.v>1?cleanPlan(planUp(d.v,d.plan)):null}}
+  return{hist:d.v<7?aliHist(hist):hist,own:d.v>1?cleanOwn(d.own):{},muscle:aliMuscle(d.muscle||{}),plan:d.v>1?cleanPlan(planUp(d.v,d.plan)):null}}
 const newOnes=hist=>{const k=new Set(S.hist.map(h=>h.id));return hist.filter(h=>!k.has(h.id))};
 const samePlan=p=>{const s=x=>JSON.stringify([x.splits,x.cycle,x.spare,x.devices]);return s(p)===s(cleanPlan(S))};
 /* Adds missing workouts and the own exercises they need. With plan, also replaces splits and cycle.

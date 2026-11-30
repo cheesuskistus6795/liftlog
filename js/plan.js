@@ -10,7 +10,7 @@ const DEFAULT_PLAN=[
   {"ex":"d4","sets":3,"reps":"10","rest":90,"alts":["epress","cable-chest-press","dumbbell-bench-press"]},
   {"ex":"lat2","sets":3,"reps":"10","rest":60,"alts":["dumbbell-lateral-raise","cable-lateral-raise","band-lateral-raise"]},
   {"ex":"trib","sets":3,"reps":"10","rest":60,"alts":["trih","overhead-dumbbell-extension","close-grip-push-ups"]},
-  {"ex":"fly","sets":3,"reps":"10","rest":60,"alts":["cable-fly","dumbbell-fly","push-ups"]}
+  {"ex":"fly","sets":3,"reps":"10","rest":60,"alts":["cable-fly","dumbbell-fly","pushups"]}
 ]},
 {id:"pull",name:{"en":"Pull","de":"Pull","fr":"Pull"},slots:[
   {"ex":"pullup","sets":3,"reps":"10","rest":90,"alts":["latpd","assisted-pull-up-machine","band-assisted-pull-up"]},
@@ -34,7 +34,7 @@ const DEFAULT_PLAN=[
   {"ex":"lext","sets":3,"reps":"10","rest":60,"alts":["sissy-squat","bulgarian-split-squat","step-ups"]},
   {"ex":"addu","sets":3,"reps":"10","rest":60,"alts":["cable-adduction","sumo-squat","copenhagen-plank"]},
   {"ex":"abdu","sets":3,"reps":"10","rest":60,"alts":["cable-abduction","band-lateral-walk","side-lying-leg-raise"]},
-  {"ex":"lraise","sets":3,"reps":"25","rest":45,"alts":["hanging-knee-raise","captain-s-chair-leg-raise","lying-leg-raise"]},
+  {"ex":"lraise","sets":3,"reps":"25","rest":45,"alts":["hanging-knee-raise","lying-leg-raise"]},
   {"ex":"wheel","sets":3,"reps":"10","rest":45,"alts":["plank","cable-crunch","hanging-knee-raise"]},
   {"ex":"crunch","sets":3,"reps":"15","rest":45,"alts":["cable-crunch","bicycle-crunch","machine-crunch"]}
 ]}

@@ -3,7 +3,7 @@
    type: m = machine add-on plates, c = cable add-on plate; bw = bodyweight; scene = 3D animation. */
 const ADDON={m:[2.3,4.5,6.8],c:[2]};
 const EX={
- "pushups":{"name":{"en":"Push-ups (warm-up)","de":"Liegestütze (Aufwärmen)","fr":"Pompes (échauffement)"},"type":"","bw":true,"scene":"pushup"},
+ "pushups":{"name":{"en":"Push-ups","de":"Liegestütze","fr":"Pompes"},"type":"","bw":true,"scene":"pushup"},
  "epress":{"name":{"en":"eGym Chest Press","de":"eGym Brustpresse","fr":"Presse pectorale eGym"},"type":"m","bw":false,"scene":"cpress"},
  "dips":{"name":{"en":"Dips","de":"Dips","fr":"Dips"},"type":"","bw":true,"scene":"dip"},
  "d8":{"name":{"en":"Incline Chest Press (D8)","de":"Schrägbankpresse (D8)","fr":"Développé incliné (D8)"},"type":"m","bw":false,"scene":"ipress"},
@@ -52,7 +52,6 @@ const EX={
  "band-lateral-raise":{"name":{"en":"Band Lateral Raise","de":"Seitenheben mit Band","fr":"Élévations latérales élastique"},"type":"","bw":true,"scene":"latr"},
  "cable-fly":{"name":{"en":"Cable Fly","de":"Kabel-Fly","fr":"Écartés poulie"},"type":"c","bw":false,"scene":"pec"},
  "dumbbell-fly":{"name":{"en":"Dumbbell Fly","de":"Kurzhantel-Fly","fr":"Écartés haltères"},"type":"","bw":false,"scene":"pec"},
- "push-ups":{"name":{"en":"Push-ups","de":"Liegestütze","fr":"Pompes"},"type":"","bw":true,"scene":"pushup"},
  "assisted-pull-up-machine":{"name":{"en":"Assisted Pull-up Machine","de":"Klimmzug-Maschine (assistiert)","fr":"Machine à tractions assistée"},"type":"m","bw":false,"scene":"pullup"},
  "band-assisted-pull-up":{"name":{"en":"Band-assisted Pull-up","de":"Klimmzug mit Band","fr":"Traction avec élastique"},"type":"","bw":true,"scene":"pullup"},
  "one-arm-dumbbell-row":{"name":{"en":"One-arm Dumbbell Row","de":"Einarmiges Kurzhantelrudern","fr":"Rowing haltère un bras"},"type":"","bw":false,"scene":""},
@@ -70,7 +69,7 @@ const EX={
  "cable-rear-delt-fly":{"name":{"en":"Cable Rear Delt Fly","de":"Hintere Schulter am Kabel","fr":"Oiseau poulie"},"type":"c","bw":false,"scene":"rfly"},
  "dumbbell-rear-delt-raise":{"name":{"en":"Dumbbell Rear Delt Raise","de":"Hintere Schulter (Kurzhantel)","fr":"Oiseau haltères"},"type":"","bw":false,"scene":"rfly"},
  "cable-kickback":{"name":{"en":"Cable Kickback","de":"Kick-backs am Kabel","fr":"Kickback poulie"},"type":"c","bw":false,"scene":"kick"},
- "hip-thrust":{"name":{"en":"Hip Thrust","de":"Hip Thrust","fr":"Hip Thrust"},"type":"","bw":false,"scene":"thrust"},
+ "hip-thrust":{"name":{"en":"Hip Thrust","de":"Hip Thrust","fr":"Hip Thrust"},"type":"","bw":true,"scene":"thrust"},
  "bodyweight-donkey-kick":{"name":{"en":"Bodyweight Donkey Kick","de":"Donkey Kicks (Körpergewicht)","fr":"Donkey kicks (poids du corps)"},"type":"","bw":true,"scene":"kick"},
  "hack-squat-machine":{"name":{"en":"Hack Squat Machine","de":"Hackenschmidt-Maschine","fr":"Hack squat (machine)"},"type":"m","bw":false,"scene":"lpress"},
  "goblet-squat":{"name":{"en":"Goblet Squat","de":"Goblet-Kniebeuge","fr":"Squat goblet"},"type":"","bw":false,"scene":""},
@@ -94,7 +93,6 @@ const EX={
  "band-lateral-walk":{"name":{"en":"Band Lateral Walk","de":"Seitliches Gehen mit Band","fr":"Marche latérale élastique"},"type":"","bw":true,"scene":""},
  "side-lying-leg-raise":{"name":{"en":"Side-lying Leg Raise","de":"Beinheben in Seitenlage","fr":"Relevé de jambe allongé"},"type":"","bw":true,"scene":""},
  "hanging-knee-raise":{"name":{"en":"Hanging Knee Raise","de":"Kniehebe im Hang","fr":"Relevés de genoux suspendu"},"type":"","bw":true,"scene":"legraise"},
- "captain-s-chair-leg-raise":{"name":{"en":"Captain's Chair Leg Raise","de":"Beinheben am Römischen Stuhl","fr":"Relevés de jambes chaise romaine"},"type":"","bw":true,"scene":"legraise"},
  "lying-leg-raise":{"name":{"en":"Lying Leg Raise","de":"Beinheben liegend","fr":"Relevés de jambes allongé"},"type":"","bw":true,"scene":""},
  "plank":{"name":{"en":"Plank","de":"Plank","fr":"Gainage"},"type":"","bw":true,"scene":""},
  "cable-crunch":{"name":{"en":"Cable Crunch","de":"Kabel-Crunch","fr":"Crunch poulie"},"type":"c","bw":false,"scene":"crunch"},
@@ -146,14 +144,26 @@ const EX={
 const VAR_LIST=[
  {ids:['dumbbell-bench-press','incline-dumbbell-press','decline-dumbbell-press'],labels:['flat','incline','decline']},
  {ids:['dumbbell-fly','incline-dumbbell-fly','decline-dumbbell-fly'],labels:['flat','incline','decline']},
- {ids:['barbell-bench-press','incline-barbell-press','decline-barbell-press'],labels:['flat','incline','decline']},
+ {ids:['barbell-bench-press','incline-barbell-press','decline-barbell-press','close-grip-bench-press'],labels:['flat','incline','decline','close']},
  {ids:['cable-fly','cable-fly-up','cable-fly-down'],labels:['middle','upward','downward']},
  {ids:['ezc','sz-underhand-curl'],labels:['overhand','underhand'],title:{en:'EZ-bar Curl',de:'SZ-Stangen-Curl',fr:'Curl barre EZ'}},
  {ids:['sz-preacher-curl','sz-preacher-reverse'],labels:['underhand','overhand']},
- {ids:['cbic','cable-reverse-curl'],labels:['underhand','overhand']},
- {ids:['dumbbell-curl','dumbbell-reverse-curl'],labels:['underhand','overhand']},
+ {ids:['cbic','cable-reverse-curl','cable-hammer-curl'],labels:['underhand','overhand','rope (hammer)'],title:{en:'Cable Curl',de:'Bizeps Seilzug',fr:'Curl poulie'}},
+ {ids:['dumbbell-curl','dumbbell-reverse-curl','hammer-curl'],labels:['underhand','overhand','hammer']},
+ {ids:['pushups','incline-push-ups','decline-push-ups','knee-push-ups','close-grip-push-ups','diamond-push-ups'],labels:['normal','hands raised','feet raised','knees','close','diamond']},
+ {ids:['pullup','band-assisted-pull-up'],labels:['normal','with band']},
+ {ids:['dips','bench-dips'],labels:['bars','bench']},
+ {ids:['trih','trib','rope-pushdown'],labels:['handles','bar','rope'],title:{en:'Triceps Cable',de:'Trizeps Seilzug',fr:'Triceps poulie'}},
+ {ids:['barbell-squat','front-squat'],labels:['back','front']},
+ {ids:['lraise','hanging-knee-raise','lying-leg-raise'],labels:['on the chair','hanging','lying']},
+ {ids:['crunch','bicycle-crunch'],labels:['with twist','bicycle'],title:{en:'Crunches',de:'Crunches',fr:'Crunchs'}},
+ {ids:['hip-thrust','glute-bridge'],labels:['on the bench','on the floor'],title:{en:'Hip Thrust (no device)',de:'Hip Thrust (ohne Gerät)',fr:'Hip thrust (sans appareil)'}},
+ {ids:['trx','trx-row'],labels:['wide (rear delts)','narrow (back)'],title:{en:'TRX Row',de:'TRX-Rudern',fr:'Rowing TRX'}},
 ];
+
 const VARIANTS=Object.fromEntries(VAR_LIST.map(v=>[v.ids[0],v.ids]));
 const VLABELS=Object.fromEntries(VAR_LIST.flatMap(v=>v.ids.map((i,k)=>[i,v.labels[k]])));
 const VTITLE=Object.fromEntries(VAR_LIST.filter(v=>v.title).map(v=>[v.ids[0],v.title]));
 const VBASE=Object.fromEntries(VAR_LIST.flatMap(v=>v.ids.map(i=>[i,v.ids[0]])));
+/* Exercises that were the same thing under two names. Their data moves to the one that stays (see store.js). */
+const ALIAS={'push-ups':'pushups','captain-s-chair-leg-raise':'lraise'};

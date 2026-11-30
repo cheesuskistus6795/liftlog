@@ -13,7 +13,7 @@ function delSlot(day,id){const c=dayOf(day);c.slots=c.slots.filter(s=>s.id!==id)
 /* an independent copy: later changes to one session never touch the other */
 function copyFrom(id){const c=editDay();delete S.cur[c.id];c.slots=clone(dayOf(id).slots).map(s=>({...s,id:uid()}))}
 function addOwn(name,kind,muscle){const[type,,bw]=KINDS[kind],id='own-'+uid();S.own[id]={name:name.trim(),type,bw,gone:false};if(muscle)S.muscle[id]=muscle;return id}
-function setMuscle(ex,m){if(MUSCLES.includes(m))for(const v of family(ex))S.muscle[v]=m}
+function setMuscle(ex,m){if(MUSCLES.includes(m)){const old=muscleOf(ex);for(const v of family(ex))if(muscleOf(v)===old)S.muscle[v]=m}}
 /* same split first: Push 2 offers Push 1 as a button, all other sessions are in the list */
 function copyHTML(c){
   const o=sessions().filter(x=>x!==c&&x.slots.length),same=o.filter(x=>x.split===c.split),rest=o.filter(x=>x.split!==c.split);

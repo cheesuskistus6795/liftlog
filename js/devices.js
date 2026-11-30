@@ -12,8 +12,8 @@ const GEAR=[
  ['g-b4','Row Machine (B4)','Rudermaschine (B4)','Machine à ramer (B4)','m',['b4']],
  ['g-ebic','eGym Biceps Curl','eGym Bizeps','eGym curl biceps','m',['ebic']],
  ['g-back','Back Extension','Rückenstrecker','Banc à lombaires','m',['lowb','back-extension-machine']],
- ['g-cable-up','Upper Cable','Oberer Kabelzug','Poulie haute','c',['kneeling-cable-row','straight-arm-pulldown','one-arm-pulldown','trih','trib','rope-pushdown','cable-face-pull','cable-crunch']],
- ['g-cable-low','Lower Cable','Unterer Kabelzug','Poulie basse','c',['cbic','cable-hammer-curl','neck','cable-lateral-raise','cable-front-raise','cable-overhead-extension','one-arm-cable-row','cable-kickback','cable-pull-through','cable-abduction','cable-adduction']],
+ ['g-cable-up','Upper Cable','Oberer Kabelzug','Poulie haute','c',['kneeling-cable-row','straight-arm-pulldown','one-arm-pulldown','trih','cable-face-pull','cable-crunch']],
+ ['g-cable-low','Lower Cable','Unterer Kabelzug','Poulie basse','c',['cbic','neck','cable-lateral-raise','cable-front-raise','cable-overhead-extension','one-arm-cable-row','cable-kickback','cable-pull-through','cable-abduction','cable-adduction']],
  ['g-cable-dual','Dual Cable','Doppelter Kabelzug','Double poulie','c',['cable-fly','cable-chest-press','cable-rear-delt-fly','dual-cable-curl']],
  ['g-latpd','Lat Pulldown','Latzug','Tirage vertical','c',['latpd']],
  ['g-crow','Cable Row','Ruderzug','Rowing poulie','c',['crow']],
@@ -28,8 +28,8 @@ const GEAR=[
  ['g-addu','Hip Adductor','Adduktoren-Maschine','Machine adducteurs','m',['addu']],
  ['g-abdu','Hip Abductor','Abduktoren-Maschine','Machine abducteurs','m',['abdu']],
  ['g-crunch','Crunch Machine','Crunch-Maschine','Machine à crunchs','m',['machine-crunch']],
- ['g-db','Dumbbells','Kurzhantel','Haltères','f',['dumbbell-bench-press','dumbbell-fly','dumbbell-shoulder-press','dumbbell-lateral-raise','dumbbell-front-raise','dumbbell-rear-delt-raise','one-arm-dumbbell-row','dumbbell-shrug','dumbbell-upright-row','dumbbell-curl','hammer-curl','concentration-curl','overhead-dumbbell-extension','dumbbell-kickback','goblet-squat','walking-lunges','bulgarian-split-squat','step-ups','dumbbell-rdl','dumbbell-leg-curl','sumo-squat']],
- ['g-bb','Barbell','Langhantel','Barre','f',['barbell-bench-press','close-grip-bench-press','barbell-overhead-press','barbell-upright-row','barbell-shrug','barbell-row','deadlift','romanian-deadlift','barbell-squat','front-squat','barbell-lunges','good-morning','barbell-hip-thrust','barbell-calf-raise']],
+ ['g-db','Dumbbells','Kurzhantel','Haltères','f',['dumbbell-bench-press','dumbbell-fly','dumbbell-shoulder-press','dumbbell-lateral-raise','dumbbell-front-raise','dumbbell-rear-delt-raise','one-arm-dumbbell-row','dumbbell-shrug','dumbbell-upright-row','dumbbell-curl','concentration-curl','overhead-dumbbell-extension','dumbbell-kickback','goblet-squat','walking-lunges','bulgarian-split-squat','step-ups','dumbbell-rdl','dumbbell-leg-curl','sumo-squat']],
+ ['g-bb','Barbell','Langhantel','Barre','f',['barbell-bench-press','barbell-overhead-press','barbell-upright-row','barbell-shrug','barbell-row','deadlift','romanian-deadlift','barbell-squat','barbell-lunges','good-morning','barbell-hip-thrust','barbell-calf-raise']],
  ['g-sz','EZ-bar','SZ-Stange','Barre EZ','f',['ezc','sz-preacher-curl','sz-skullcrusher','sz-overhead-extension','sz-upright-row']],
 ].map(([id,en,de,fr,type,exs])=>({id,name:{en,de,fr},type,exs}));
 const cardName=ex=>has(VTITLE,ex)?L10(VTITLE[ex]):exName(ex);
@@ -42,7 +42,7 @@ const gearFor=exs=>{const s=new Set(exs),hit=g=>g.exs.some(e=>family(e).some(v=>
 const OLD_CABLE=['trih','trib','cbic','neck','cable-chest-press','cable-fly','cable-lateral-raise','cable-face-pull','cable-rear-delt-fly','cable-kickback','cable-pull-through','cable-adduction','cable-abduction','cable-crunch'];
 function devicesUp(list){
   const out=list.flatMap(d=>{if(d.id!=='g-cable')return[clone(d)];
-    const three=clone(GEAR.filter(g=>CABLES.includes(g.id))),gone=OLD_CABLE.filter(e=>!d.exs.includes(e)),extra=d.exs.filter(e=>!OLD_CABLE.includes(e));
+    const three=clone(GEAR.filter(g=>CABLES.includes(g.id))),gone=OLD_CABLE.filter(e=>!famOf(e).some(v=>d.exs.includes(v))),extra=d.exs.filter(e=>!OLD_CABLE.includes(e));
     for(const g of three)g.exs=g.exs.filter(e=>!gone.includes(e));
     three[0].exs.push(...extra.filter(e=>!three[0].exs.includes(e)));return three});
   for(const g of GEAR)if(g.type==='f'&&!out.some(d=>d.id===g.id))out.push(clone(g));
@@ -52,7 +52,7 @@ const alive=e=>!has(S.own,e)||!S.own[e].gone;
 const devOf=id=>S.devices.find(d=>d.id===id);
 /* What can be chosen, in groups. Own exercises without a machine stay reachable under 'other'. */
 function groups(){
-  const on=new Set(S.devices.flatMap(d=>d.exs)),own=ownIds().filter(i=>!on.has(i)),cat=Object.keys(EX).filter(i=>!ON_GEAR.has(i)&&!on.has(i));
+  const on=new Set(S.devices.flatMap(d=>d.exs)),own=ownIds().filter(i=>!on.has(i)),cat=Object.keys(EX).filter(i=>(!has(VBASE,i)||VBASE[i]===i)&&!ON_GEAR.has(i)&&!on.has(i));
   const g=S.devices.map(d=>({id:d.id,name:L10(d.name),exs:d.exs.filter(e=>alive(e)&&!(has(VBASE,e)&&VBASE[e]!==e&&d.exs.includes(VBASE[e])))}));
   g.push({id:'free',name:tx('Free weights'),exs:[...cat.filter(i=>!EX[i].bw),...own.filter(i=>!S.own[i].type&&!S.own[i].bw)]});
   g.push({id:'body',name:tx('Bodyweight'),exs:[...cat.filter(i=>EX[i].bw),...own.filter(i=>S.own[i].bw)]});
@@ -88,7 +88,7 @@ function exRow(id){
 function editHTML(g){
   const d=devOf(g.id),n=esc(g.name);
   return `<div class="edit">${d?`<input class="txt" data-df="name" data-id="${d.id}" maxlength="60" value="${n}" aria-label="${tx('Name of the device')}">`:''}
-   ${g.exs.map(e=>`<div class="line"><span class="grow">${esc(cardName(e))}</span>${muscleSel(`class="mus" data-pf="muscle" data-id="${e}"`,muscleOf(e),`${cardName(e)}: ${tx('Muscle')}`)}${d?db('unlink',d.id,`${tx('Remove')}: ${cardName(e)}`,'✕',e):''}</div>`).join('')}
+   ${g.exs.map(e=>`<div class="line">${has(S.own,e)?`<input class="txt" data-pf="own" data-id="${e}" maxlength="60" value="${esc(exName(e))}" aria-label="${tx('Name of the exercise')}">`:`<span class="grow">${esc(cardName(e))}</span>`}${muscleSel(`class="mus" data-pf="muscle" data-id="${e}"`,muscleOf(e),`${cardName(e)}: ${tx('Muscle')}`)}${d?db('unlink',d.id,`${tx('Remove')}: ${cardName(e)}`,'✕',e):''}</div>${has(S.own,e)&&!usedFam(e).length?`<button class="link" data-l="del" data-id="${e}" aria-label="${tx('Delete')}: ${esc(exName(e))}">${tx('Delete')}: ${esc(exName(e))}</button>`:''}`).join('')}
    ${d?`<select class="txt" data-df="link" data-id="${d.id}" aria-label="${tx('Add existing exercise')}"><option value="">${tx('Add existing exercise')}</option>${allEx().filter(e=>!d.exs.includes(e.id)&&(!has(VBASE,e.id)||VBASE[e.id]===e.id)).map(e=>`<option value="${e.id}">${esc(e.n)}</option>`).join('')}</select>`:''}
    ${g.id==='other'?'':`<h3>${tx('New exercise')}</h3><div class="own"><input class="txt" id="devex" maxlength="60" autocomplete="off" placeholder="${tx('Name')}" aria-label="${tx('Name of the exercise')}">${muscleSel('class="txt" id="devmus"',g.exs.length?muscleOf(g.exs[0]):'Other',tx('Muscle'))}<button class="wide" data-d="newex" data-id="${g.id}">+ ${tx('Create')}</button></div>`}
    <div class="acts">${d?`<button class="link" data-d="del" data-id="${d.id}" aria-label="${tx('Remove device')}: ${n}">${tx('Remove device')}</button>`:''}</div></div>`}
@@ -102,7 +102,7 @@ let query='';
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 function search(q){
   const w=fold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return shownGroups().map(g=>({...g,exs:g.exs.filter(e=>{const t=fold([g.name,...family(e).map(exName),tx(muscleOf(e))].join(' '));return w.every(x=>t.includes(x))})})).filter(g=>g.exs.length)}
+  return shownGroups().map(g=>({...g,exs:g.exs.filter(e=>{const t=fold([g.name,...cardName(e),...family(e).map(exName),...family(e).map(v=>tx(muscleOf(v)))].join(' '));return w.every(x=>t.includes(x))})})).filter(g=>g.exs.length)}
 function listHTML(){
   if(!fold(query).trim())return shownGroups().map(g=>groupHTML(g)).join('');
   const r=search(query),seen=new Set();

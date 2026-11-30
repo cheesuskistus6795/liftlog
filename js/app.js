@@ -68,7 +68,8 @@ function onClick(e){
   if(d.mode){setMode(d.mode,d.id);return}
   if('reset'in d){resetPlan();return}
   if(d.d){deviceClick(d.d,d.id,d.x);return}
-  if('f'in d){fSplit=d.f;fOrder=false;render();return}
+  if(d.m){const s=fSplit?mShut:mOpen;if(!s.delete(d.m))s.add(d.m);plus={ex:'',split:''};render();return}
+  if('f'in d){fSplit=d.f;mOpen.clear();mShut.clear();plus={ex:'',split:''};fOrder=false;render();return}
   if('no'in d){fNo=+d.no;fOrder=false;render();return}
   if('order'in d){fOrder=true;render();return}
   if(d.l){libClick(d.l,d.id);return}

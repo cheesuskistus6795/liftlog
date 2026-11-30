@@ -168,3 +168,4 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 .edit{padding:10px 0}.edit .line{margin-top:8px}.edit .mus{margin:0;max-width:46%}
 .vers{display:flex;gap:6px;margin:8px 0}.vers button{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:8px;font-weight:600;font-size:15px;padding:4px 2px;overflow-wrap:anywhere}.vers button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .more{margin-left:auto;font-size:22px;min-width:44px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.vers{flex-wrap:wrap}.vers button{flex:1 1 28%}.ord{margin:8px 0 0}.box .boxh+.boxb .copy{margin:8px 0}div.boxh{min-height:56px}
