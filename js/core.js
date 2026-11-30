@@ -12,8 +12,16 @@ const exName=id=>L10(exOf(id).name);
 const getPlan=()=>S.splits;
 const sessionOf=id=>getPlan().find(p=>p.id===id);
 
-/* ---------- cycle: S.pos is the chosen day; its split is what you train now ---------- */
-const splitAt=day=>{const c=S.cycle.find(c=>c.id===day);return c&&c.split?sessionOf(c.split):null};
+/* ---------- cycle: a session is a training day of the cycle; S.pos is the chosen one ---------- */
+const dayOf=id=>S.cycle.find(c=>c.id===id);
+const sessions=()=>S.cycle.filter(c=>c.split);
+/* A split used once keeps its plain name; used several times it is numbered in cycle order: Push 1, Push 2 */
+function dayName(c){
+  const n=sessionOf(c.split).name,same=S.cycle.filter(x=>x.split===c.split);
+  if(same.length<2)return clone(n);
+  const k=' '+(same.indexOf(c)+1);return typeof n==='string'?n+k:{en:n.en+k,de:n.de+k,fr:n.fr+k}}
+const dayLabel=c=>L10(dayName(c));
+const splitAt=day=>{const c=dayOf(day);return c&&c.split?{id:c.split,name:dayName(c),slots:c.slots}:null};
 const curSession=()=>splitAt(S.pos)||{id:'',name:'',slots:[]};
 const slotOf=id=>curSession().slots.find(x=>x.id===id);
 /* the next training day; rests are passed over, the end leads back to the start */
@@ -97,7 +105,7 @@ function finishWorkout(withLoose){
   const now=Date.now();
   return commit(()=>{
     S.hist.push({id:now.toString(36)+rnd(1e6).toString(36),date:now,session:split.id,name:clone(split.name),ex:[...by].map(([id,sets])=>({id,sets}))});
-    delete S.cur[day];dropUntouched();S.done[day]=true;S.view='history';
+    delete S.cur[day];dropUntouched();S.done[day]=true;S.view='train';
     const n=nextDay(day);S.pos=n.id;if(n.wrapped)S.done={}})?'ok':'unsaved'}
 /* kg of a set: stack plus add-on */
 const kg=s=>(+s.w||0)+(+s.a||0);

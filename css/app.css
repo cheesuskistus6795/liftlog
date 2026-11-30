@@ -126,3 +126,14 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three label{font-size:13px;color:var(--mute)}
 .wide{width:100%;min-height:46px;border:1.5px solid var(--accent);background:none;color:var(--accent);border-radius:8px;font-weight:600}.own{display:grid;gap:8px}
 #found{max-height:50vh;overflow-y:auto;margin-bottom:12px}#found button{min-height:44px}
+/* --- three planes, turning cards --- */
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps button{flex:1;min-width:0;min-height:56px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;font:700 19px/1.1 var(--disp);padding:6px 4px}.steps small{display:block;font:500 12px/1.2 var(--body);color:var(--mute)}
+.steps button[aria-pressed=true],.seg2 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.steps button[aria-pressed=true] small{color:inherit}
+#gear{min-width:44px;min-height:40px;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;font-size:18px;padding:0}#gear[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.xf{perspective:1200px;margin-bottom:12px}.grid>.xf{margin:0}.xi{display:grid;grid-template-columns:minmax(0,1fr);transition:transform .55s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}.xf.on .xi{transform:rotateY(180deg)}
+.xa,.xb{grid-area:1/1;min-width:0;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.xb{transform:rotateY(180deg);display:flex;flex-direction:column;min-height:290px;max-height:100%}
+.xb .fh h3{overflow-wrap:anywhere}.xb .tbl{max-height:320px;min-height:120px}.xb .ch{max-height:300px;min-height:150px}
+.seg2{display:flex;gap:6px;margin:4px 0}.seg2 button{flex:1;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:8px;font-weight:600}
+.grid>.xf:not(.on) .xb{visibility:hidden;transition:visibility 0s .55s}.grid>.xf.on .xa{visibility:hidden;transition:visibility 0s .55s}
+@media (prefers-reduced-motion:reduce){.xi{transition:none}.grid>.xf .xa,.grid>.xf .xb{transition:none!important}}
+.wide+.finish,.chips+.finish{margin-top:12px}

@@ -12,16 +12,30 @@ function rowHTML(slot,id,s,i){
    <input inputmode="decimal" autocomplete="off" ${lab('Weight')} ${at} data-k="w" value="${esc(s.w)}" placeholder="${esc((p&&p.w)||(x.bw?'BW':'kg'))}"${inv(num(s.w)===null)}>${sel}
    <input inputmode="numeric" autocomplete="off" ${lab('Reps')} ${at} data-k="r" value="${esc(s.r)}" placeholder="${esc((p&&p.r)||defReps(slot))}"${inv(reps(s.r)===null||(s.d&&!reps(s.r)))}>
    <button class="ok" data-done="${slot.id}:${i}" aria-pressed="${!!s.d}" ${lab('Done')}>${s.d?'✓':''}</button></div>`}
+/* which cards are turned over, and to what: g = graph, t = table. Only for the moment, never saved. */
+const turned={};let lastMode='g';
+const tkey=slot=>S.pos+':'+slot.id;
+const backBody=(slot,id,n,mode)=>`<div class="fh"><h3>${n}</h3><button class="flipbtn" data-turn="${slot.id}" aria-label="${tx('Back to workout')}: ${n}">↺ ${tx('Workout')}</button></div>
+   <div class="seg2" role="group" aria-label="${tx('History')}: ${n}">${[['g','Graph'],['t','Table']].map(([m,l])=>`<button data-mode="${m}" data-id="${slot.id}" aria-pressed="${m===mode}">${tx(l)}</button>`).join('')}</div>${backHTML(id,mode)}`;
 function cardHTML(slot){
-  const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type;
-  const alts=en.open?`<div class="alts">${[...new Set([slot.ex,...slot.alts])].map(a=>`<button data-pick="${slot.id}" data-id="${a}" aria-pressed="${a===id}">${esc(exName(a))}${a===slot.ex?' '+tx('(original)'):''}</button>`).join('')}</div>`:'';
-  const swap=slot.alts.length||en.alt?`<button class="link" data-swap="${slot.id}" aria-expanded="${!!en.open}">${en.open?tx('Close'):tx('Machine taken? Swap')}</button>`:'';
-  return `<section class="ex" data-slot="${slot.id}"><div class="top"><div><h2>${n}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
+  const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)];
+  return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}><div class="top"><div><h2>${n}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
    <p class="meta">${en.sets.length} × ${slot.reps} ${tx('reps')} · ${tx('rest')} ${slot.rest}s</p>
    <button class="dbtn" data-roll="${slot.id}" aria-label="${tx('Roll the dice')}: ${n}"><span class="die" data-die="${slot.id}">${dieFace(en.dice||5)}</span><span>${en.dice?`${en.dice} ${tx('sets')}`:tx('Roll the dice')}</span></button></div>${figHTML(id)}</div>
    <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
    <div class="acts"><button class="link" data-add="${slot.id}">${tx('Add set')}</button><button class="link" data-rem="${slot.id}">${tx('Remove set')}</button>
-   ${swap}</div>${alts}</section>`}
+   <button class="link" data-turn="${slot.id}" aria-label="${tx('History')}: ${n}">↻ ${tx('History')}</button></div></section>
+   <section class="ex xb"${mode?'':' inert'}>${backBody(slot,id,n,mode||lastMode)}</section></div></div>`}
+function turn(id){
+  const slot=slotOf(id),k=tkey(slot),box=$(`.xf[data-slot="${id}"]`),on=!turned[k];
+  if(on)turned[k]=lastMode;else delete turned[k];
+  if(on)showBack(slot,box);
+  box.classList.toggle('on',on);box.querySelector('.xa').inert=on;box.querySelector('.xb').inert=!on;
+  box.querySelector((on?'.xb':'.xa')+' [data-turn]').focus({preventScroll:true})}
+function showBack(slot,box){const x=activeEx(slot,entry(slot));box.querySelector('.xb').innerHTML=backBody(slot,x,esc(exName(x)),turned[tkey(slot)])}
+function setMode(m,id){
+  const slot=slotOf(id),box=$(`.xf[data-slot="${id}"]`);lastMode=m;turned[tkey(slot)]=m;showBack(slot,box);
+  box.querySelector(`.xb [data-mode="${m}"]`).focus({preventScroll:true})}
 /* done = ticked this round; missed = before the chosen day and not done */
 function timelineHTML(){
   const at=S.cycle.findIndex(c=>c.id===S.pos);
@@ -29,11 +43,11 @@ function timelineHTML(){
     const no=`<small>${tx('Day')} ${i+1}</small>`;
     if(!c.split)return `<span class="tday rest">${no}<b>${tx('Rest day')}</b></span>`;
     const st=S.done[c.id]?'Done':i<at?'Missed':'';
-    return `<button class="tday" data-day="${c.id}" aria-pressed="${c.id===S.pos}">${no}<b>${st?`<i aria-hidden="true">${st==='Done'?'✓':'○'}</i> `:''}${esc(L10(sessionOf(c.split).name))}</b>${st?`<span class="vh">, ${tx(st)}</span>`:''}</button>`}).join('')}</div>`}
+    return `<button class="tday" data-day="${c.id}" aria-pressed="${c.id===S.pos}">${no}<b>${st?`<i aria-hidden="true">${st==='Done'?'✓':'○'}</i> `:''}${esc(dayLabel(c))}</b>${st?`<span class="vh">, ${tx(st)}</span>`:''}</button>`}).join('')}</div>`}
 function trainHTML(){
-  if(!S.pos)return `<p class="empty">${tx('Your cycle has no training day yet.')}</p><button class="finish" data-view="cycle">${tx('Set up cycle')}</button>`;
+  if(!S.pos)return `<p class="empty">${tx('Your cycle has no training day yet.')}</p><button class="finish" data-step="2">${tx('Set up cycle')}</button>`;
   const p=curSession();
-  if(!p.slots.length)return timelineHTML()+`<p class="empty">${tx('This split has no exercises yet.')}</p><button class="finish" data-go="${p.id}">${tx('Add exercises')}</button>`;
+  if(!p.slots.length)return timelineHTML()+`<p class="empty">${tx('This session has no exercises yet.')}</p><button class="finish" data-goday="${S.pos}">${tx('Add exercises')}</button>`;
   return timelineHTML()+`<div class="grid">${p.slots.map(cardHTML).join('')}</div><button class="finish" data-finish>${tx('Finish workout')}</button>`}
 const rolling={};
 function rollDice(id){

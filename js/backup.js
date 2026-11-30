@@ -14,7 +14,7 @@ function parseBackup(text){
   if(!isObj(d)||d.app!=='liftlog'||!Number.isInteger(d.v)||d.v<1)return{error:'bad'};
   if(d.v>VERSION)return{error:'newer'};
   if(!Array.isArray(d.hist))return{error:'bad'};
-  if(d.v>1&&(!okOwn(d.own)||!okPlan(d.plan)))return{error:'bad'};
+  if(d.v>1&&(!okOwn(d.own)||!(d.v===2?okPlan2:okPlan)(d.plan)))return{error:'bad'};
   const seen=new Set(),hist=[];
   for(const h of d.hist){
     if(!isObj(h)||!isId(h.id)||!isId(h.session)||(h.name!==undefined&&!okName(h.name))||!Number.isFinite(h.date)||h.date<=0||Math.abs(h.date)>8.64e15||!Array.isArray(h.ex)||!h.ex.length)return{error:'bad'};
@@ -25,9 +25,9 @@ function parseBackup(text){
       for(const s of e.sets)if(!validSet(s)||num(s.w)===null||num(s.a)===null||reps(s.r)===null)return{error:'bad'};
       ex.push({id:e.id,sets:e.sets.map(s=>({w:s.w,a:s.a,r:s.r}))})}
     hist.push({id:h.id,date:h.date,session:h.session,...(h.name===undefined?{}:{name:cleanName(h.name)}),ex})}
-  return{hist,own:d.v>1?cleanOwn(d.own):{},plan:d.v>1?cleanPlan(d.plan):null}}
+  return{hist,own:d.v>1?cleanOwn(d.own):{},plan:d.v>1?cleanPlan(d.v===2?planFrom2(d.plan):d.plan):null}}
 const newOnes=hist=>{const k=new Set(S.hist.map(h=>h.id));return hist.filter(h=>!k.has(h.id))};
-const samePlan=p=>{const s=x=>JSON.stringify([x.splits,x.cycle]);return s(p)===s(cleanPlan(S))};
+const samePlan=p=>{const s=x=>JSON.stringify([x.splits,x.cycle,x.spare]);return s(p)===s(cleanPlan(S))};
 /* Adds missing workouts and the own exercises they need. With plan, also replaces splits and cycle.
    Returns the number added, or -1 if storage failed (then nothing has changed). */
 function mergeBackup(hist,own,plan){
@@ -37,7 +37,7 @@ function mergeBackup(hist,own,plan){
     S.saved=[...new Set([...S.saved,...hist.map(h=>h.id)])];
     for(const k of Object.keys(own||{}))if(!has(S.own,k))S.own[k]=own[k];
     if(plan){Object.assign(S,clone(plan));S.cur={};S.done={};
-      for(const p of S.splits)for(const s of p.slots)for(const x of[s.ex,...s.alts])if(has(S.own,x))S.own[x].gone=false}
+      for(const a of[...S.cycle.map(c=>c.slots),...Object.values(S.spare)])for(const s of a)for(const x of[s.ex,...s.alts])if(has(S.own,x))S.own[x].gone=false}
   })?add.length:-1}
 
 /* ---------- user interface ---------- */

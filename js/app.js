@@ -1,16 +1,16 @@
 "use strict";
 /* Page shell, navigation and events. Add a plane by adding a line to VIEWS. */
-const VIEWS={train:['Workout',trainHTML],history:['History',histHTML],cycle:['Cycle',cycleHTML],plan:['Plan',planHTML]};
+const VIEWS={plan:['Plan',planHTML],ex:['Exercises',libraryHTML],train:['Workout',trainHTML],more:['Menu',moreHTML]};
 const SHELL=`<div id="toast" role="status"></div>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zt"><div class="zin"><div class="zh"><h2 id="zt"></h2><button id="zx" data-zclose></button></div><canvas id="zc" class="fig" width="760" height="760"></canvas></div></div>
 <div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askt"><div class="zin"><p id="askt"></p><div id="askb"></div></div></div>
-<div id="page"><main><header><h1>Lift Log</h1><div class="hr"><nav class="views" id="views"></nav><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header>
+<div id="page"><main><header><h1>Lift Log</h1><div class="hr"><nav class="views" id="views"></nav><button id="gear" data-view="more">⚙</button><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header>
 <div id="warn" role="alert" hidden></div><div id="remind" hidden></div><div id="app"></div></main>
 <div id="timer"><div class="in"><div id="tm">0:00</div><div class="lbl" id="tl"></div><button data-t="-15">−15</button><button data-t="15">+15</button><button data-t="0"></button></div></div></div>`;
 const WARN={corrupt:'Saved data could not be read. The original was kept; the app started fresh.',newer:'This data comes from a newer app version. Nothing will be saved here.',blocked:'This browser blocks storage. Nothing will be saved.',full:'Saving failed. Your latest changes are not stored.',move:'There was no room to copy your data before the update. Nothing will be saved, so nothing is lost.'};
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',2600)}
 /* a button's identity across re-renders, so keyboard focus survives them */
-const focusSel=el=>el&&el.closest&&el.closest('#app,#views,#remind')&&Object.keys(el.dataset).length?el.tagName.toLowerCase()+Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):'';
+const focusSel=el=>el&&el.closest&&el.closest('#app,#views,#remind,.hr')&&Object.keys(el.dataset).length?el.tagName.toLowerCase()+Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):'';
 function showWarn(){
   const p=Store.problem,w=$('#warn');let m=p?tx(WARN[p]):'';
   if(p==='corrupt'&&Store.locked)m=tx('Saved data could not be read or backed up. Nothing will be saved, so it is not overwritten.');
@@ -19,8 +19,9 @@ let shown='';
 function render(){
   const tl=$('#tline'),sx0=tl?tl.scrollLeft:0;
   const sel=focusSel(document.activeElement);
-  $('#views').innerHTML=Object.keys(VIEWS).map(v=>`<button data-view="${v}" aria-pressed="${S.view===v}">${tx(VIEWS[v][0])}</button>`).join('');
+  $('#views').innerHTML=Object.keys(VIEWS).filter(v=>v!=='more').map(v=>`<button data-view="${v}" aria-pressed="${S.view===v}">${tx(VIEWS[v][0])}</button>`).join('');
   $('#app').innerHTML=VIEWS[S.view][1]();
+  $('#gear').setAttribute('aria-label',tx('Menu'));$('#gear').setAttribute('aria-pressed',S.view==='more');
   $('#zx').textContent=tx('Close');document.documentElement.lang=S.lang;
   const l=$('#lang');l.value=S.lang;l.setAttribute('aria-label',tx('Language'));
   $('#timer [data-t="0"]').textContent=tx('Skip');if(!$('#timer').classList.contains('on'))$('#tl').textContent=tx('Rest');
@@ -58,23 +59,24 @@ function onClick(e){
   if('zclose'in d){modal('#zoom',false);return}
   if('ans'in d){answer(d.ans);return}
   if(d.zoom){openZoom(d.zoom,d.title);return}
-  if('flip'in d){const f=t.closest('.flip'),on=f.classList.toggle('on');f.querySelector('.front').inert=on;f.querySelector('.back').inert=!on;f.querySelector(on?'.back .flipbtn':'.front .flipbtn').focus();return}
+  if(d.turn){turn(d.turn);return}
+  if(d.mode){setMode(d.mode,d.id);return}
+  if('reset'in d){resetPlan();return}
+  if(d.l){libClick(d.l,d.id);return}
   if(d.roll){rollDice(d.roll);return}
   if('finish'in d){finish();return}
   if(d.bk){backupClick(d.bk);return}
   if('wipe'in d){wipe();return}
   if(d.c){cycleClick(d.c,d.id);return}
-  if(d.p){planClick(d.p,d.id,d.x);return}
-  if(d.go){S.view='plan';S.edit=d.go;finder=null;scrollTo(0,0)}
-  else if(d.view){S.view=d.view;finder=null;scrollTo(0,0)}
+  if(d.p){planClick(d.p,d.id);return}
+  if(d.step){S.view='plan';S.step=+d.step;finder=false;scrollTo(0,0)}
+  else if(d.goday){S.view='plan';S.step=3;S.edit=d.goday;finder=false;scrollTo(0,0)}
+  else if(d.view){S.view=d.view;finder=false;scrollTo(0,0)}
   else if(d.day){S.pos=d.day;scrollTo(0,0)}
-  else if(d.hv)S.hv=d.hv;
   else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];
     if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d&&slot.rest)startTimer(slot.rest)}
   else if(d.add)addSet(slotOf(d.add));
   else if(d.rem){if(!removeSet(slotOf(d.rem)))toast(tx('Ticked sets and the last set stay.'))}
-  else if(d.swap){const en=entry(slotOf(d.swap));en.open=!en.open}
-  else if(d.pick)pick(slotOf(d.pick),d.id);
   else return;
   save();render()}
 function boot(backend){

@@ -1,5 +1,5 @@
 "use strict";
-/* History: built from what was logged, not from the current plan, so plan changes never hide it. */
+/* History of single exercises and the list of workouts. Built from what was logged, so plan changes never hide it. */
 const dLbl=r=>r.seed?tx('Notes'):new Date(r.date).toLocaleDateString(LOC(),{day:'numeric',month:'short'});
 const sx=s=>esc((s.w||'BW')+(s.a?'+'+s.a:'')+(s.r?' ×'+s.r:''));
 /* the name at the time of the workout wins, so renaming or deleting a split never changes the past */
@@ -20,24 +20,18 @@ function chart(pts,unit,n){
   const top=`<text x="${X(m-1)}" y="${Y(z.v)-9}" text-anchor="${m>1?'end':'middle'}" style="fill:var(--ink);font-weight:600">${f(z.v)}</text>`;
   const label=m>1?`${f(a.v)} → ${f(z.v)} ${tx(unit)}, ${m} ${tx('sessions')}`:`${f(z.v)} ${tx(unit)}, 1 ${tx('session')}`;
   return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${n}, ${label}">${grid}${line}${dots}${top}${xl}</svg>`}
-function histCard(id,rows){
-  const n=esc(exName(id)),{hasW,pts}=points(rows),k=rows.length;
-  const tbl=rows.slice().reverse().map(r=>`<tr><td>${dLbl(r)}</td><td>${setsTxt(r.sets)}</td></tr>`).join('');
-  return `<div class="flip"><div class="fi">
-   <section class="face front"><div class="fh"><div><h3>${n}</h3><p>${hasW?tx('Top weight (kg)'):tx('Total reps')} · ${k} ${k>1?tx('sessions'):tx('session')}</p></div><button class="flipbtn" data-flip aria-label="${tx('Show table for')} ${n}">${tx('Table')}</button></div>${chart(pts,hasW?'kg':'reps',n)}</section>
-   <section class="face back" inert><div class="fh"><div><h3>${n}</h3><p>${tx('All sessions, newest first')}</p></div><button class="flipbtn" data-flip aria-label="${tx('Show graph for')} ${n}">${tx('Graph')}</button></div><div class="tbl"><table><thead><tr><th>${tx('Date')}</th><th>${tx('Sets')}</th></tr></thead><tbody>${tbl}</tbody></table></div></section>
-  </div></div>`}
-/* [{session, ids}] in plan order; anything no longer in the plan comes last under "Other" */
-function histGroups(){
-  const by=new Map();S.hist.forEach(h=>h.ex.forEach(e=>{if(!by.has(e.id))by.set(e.id,[]);by.get(e.id).push({date:h.date,seed:h.seed,sets:e.sets})}));
-  const seen=new Set(),groups=getPlan().map(p=>({session:p.id,ids:p.slots.flatMap(s=>[s.ex,...s.alts]).filter(i=>by.has(i)&&!seen.has(i)&&seen.add(i))}));
-  groups.push({session:'',ids:[...by.keys()].filter(i=>!seen.has(i))});
-  return{by,groups:groups.filter(g=>g.ids.length)}}
-function histHTML(){
-  if(!S.hist.length)return backupBar()+`<p class="empty">${tx('No workouts saved yet. Finish a session and it shows up here.')}</p>`;
-  const seg=backupBar()+`<div class="views seg">${[['ex','By exercise'],['wk','By workout']].map(([k,l])=>`<button data-hv="${k}" aria-pressed="${S.hv===k}">${tx(l)}</button>`).join('')}</div>`;
-  if(S.hv==='ex'){const{by,groups}=histGroups();
-    return seg+groups.map(g=>`<h2 class="hd">${g.session?sessName(g.session):tx('Other')}</h2><div class="grid">${g.ids.map(i=>histCard(i,by.get(i))).join('')}</div>`).join('')}
-  return seg+S.hist.slice().reverse().map(h=>`<div class="hist"><h3>${sessName(h.session,h.name)}<span>${h.seed?tx('From your notes'):new Date(h.date).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</span></h3>
-   ${h.ex.map(e=>`<p><b>${esc(exName(e.id))}</b> ${e.sets.map(sx).join(', ')}</p>`).join('')}</div>`).join('')
-   +`<div class="foot"><button class="link" data-wipe>${tx('Delete all data')}</button></div>`}
+const rowsOf=id=>S.hist.flatMap(h=>h.ex.filter(e=>e.id===id).map(e=>({date:h.date,seed:h.seed,sets:e.sets})));
+/* the back of an exercise card: graph or table of this one exercise, from all sessions together */
+function backHTML(id,mode){
+  const rows=rowsOf(id),n=esc(exName(id)),k=rows.length;
+  if(!k)return `<p class="empty">${tx('No history yet')}</p>`;
+  if(mode==='t')return `<p class="meta">${tx('All sessions, newest first')}</p><div class="tbl"><table><thead><tr><th>${tx('Date')}</th><th>${tx('Sets')}</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td>${dLbl(r)}</td><td>${setsTxt(r.sets)}</td></tr>`).join('')}</tbody></table></div>`;
+  const{hasW,pts}=points(rows);
+  return `<p class="meta">${hasW?tx('Top weight (kg)'):tx('Total reps')} · ${k} ${k>1?tx('sessions'):tx('session')}</p>${chart(pts,hasW?'kg':'reps',n)}`}
+/* behind the gear: backup, list of workouts, default plan, delete */
+function moreHTML(){
+  return `<h2 class="hd">${tx('Backup')}</h2>${backupBar()}<h2 class="hd">${tx('All workouts')}</h2>`
+   +(S.hist.length?S.hist.slice().reverse().map(h=>`<div class="hist"><h3>${sessName(h.session,h.name)}<span>${h.seed?tx('From your notes'):new Date(h.date).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</span></h3>
+   ${h.ex.map(e=>`<p><b>${esc(exName(e.id))}</b> ${e.sets.map(sx).join(', ')}</p>`).join('')}</div>`).join(''):`<p class="empty">${tx('No workouts saved yet. Finish a session and it shows up here.')}</p>`)
+   +`<div class="foot"><button class="link" data-reset>${tx('Restore default plan')}</button>${S.hist.length?`<button class="link" data-wipe>${tx('Delete all data')}</button>`:''}</div>`}
+function resetPlan(){ask(tx('Replace all splits and the cycle with the default plan? History and own exercises stay. Open workouts are lost.'),[['yes','Restore default plan'],['no','Cancel']],k=>{if(k==='yes')change(()=>{Object.assign(S,defaultPlan());S.cur={};S.done={};S.edit=''})})}
