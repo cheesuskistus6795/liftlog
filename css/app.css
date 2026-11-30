@@ -152,3 +152,5 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 .vrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.vrow span{flex:1 0 100%;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .tick{flex:1;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:8px;color:var(--ink);padding:6px 4px;font-size:15px}.tick i{font-style:normal}.tick[aria-checked=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
 #find{margin-bottom:4px}
+/* --- session numbers --- */
+.nos{align-items:center}.nos span{color:var(--mute);font-size:14px}.nos .chip{min-width:44px;text-align:center}

@@ -136,14 +136,24 @@ const EX={
  "sz-preacher-curl":{"name":{"en":"EZ-bar Preacher Curl","de":"Preacher Curl (SZ-Stange)","fr":"Curl pupitre barre EZ"},"type":"","bw":false,"scene":""},
  "sz-skullcrusher":{"name":{"en":"Skull Crusher (EZ-bar)","de":"Stirndrücken (SZ-Stange)","fr":"Barre au front EZ"},"type":"","bw":false,"scene":""},
  "sz-overhead-extension":{"name":{"en":"EZ-bar Overhead Extension","de":"Trizeps über Kopf (SZ-Stange)","fr":"Extension triceps barre EZ"},"type":"","bw":false,"scene":""},
- "sz-upright-row":{"name":{"en":"EZ-bar Upright Row","de":"Aufrechtziehen (SZ-Stange)","fr":"Tirage menton barre EZ"},"type":"","bw":false,"scene":""}
+ "sz-upright-row":{"name":{"en":"EZ-bar Upright Row","de":"Aufrechtziehen (SZ-Stange)","fr":"Tirage menton barre EZ"},"type":"","bw":false,"scene":""},
+ "cable-reverse-curl":{"name":{"en":"Cable Bar Curl (overhand)","de":"Bizeps Seilzug Stange (Obergriff)","fr":"Curl poulie barre (pronation)"},"type":"c","bw":false,"scene":""},
+ "dumbbell-reverse-curl":{"name":{"en":"Dumbbell Curl (overhand)","de":"Kurzhantel-Curl (Obergriff)","fr":"Curl haltères (pronation)"},"type":"","bw":false,"scene":""},
+ "sz-preacher-reverse":{"name":{"en":"EZ-bar Preacher Curl (overhand)","de":"Preacher Curl SZ-Stange (Obergriff)","fr":"Curl pupitre barre EZ (pronation)"},"type":"","bw":false,"scene":""}
 };
-/* One movement on a flat, incline or decline bench. Each version is an exercise of its own with its own history;
-   the pages show them together as one card with ticks. */
-const VARIANTS={
- 'dumbbell-bench-press':['dumbbell-bench-press','incline-dumbbell-press','decline-dumbbell-press'],
- 'dumbbell-fly':['dumbbell-fly','incline-dumbbell-fly','decline-dumbbell-fly'],
- 'barbell-bench-press':['barbell-bench-press','incline-barbell-press','decline-barbell-press'],
-};
-const VNAMES=['flat','incline','decline'];
-const VBASE=Object.fromEntries(Object.entries(VARIANTS).flatMap(([b,a])=>a.map(v=>[v,b])));
+/* One movement in several versions. Each version is an exercise of its own with its own history;
+   the pages show them together as one card with ticks. labels match the order of ids; title names the card. */
+const VAR_LIST=[
+ {ids:['dumbbell-bench-press','incline-dumbbell-press','decline-dumbbell-press'],labels:['flat','incline','decline']},
+ {ids:['dumbbell-fly','incline-dumbbell-fly','decline-dumbbell-fly'],labels:['flat','incline','decline']},
+ {ids:['barbell-bench-press','incline-barbell-press','decline-barbell-press'],labels:['flat','incline','decline']},
+ {ids:['cable-fly','cable-fly-up','cable-fly-down'],labels:['middle','upward','downward']},
+ {ids:['ezc','sz-underhand-curl'],labels:['overhand','underhand'],title:{en:'EZ-bar Curl',de:'SZ-Stangen-Curl',fr:'Curl barre EZ'}},
+ {ids:['sz-preacher-curl','sz-preacher-reverse'],labels:['underhand','overhand']},
+ {ids:['cbic','cable-reverse-curl'],labels:['underhand','overhand']},
+ {ids:['dumbbell-curl','dumbbell-reverse-curl'],labels:['underhand','overhand']},
+];
+const VARIANTS=Object.fromEntries(VAR_LIST.map(v=>[v.ids[0],v.ids]));
+const VLABELS=Object.fromEntries(VAR_LIST.flatMap(v=>v.ids.map((i,k)=>[i,v.labels[k]])));
+const VTITLE=Object.fromEntries(VAR_LIST.filter(v=>v.title).map(v=>[v.ids[0],v.title]));
+const VBASE=Object.fromEntries(VAR_LIST.flatMap(v=>v.ids.map(i=>[i,v.ids[0]])));

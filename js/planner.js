@@ -37,5 +37,4 @@ function planChange(el){
   const id=el.dataset.id,f=el.dataset.pf;
   if(f==='copy'){const v=el.value;el.value='';if(v)doCopy(v)}
   else if(f==='own')nameField(el,()=>S.own[id].name,v=>{S.own[id].name=v});
-  else if(f==='muscle')change(()=>setMuscle(id,el.value));
-  else if(f==='day'){fDay=el.value;if(fDay)S.edit=fDay;save();render()}}
+  else if(f==='muscle')change(()=>setMuscle(id,el.value));}

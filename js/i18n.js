@@ -130,7 +130,6 @@ const TXT={
  "Copy from another session":["Von anderer Session übernehmen","Copier d'une autre séance"],
  "Copied.":["Übernommen.","Copié."],
  "Back to workout":["Zurück zum Training","Retour à la séance"],
- "Not used":["Nicht verwendet","Non utilisés"],
  "Devices":["Geräte","Appareils"],
  "Overview":["Übersicht","Aperçu"],
  "Name of the device":["Name des Geräts","Nom de l'appareil"],
@@ -155,8 +154,6 @@ const TXT={
  "Muscle":["Muskel","Muscle"],
  "Edit":["Bearbeiten","Modifier"],
  "All":["Alle","Tous"],
- "Session: all":["Session: alle","Séance : toutes"],
- "Choose session":["Session wählen","Choisir la séance"],
  "Chest":["Brust","Pectoraux"],
  "Shoulders":["Schultern","Épaules"],
  "Rear delts":["Hintere Schulter","Épaules arrière"],
@@ -176,5 +173,12 @@ const TXT={
  "incline":["positiv","incliné"],
  "decline":["negativ","décliné"],
  "Nothing found.":["Nichts gefunden.","Rien trouvé."],
- "Search exercise, muscle or device":["Übung, Muskel oder Gerät suchen","Chercher exercice, muscle ou appareil"]
+ "Search exercise, muscle or device":["Übung, Muskel oder Gerät suchen","Chercher exercice, muscle ou appareil"],
+ "middle":["mitte","milieu"],
+ "upward":["nach oben","vers le haut"],
+ "downward":["nach unten","vers le bas"],
+ "overhand":["Obergriff","pronation"],
+ "underhand":["Untergriff","supination"],
+ "Session":["Session","Séance"],
+ "Order and copy":["Reihenfolge und Übernehmen","Ordre et copie"]
 };

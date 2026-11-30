@@ -64,7 +64,9 @@ function onClick(e){
   if(d.mode){setMode(d.mode,d.id);return}
   if('reset'in d){resetPlan();return}
   if(d.d){deviceClick(d.d,d.id,d.x);return}
-  if('f'in d){fSplit=d.f;fDay='';render();return}
+  if('f'in d){fSplit=d.f;fOrder=false;render();return}
+  if('no'in d){fNo=+d.no;fOrder=false;render();return}
+  if('order'in d){fOrder=true;render();return}
   if(d.l){libClick(d.l,d.id);return}
   if(d.roll){rollDice(d.roll);return}
   if('finish'in d){finish();return}
@@ -74,7 +76,7 @@ function onClick(e){
   if(d.p){planClick(d.p,d.id,d.x);return}
   if(d.step){S.view='plan';S.step=+d.step;scrollTo(0,0)}
   else if(d.sec){S.view='ex';S.sec=+d.sec;query='';devAdd=false;scrollTo(0,0)}
-  else if(d.goday){S.view='ex';S.sec=2;S.edit=fDay=d.goday;scrollTo(0,0)}
+  else if(d.goday){S.view='ex';S.sec=2;{const c=dayOf(d.goday);fSplit=c.split;fNo=maxNo(c.split)>1?numOf(c):0;fOrder=true}scrollTo(0,0)}
   else if(d.view){S.view=d.view;query='';devAdd=false;scrollTo(0,0)}
   else if(d.day){S.pos=d.day;scrollTo(0,0)}
   else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];

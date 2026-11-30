@@ -27,8 +27,8 @@ function rig(P){
   J.ch=vadd(vadd(sh,vmul(n,.17)),vmul(u,-.1));
   for(const[s,N]of[[1,'R'],[-1,'L']]){
     J['s'+N]=vadd(sh,vmul(e,SW*s));J['i'+N]=[pel[0],pel[1],HW*s];
-    const H=P.H,tg=H[3]==='c'?vadd(vadd(vadd(sh,vmul(u,H[0])),vmul(n,H[1])),[0,0,H[2]*s]):[H[0],H[1],H[2]*s];
-    const a=ik(J['s'+N],tg,AR1,AR2,[P.E[0],P.E[1],P.E[2]*s]);J['e'+N]=a[0];J['w'+N]=a[1];J.err=Math.max(J.err,a[2]);
+    const H=s>0&&P.HR?P.HR:P.H,Eh=s>0&&P.ER?P.ER:P.E,tg=H[3]==='c'?vadd(vadd(vadd(sh,vmul(u,H[0])),vmul(n,H[1])),[0,0,H[2]*s]):[H[0],H[1],H[2]*s];
+    const a=ik(J['s'+N],tg,AR1,AR2,[Eh[0],Eh[1],Eh[2]*s]);J['e'+N]=a[0];J['w'+N]=a[1];J.err=Math.max(J.err,a[2]);
     const F=(s>0&&P.G)?P.G:P.F,Kp=(s>0&&P.KG)?P.KG:P.K,fp=((s>0&&P.fpG!==undefined)?P.fpG:(P.fp||0))*D2R;
     const l=ik(J['i'+N],[F[0],F[1],F[2]*s],TH,SK,[Kp[0],Kp[1],Kp[2]*s]);J['k'+N]=l[0];J['a'+N]=l[1];J.err=Math.max(J.err,l[2]);
     J['t'+N]=vadd(l[1],[Math.cos(fp)*FT,-Math.sin(fp)*FT,0]);

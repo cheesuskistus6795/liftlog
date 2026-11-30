@@ -14,7 +14,7 @@ const GEAR=[
  ['g-back','Back Extension','Rückenstrecker','Banc à lombaires','m',['lowb','back-extension-machine']],
  ['g-cable-up','Upper Cable','Oberer Kabelzug','Poulie haute','c',['kneeling-cable-row','straight-arm-pulldown','one-arm-pulldown','trih','trib','rope-pushdown','cable-face-pull','cable-crunch']],
  ['g-cable-low','Lower Cable','Unterer Kabelzug','Poulie basse','c',['cbic','cable-hammer-curl','neck','cable-lateral-raise','cable-front-raise','cable-overhead-extension','one-arm-cable-row','cable-kickback','cable-pull-through','cable-abduction','cable-adduction']],
- ['g-cable-dual','Dual Cable','Doppelter Kabelzug','Double poulie','c',['cable-fly','cable-fly-up','cable-fly-down','cable-chest-press','cable-rear-delt-fly','dual-cable-curl']],
+ ['g-cable-dual','Dual Cable','Doppelter Kabelzug','Double poulie','c',['cable-fly','cable-chest-press','cable-rear-delt-fly','dual-cable-curl']],
  ['g-latpd','Lat Pulldown','Latzug','Tirage vertical','c',['latpd']],
  ['g-crow','Cable Row','Ruderzug','Rowing poulie','c',['crow']],
  ['g-kick','Glute Kickback Machine','Kickback-Maschine','Machine kickback fessiers','m',['kick']],
@@ -30,8 +30,9 @@ const GEAR=[
  ['g-crunch','Crunch Machine','Crunch-Maschine','Machine à crunchs','m',['machine-crunch']],
  ['g-db','Dumbbells','Kurzhantel','Haltères','f',['dumbbell-bench-press','dumbbell-fly','dumbbell-shoulder-press','dumbbell-lateral-raise','dumbbell-front-raise','dumbbell-rear-delt-raise','one-arm-dumbbell-row','dumbbell-shrug','dumbbell-upright-row','dumbbell-curl','hammer-curl','concentration-curl','overhead-dumbbell-extension','dumbbell-kickback','goblet-squat','walking-lunges','bulgarian-split-squat','step-ups','dumbbell-rdl','dumbbell-leg-curl','sumo-squat']],
  ['g-bb','Barbell','Langhantel','Barre','f',['barbell-bench-press','close-grip-bench-press','barbell-overhead-press','barbell-upright-row','barbell-shrug','barbell-row','deadlift','romanian-deadlift','barbell-squat','front-squat','barbell-lunges','good-morning','barbell-hip-thrust','barbell-calf-raise']],
- ['g-sz','EZ-bar','SZ-Stange','Barre EZ','f',['ezc','sz-underhand-curl','sz-preacher-curl','sz-skullcrusher','sz-overhead-extension','sz-upright-row']],
+ ['g-sz','EZ-bar','SZ-Stange','Barre EZ','f',['ezc','sz-preacher-curl','sz-skullcrusher','sz-overhead-extension','sz-upright-row']],
 ].map(([id,en,de,fr,type,exs])=>({id,name:{en,de,fr},type,exs}));
+const cardName=ex=>has(VTITLE,ex)?L10(VTITLE[ex]):exName(ex);
 const family=ex=>has(VARIANTS,ex)?VARIANTS[ex]:[ex];
 const ON_GEAR=new Set(GEAR.flatMap(g=>g.exs.flatMap(e=>VARIANTS[e]||[e])));
 const CABLES=['g-cable-up','g-cable-low','g-cable-dual'];
@@ -78,9 +79,9 @@ const shownGroups=()=>{const k=g=>(devOf(g.id)&&devOf(g.id).type==='f'?100:0)+Ma
   return[...d.map(g=>[k(g),g]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),...a.filter(g=>!devOf(g.id))]};
 /* chips assign to sessions; a bench exercise also gets flat, incline, decline ticks for every session it is in */
 function exCard(id){
-  const n=exName(id),fam=family(id);
+  const fam=family(id),n=cardName(id);
   const ticks=fam.length<2?'':sessions().filter(c=>fam.some(v=>inDay(c.id,v))).map(c=>{const l=dayLabel(c);
-    return `<div class="vrow" role="group" aria-label="${esc(`${n}: ${l}`)}"><span>${esc(l)}</span>${fam.map((v,i)=>{const on=inDay(c.id,v);return `<button class="tick" role="checkbox" aria-checked="${on}" data-p="var" data-id="${c.id}" data-x="${v}" aria-label="${esc(`${n}, ${l}: ${tx(VNAMES[i])}`)}"><i aria-hidden="true">${on?'☑':'☐'}</i> ${tx(VNAMES[i])}</button>`}).join('')}</div>`}).join('');
+    return `<div class="vrow" role="group" aria-label="${esc(`${n}: ${l}`)}"><span>${esc(l)}</span>${fam.map(v=>{const on=inDay(c.id,v);return `<button class="tick" role="checkbox" aria-checked="${on}" data-p="var" data-id="${c.id}" data-x="${v}" aria-label="${esc(`${n}, ${l}: ${tx(VLABELS[v])}`)}"><i aria-hidden="true">${on?'☑':'☐'}</i> ${tx(VLABELS[v])}</button>`}).join('')}</div>`}).join('');
   return `<section class="ex" data-ex="${id}"><div class="top"><div><h2>${esc(n)}</h2>${muscleSel(`class="mus" data-pf="muscle" data-id="${id}"`,muscleOf(id),`${n}: ${tx('Muscle')}`)}</div>${figHTML(id)}</div>
    <div class="chips">${sessions().map(c=>{const on=fam.some(v=>inDay(c.id,v)),l=dayLabel(c);return `<button class="chip" data-p="put" data-id="${c.id}" data-x="${id}" aria-pressed="${on}" aria-label="${esc(`${n}: ${l}`)}">${esc(l)} ${on?'✓':'+'}</button>`}).join('')}</div>${ticks}</section>`}
 function editHTML(g){

@@ -8,7 +8,7 @@ const MUSCLE_OF=Object.fromEntries(Object.entries({
  'Triceps':'dips trih trib diamond-push-ups assisted-dip-machine bench-dips close-grip-push-ups overhead-dumbbell-extension rope-pushdown cable-overhead-extension dumbbell-kickback close-grip-bench-press sz-skullcrusher sz-overhead-extension',
  'Back':'pullup crow latpd b4 assisted-pull-up-machine band-assisted-pull-up one-arm-dumbbell-row trx-row inverted-row kneeling-cable-row straight-arm-pulldown one-arm-pulldown one-arm-cable-row barbell-row',
  'Traps':'neck dumbbell-shrug barbell-shrug dumbbell-upright-row barbell-upright-row sz-upright-row',
- 'Biceps':'ebic ezc cbic dumbbell-curl cable-hammer-curl dual-cable-curl hammer-curl concentration-curl sz-underhand-curl sz-preacher-curl',
+ 'Biceps':'ebic ezc cbic dumbbell-curl cable-hammer-curl dual-cable-curl hammer-curl concentration-curl sz-underhand-curl sz-preacher-curl cable-reverse-curl dumbbell-reverse-curl sz-preacher-reverse',
  'Lower back':'lowb back-extension-machine superman-hold deadlift',
  'Glutes':'kick thrust cable-kickback hip-thrust bodyweight-donkey-kick barbell-hip-thrust glute-bridge cable-pull-through',
  'Quads':'lpress lext hack-squat-machine goblet-squat walking-lunges sissy-squat bulgarian-split-squat step-ups barbell-squat front-squat barbell-lunges',
