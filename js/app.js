@@ -60,6 +60,10 @@ function onClick(e){
   if('ans'in d){answer(d.ans);return}
   if(d.zoom){openZoom(d.zoom,d.title);return}
   if(d.turn){turn(d.turn);return}
+  if(d.q){plusClick(d.q,d.x,d.v);return}
+  if(d.ver){pickVersion(d.id,d.ver);return}
+  if(d.w){toolClick(d.w,d.id);return}
+  if(d.tools){tools=tools===d.tools?'':d.tools;render();return}
   if(d.metric){setMetric(d.metric,d.id);return}
   if(d.mode){setMode(d.mode,d.id);return}
   if('reset'in d){resetPlan();return}
@@ -73,12 +77,11 @@ function onClick(e){
   if(d.bk){backupClick(d.bk);return}
   if('wipe'in d){wipe();return}
   if(d.c){cycleClick(d.c,d.id);return}
-  if(d.p){planClick(d.p,d.id,d.x);return}
+  if(d.p){planClick(d.p,d.id);return}
   if(d.step){S.view='plan';S.step=+d.step;scrollTo(0,0)}
-  else if(d.sec){S.view='ex';S.sec=+d.sec;query='';devAdd=false;scrollTo(0,0)}
-  else if(d.goday){S.view='ex';S.sec=2;{const c=dayOf(d.goday);fSplit=c.split;fNo=maxNo(c.split)>1?numOf(c):0;fOrder=true}scrollTo(0,0)}
-  else if(d.view){S.view=d.view;query='';devAdd=false;scrollTo(0,0)}
-  else if(d.day){S.pos=d.day;scrollTo(0,0)}
+  else if(d.sec){S.view='ex';S.sec=+d.sec;query='';plus={ex:'',split:''};tools='';devAdd=false;scrollTo(0,0)}
+  else if(d.view){S.view=d.view;query='';plus={ex:'',split:''};tools='';devAdd=false;scrollTo(0,0)}
+  else if(d.day){tools='';S.pos=d.day;scrollTo(0,0)}
   else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];
     if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d&&slot.rest)startTimer(slot.rest)}
   else if(d.add)addSet(slotOf(d.add));

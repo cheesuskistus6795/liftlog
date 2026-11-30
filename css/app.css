@@ -154,3 +154,17 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 #find{margin-bottom:4px}
 /* --- session numbers --- */
 .nos{align-items:center}.nos span{color:var(--mute);font-size:14px}.nos .chip{min-width:44px;text-align:center}
+/* --- + flow, device boxes, versions in training --- */
+.box{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:12px;overflow:hidden}.box.on{border-color:var(--accent)}
+.boxh{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;border:0;background:none;padding:8px 12px;text-align:left;color:var(--ink)}.boxh:disabled{cursor:default}
+.boxh b{display:block;font:700 22px/1.1 var(--disp);overflow-wrap:anywhere}.boxh small{color:var(--mute);font-size:14px}.boxh i{font-style:normal;color:var(--accent);font-size:20px}
+.fig.g3,.g3,html.ph .fig.g3{width:56px;height:56px;flex:none;border-radius:8px;background:var(--bg)}
+.boxb{padding:0 12px 8px;background:var(--bg)}.box.on .boxh{border-bottom:1px solid var(--line)}
+.exrow{padding:10px 0;border-bottom:1px solid var(--line)}.rowtop{display:flex;gap:10px;align-items:center}.exrow h3{font:700 19px/1.1 var(--disp);margin:0;overflow-wrap:anywhere}
+.exrow .fig,html.ph .exrow .fig,.fig0{width:76px;height:76px;flex:none;border-radius:8px;background:var(--surface)}.exrow .meta,.ex .vt{margin:2px 0}.vt{font-size:13px}
+.days{margin:2px 0 0;color:var(--accent);font-size:14px;font-weight:600;overflow-wrap:anywhere}.days.none{color:var(--mute);font-weight:400}
+.plus{border-color:var(--accent);color:var(--accent);font-size:22px;line-height:1}.right{flex:none!important;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.flow{margin-top:10px;padding:10px;border:1.5px dashed var(--line);border-radius:10px}.flow .chips{margin:0}.flow .two{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.flow .chip{min-width:48px;text-align:center}
+.edit{padding:10px 0}.edit .line{margin-top:8px}.edit .mus{margin:0;max-width:46%}
+.vers{display:flex;gap:6px;margin:8px 0}.vers button{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:8px;font-weight:600;font-size:15px;padding:4px 2px;overflow-wrap:anywhere}.vers button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.more{margin-left:auto;font-size:22px;min-width:44px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}

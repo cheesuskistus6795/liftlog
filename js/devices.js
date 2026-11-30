@@ -67,7 +67,7 @@ function linkEx(id,ex){const d=devOf(id);if(!d.exs.includes(ex))d.exs.push(ex)}
 function unlinkEx(id,ex){const d=devOf(id);d.exs=d.exs.filter(e=>e!==ex)}
 
 /* ---------- user interface: every device with its exercises, 3D figure, muscle, and sessions ---------- */
-let devOpen='',devAdd=false;const folded=new Set(['free','body','g-db','g-bb','g-sz']);
+let devOpen='',devAdd=false;const unfolded=new Set();   // devices start closed
 const nEx=n=>`${n} ${tx(n===1?'exercise':'exercises')}`;
 const SECS=['Devices','Overview'];
 const secs=()=>`<div class="steps" role="group" aria-label="${tx('Exercises')}">${SECS.map((s,i)=>`<button data-sec="${i+1}" aria-pressed="${S.sec===i+1}"><small>${i+1}</small>${tx(s)}</button>`).join('')}</div>`;
@@ -77,24 +77,26 @@ const muscleSel=(attr,m,label)=>`<select ${attr} aria-label="${esc(label)}">${MU
 /* machines in the order of the muscles they train */
 const shownGroups=()=>{const k=g=>(devOf(g.id)&&devOf(g.id).type==='f'?100:0)+Math.min(MUSCLES.length,...g.exs.map(e=>MUSCLES.indexOf(muscleOf(e)))),a=groups(),d=a.filter(g=>devOf(g.id));
   return[...d.map(g=>[k(g),g]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),...a.filter(g=>!devOf(g.id))]};
-/* chips assign to sessions; a bench exercise also gets flat, incline, decline ticks for every session it is in */
-function exCard(id){
-  const fam=family(id),n=cardName(id);
-  const ticks=fam.length<2?'':sessions().filter(c=>fam.some(v=>inDay(c.id,v))).map(c=>{const l=dayLabel(c);
-    return `<div class="vrow" role="group" aria-label="${esc(`${n}: ${l}`)}"><span>${esc(l)}</span>${fam.map(v=>{const on=inDay(c.id,v);return `<button class="tick" role="checkbox" aria-checked="${on}" data-p="var" data-id="${c.id}" data-x="${v}" aria-label="${esc(`${n}, ${l}: ${tx(VLABELS[v])}`)}"><i aria-hidden="true">${on?'☑':'☐'}</i> ${tx(VLABELS[v])}</button>`}).join('')}</div>`}).join('');
-  return `<section class="ex" data-ex="${id}"><div class="top"><div><h2>${esc(n)}</h2>${muscleSel(`class="mus" data-pf="muscle" data-id="${id}"`,muscleOf(id),`${n}: ${tx('Muscle')}`)}</div>${figHTML(id)}</div>
-   <div class="chips">${sessions().map(c=>{const on=fam.some(v=>inDay(c.id,v)),l=dayLabel(c);return `<button class="chip" data-p="put" data-id="${c.id}" data-x="${id}" aria-pressed="${on}" aria-label="${esc(`${n}: ${l}`)}">${esc(l)} ${on?'✓':'+'}</button>`}).join('')}</div>${ticks}</section>`}
+/* shared by devices and overview */
+const versText=ex=>famOf(ex).length>1?`<p class="meta vt">${tx('Versions:')} ${famOf(ex).map(v=>tx(VLABELS[v])).join(' · ')}</p>`:'';
+const daysText=ex=>{const u=usedFam(ex);return `<p class="days${u.length?'':' none'}">${u.length?u.map(c=>esc(dayLabel(c))).join(' · '):tx('not assigned')}</p>`};
+const mini3D=id=>{const m=exOf(id).scene;return SC[m]?`<canvas class="fig g3" width="200" height="200" data-m="${m}" aria-hidden="true"></canvas>`:'<span class="g3" aria-hidden="true"></span>'};
+/* one exercise inside its device */
+function exRow(id){
+  const n=cardName(id);
+  return `<div class="exrow" data-ex="${id}"><div class="rowtop">${figHTML(id)||'<span class="fig0" aria-hidden="true"></span>'}<div class="grow"><h3>${esc(n)}</h3><p class="meta">${tx(muscleOf(id))}</p>${versText(id)}${daysText(id)}</div>${plusBtn(id)}</div>${plusHTML(id)}</div>`}
 function editHTML(g){
   const d=devOf(g.id),n=esc(g.name);
-  return `<div class="card">${d?`<input class="txt" data-df="name" data-id="${d.id}" maxlength="60" value="${n}" aria-label="${tx('Name of the device')}">
-   ${g.exs.map(e=>`<div class="line"><span class="grow">${esc(exName(e))}</span>${db('unlink',d.id,`${tx('Remove')}: ${exName(e)}`,'✕',e)}</div>`).join('')}
-   <select class="txt" data-df="link" data-id="${d.id}" aria-label="${tx('Add existing exercise')}"><option value="">${tx('Add existing exercise')}</option>${allEx().filter(e=>!d.exs.includes(e.id)&&(!has(VBASE,e.id)||VBASE[e.id]===e.id)).map(e=>`<option value="${e.id}">${esc(e.n)}</option>`).join('')}</select>`:''}
-   <h3>${tx('New exercise')}</h3><div class="own"><input class="txt" id="devex" maxlength="60" autocomplete="off" placeholder="${tx('Name')}" aria-label="${tx('Name of the exercise')}">${muscleSel('class="txt" id="devmus"',g.exs.length?muscleOf(g.exs[0]):'Other',tx('Muscle'))}<button class="wide" data-d="newex" data-id="${g.id}">+ ${tx('Create')}</button></div>
-   ${d?`<div class="acts"><button class="link" data-d="del" data-id="${d.id}" aria-label="${tx('Remove device')}: ${n}">${tx('Remove device')}</button></div>`:''}</div>`}
-function groupHTML(g){
-  const n=esc(g.name),shut=folded.has(g.id),edit=devOpen===g.id&&!shut;
-  return `<div class="line gh"><button class="dev" data-d="fold" data-id="${g.id}" aria-expanded="${!shut}"><b>${n}</b><small>${nEx(g.exs.length)} ${shut?'▸':'▾'}</small></button>${shut||g.id==='other'?'':db('open',g.id,`${tx('Edit')}: ${g.name}`,edit?'✓':'✎')}</div>`
-   +(edit?editHTML(g):'')+(shut?'':g.exs.length?`<div class="grid">${[...g.exs].sort(byMuscle).map(exCard).join('')}</div>`:`<p class="meta">${tx('No exercises on this device yet.')}</p>`)}
+  return `<div class="edit">${d?`<input class="txt" data-df="name" data-id="${d.id}" maxlength="60" value="${n}" aria-label="${tx('Name of the device')}">`:''}
+   ${g.exs.map(e=>`<div class="line"><span class="grow">${esc(cardName(e))}</span>${muscleSel(`class="mus" data-pf="muscle" data-id="${e}"`,muscleOf(e),`${cardName(e)}: ${tx('Muscle')}`)}${d?db('unlink',d.id,`${tx('Remove')}: ${cardName(e)}`,'✕',e):''}</div>`).join('')}
+   ${d?`<select class="txt" data-df="link" data-id="${d.id}" aria-label="${tx('Add existing exercise')}"><option value="">${tx('Add existing exercise')}</option>${allEx().filter(e=>!d.exs.includes(e.id)&&(!has(VBASE,e.id)||VBASE[e.id]===e.id)).map(e=>`<option value="${e.id}">${esc(e.n)}</option>`).join('')}</select>`:''}
+   ${g.id==='other'?'':`<h3>${tx('New exercise')}</h3><div class="own"><input class="txt" id="devex" maxlength="60" autocomplete="off" placeholder="${tx('Name')}" aria-label="${tx('Name of the exercise')}">${muscleSel('class="txt" id="devmus"',g.exs.length?muscleOf(g.exs[0]):'Other',tx('Muscle'))}<button class="wide" data-d="newex" data-id="${g.id}">+ ${tx('Create')}</button></div>`}
+   <div class="acts">${d?`<button class="link" data-d="del" data-id="${d.id}" aria-label="${tx('Remove device')}: ${n}">${tx('Remove device')}</button>`:''}</div></div>`}
+/* a device is one box; its exercises are inside it. hit = only these exercises, opened (search) */
+function groupHTML(g,hit){
+  const n=esc(g.name),open=!!hit||unfolded.has(g.id),edit=open&&!hit&&devOpen===g.id,list=[...g.exs].sort(byMuscle),k=list.filter(e=>usedFam(e).length).length;
+  return `<section class="box${open?' on':''}" data-box="${g.id}"><button class="boxh" data-d="fold" data-id="${g.id}" aria-expanded="${open}"${hit?' disabled':''}>${list.length?mini3D(list[0]):'<span class="g3"></span>'}<span class="grow"><b>${n}</b><small>${nEx(list.length)}${k?` · ${k} ${tx('assigned')}`:''}</small></span><i aria-hidden="true">${hit?'':open?'▾':'▸'}</i></button>
+   ${open?`<div class="boxb">${edit?editHTML(g):list.length?list.map(exRow).join(''):`<p class="meta">${tx('No exercises on this device yet.')}</p>`}${hit?'':`<button class="link" data-d="open" data-id="${g.id}" aria-expanded="${edit}" aria-label="${tx(edit?'Done editing':'Edit device')}: ${n}">${edit?'✓ '+tx('Done editing'):'✎ '+tx('Edit device')}</button>`}</div>`:''}</section>`}
 /* search: every word must occur in the exercise (any version), its muscle, or the device */
 let query='';
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
@@ -102,9 +104,9 @@ function search(q){
   const w=fold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   return shownGroups().map(g=>({...g,exs:g.exs.filter(e=>{const t=fold([g.name,...family(e).map(exName),tx(muscleOf(e))].join(' '));return w.every(x=>t.includes(x))})})).filter(g=>g.exs.length)}
 function listHTML(){
-  if(!fold(query).trim())return shownGroups().map(groupHTML).join('');
+  if(!fold(query).trim())return shownGroups().map(g=>groupHTML(g)).join('');
   const r=search(query),seen=new Set();
-  return r.map(g=>{const a=g.exs.filter(e=>!seen.has(e)&&seen.add(e));return a.length?`<h2 class="hd">${esc(g.name)}</h2><div class="grid">${a.sort(byMuscle).map(exCard).join('')}</div>`:''}).join('')||`<p class="empty">${tx('Nothing found.')}</p>`}
+  return r.map(g=>{const a=g.exs.filter(e=>!seen.has(e)&&seen.add(e));return a.length?groupHTML({...g,exs:a},true):''}).join('')||`<p class="empty">${tx('Nothing found.')}</p>`}
 function searchInput(el){query=el.value;$('#devlist').innerHTML=listHTML()}
 function devicesHTML(){
   if(devAdd){const free=GEAR.filter(g=>!devOf(g.id));
@@ -115,19 +117,19 @@ function devicesHTML(){
    +`<input class="txt" id="find" type="search" autocomplete="off" placeholder="${tx('Search exercise, muscle or device')}" aria-label="${tx('Search exercise, muscle or device')}" value="${esc(query)}"><div id="devlist">${listHTML()}</div>`+`<button class="finish" data-d="more">+ ${tx('Add device')}</button>`}
 function deviceClick(a,id,x){
   if(a==='open'){devOpen=devOpen===id?'':id;render()}
-  else if(a==='fold'){if(!folded.delete(id))folded.add(id);render()}
+  else if(a==='fold'){if(!unfolded.delete(id))unfolded.add(id);plus={ex:'',split:''};devOpen='';render()}
   else if(a==='more'){devAdd=true;render();scrollTo(0,0)}
   else if(a==='back'){devAdd=false;render();scrollTo(0,0)}
   else if(a==='add'){const n=L10(GEAR.find(g=>g.id===id).name);change(()=>addDevice(id),n+' ✓')}
   else if(a==='new'){const n=$('#devname').value,t=$('#devtype').value;
     if(!okText(n)||n.trim().length>60){toast(tx('Please enter a name.'));return}
     let made='';if(!commit(()=>{made=newDevice(n,t)})){toast(tx(SAVE_FAILED));showWarn();return}
-    devAdd=false;devOpen=made;render();const el=$(`[data-d=fold][data-id="${made}"]`);if(el)el.scrollIntoView({block:'center'});toast(n.trim()+' ✓')}
+    devAdd=false;devOpen=made;unfolded.add(made);render();const el=$(`[data-d=fold][data-id="${made}"]`);if(el)el.scrollIntoView({block:'center'});toast(n.trim()+' ✓')}
   else if(a==='newex'){const n=$('#devex').value,m=$('#devmus').value;
     if(!okText(n)||n.trim().length>60){toast(tx('Please enter a name.'));return}
     change(()=>{const e=addOwn(n,kindFor(id),m);if(devOf(id))linkEx(id,e)},n.trim()+' ✓')}
-  else if(a==='unlink')change(()=>unlinkEx(id,x));
-  else if(a==='del'){const d=devOf(id),u=d.exs.filter(e=>family(e).some(v=>usedIn(v).length));
+  else if(a==='unlink')change(()=>{for(const v of famOf(x))unlinkEx(id,v)});
+  else if(a==='del'){const d=devOf(id),u=d.exs.filter(e=>usedFam(e).length);
     guard(u.length>0||!GEAR.some(g=>g.id===id),`${tx('Remove device')}: ${L10(d.name)}? ${u.length?tx('Its exercises stay in your sessions and in the history, but can no longer be chosen.'):tx('Its own exercises stay under Other.')}`,()=>change(()=>delDevice(id)))}}
 function deviceChange(el){
   const id=el.dataset.id;

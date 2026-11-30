@@ -17,14 +17,20 @@ const turned={};let lastMode='g';
 const tkey=slot=>S.pos+':'+slot.id;
 const backBody=(slot,id,n,mode)=>`<div class="fh"><h3>${n}</h3><button class="flipbtn" data-turn="${slot.id}" aria-label="${tx('Back to workout')}: ${n}">↺ ${tx('Workout')}</button></div>
    <div class="seg2" role="group" aria-label="${tx('History')}: ${n}">${[['g','Graph'],['t','Table']].map(([m,l])=>`<button data-mode="${m}" data-id="${slot.id}" aria-pressed="${m===mode}">${tx(l)}</button>`).join('')}</div>${backHTML(id,mode,slot.id)}`;
+/* which card has its tools open; only for the moment */
+let tools='';
+function toolsHTML(slot,n){
+  const a=curSession().slots,i=a.indexOf(slot),b=(k,l,s,off)=>`<button class="mini" data-w="${k}" data-id="${slot.id}" aria-label="${esc(`${n}: ${l}`)}"${off?' disabled':''}>${s}</button>`;
+  return `<div class="tools" role="group" aria-label="${esc(n)}">${b('up',tx('move up'),'▲',!i)}${b('down',tx('move down'),'▼',i===a.length-1)}<button class="chip" data-w="dup" data-id="${slot.id}">${tx('Duplicate exercise')}</button>${slotsOf(S.pos,slot.ex).length>1?`<button class="chip" data-w="rem" data-id="${slot.id}">${tx('Remove')}</button>`:''}</div>`}
+const versHTML=(slot,en)=>{const f=famOf(slot.ex);return f.length<2||en.alt?'':`<div class="vers" role="group" aria-label="${tx('Version')}: ${esc(cardName(baseOf(slot.ex)))}">${f.map(v=>`<button data-ver="${v}" data-id="${slot.id}" aria-pressed="${v===slot.ex}">${tx(VLABELS[v])}</button>`).join('')}</div>`};
 function cardHTML(slot){
-  const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)];
-  return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}><div class="top"><div><h2>${n}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
+  const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)],title=!en.alt&&famOf(id).length>1?esc(cardName(baseOf(id))):n,open=tools===slot.id;
+  return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}><div class="top"><div><h2>${title}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
    <p class="meta">${tx(muscleOf(id))} · ${tx('rest')} ${slot.rest}s</p>
-   <button class="dbtn" data-roll="${slot.id}" aria-label="${tx('Roll the dice')}: ${n}"><span class="die" data-die="${slot.id}">${dieFace(en.dice||5)}</span><span>${en.dice?`${en.dice} ${tx('sets')}`:tx('Roll the dice')}</span></button></div>${figHTML(id)}</div>
+   <button class="dbtn" data-roll="${slot.id}" aria-label="${tx('Roll the dice')}: ${n}"><span class="die" data-die="${slot.id}">${dieFace(en.dice||5)}</span><span>${en.dice?`${en.dice} ${tx('sets')}`:tx('Roll the dice')}</span></button></div>${figHTML(id)}</div>${versHTML(slot,en)}
    <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
    <div class="acts"><button class="link" data-add="${slot.id}">${tx('Add set')}</button><button class="link" data-rem="${slot.id}">${tx('Remove set')}</button>
-   <button class="link" data-turn="${slot.id}" aria-label="${tx('History')}: ${n}">↻ ${tx('History')}</button></div></section>
+   <button class="link" data-turn="${slot.id}" aria-label="${tx('History')}: ${n}">↻ ${tx('History')}</button><button class="link more" data-tools="${slot.id}" aria-expanded="${open}" aria-label="${esc(tx('More'))}: ${n}">⋯</button></div>${open?toolsHTML(slot,exName(id)):''}</section>
    <section class="ex xb"${mode?'':' inert'}>${backBody(slot,id,n,mode||lastMode)}</section></div></div>`}
 function turn(id){
   const slot=slotOf(id),k=tkey(slot),box=$(`.xf[data-slot="${id}"]`),on=!turned[k];
@@ -61,3 +67,14 @@ function rollDice(id){
 function setMetric(m,id){
   const slot=slotOf(id),box=$(`.xf[data-slot="${id}"]`);metric=m;showBack(slot,box);
   box.querySelector(`.xb [data-metric="${m}"]`).focus({preventScroll:true})}
+/* switching the version of an exercise that already has values: nothing is lost without asking */
+function pickVersion(id,v){
+  const slot=slotOf(id),day=S.pos;if(slot.ex===v)return;
+  if(!hasValues([day],id)){change(()=>setVersion(day,id,v));return}
+  ask(tx('This exercise already has values for the other version.'),[['dup','Add as second exercise'],['drop','Discard values'],['no','Cancel']],k=>{
+    if(k==='dup')change(()=>duplicate(day,id,v));else if(k==='drop')change(()=>setVersion(day,id,v))})}
+function toolClick(a,id){
+  const day=S.pos,slot=slotOf(id),show=x=>{const el=$(`.xf[data-slot="${x}"]`);if(el)el.scrollIntoView({block:'nearest'})};
+  if(a==='up'||a==='down'){change(()=>move(dayOf(day).slots,id,a==='up'?-1:1));show(id)}
+  else if(a==='dup'){let n=null;tools='';change(()=>{n=duplicate(day,id)},tx('Exercise duplicated.'));if(n)show(n.id)}
+  else if(a==='rem')guard(hasValues([day],id),tx(LOST),()=>{tools='';change(()=>delSlot(day,slot.id))})}
