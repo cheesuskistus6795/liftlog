@@ -1,0 +1,82 @@
+"use strict";
+/* Page shell, navigation and events. Add a plane by adding a line to VIEWS. */
+const VIEWS={train:['Workout',trainHTML],history:['History',histHTML]};
+const SHELL=`<div id="toast" role="status"></div>
+<div id="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zt"><div class="zin"><div class="zh"><h2 id="zt"></h2><button id="zx" data-zclose></button></div><canvas id="zc" class="fig" width="760" height="760"></canvas></div></div>
+<div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askt"><div class="zin"><p id="askt"></p><div id="askb"></div></div></div>
+<div id="page"><main><header><h1>Lift Log</h1><div class="hr"><nav class="views" id="views"></nav><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header>
+<div id="warn" role="alert" hidden></div><div id="app"></div></main>
+<div id="timer"><div class="in"><div id="tm">0:00</div><div class="lbl" id="tl"></div><button data-t="-15">−15</button><button data-t="15">+15</button><button data-t="0"></button></div></div></div>`;
+const WARN={corrupt:'Saved data could not be read. The original was kept; the app started fresh.',newer:'This data comes from a newer app version. Nothing will be saved here.',blocked:'This browser blocks storage. Nothing will be saved.',full:'Saving failed. Your latest changes are not stored.'};
+let tt;function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',2600)}
+/* a button's identity across re-renders, so keyboard focus survives them */
+const focusSel=el=>el&&el.closest&&el.closest('#app,#views')&&Object.keys(el.dataset).length?el.tagName.toLowerCase()+Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):'';
+function showWarn(){
+  const p=Store.problem,w=$('#warn');let m=p?tx(WARN[p]):'';
+  if(p==='corrupt'&&Store.locked)m=tx('Saved data could not be read or backed up. Nothing will be saved, so it is not overwritten.');
+  w.hidden=!m;if(w.textContent!==m)w.textContent=m}
+function render(){
+  const sel=focusSel(document.activeElement);
+  $('#views').innerHTML=Object.keys(VIEWS).map(v=>`<button data-view="${v}" aria-pressed="${S.view===v}">${tx(VIEWS[v][0])}</button>`).join('');
+  $('#app').innerHTML=VIEWS[S.view][1]();
+  $('#zx').textContent=tx('Close');document.documentElement.lang=S.lang;
+  const l=$('#lang');l.value=S.lang;l.setAttribute('aria-label',tx('Language'));
+  $('#timer [data-t="0"]').textContent=tx('Skip');if(!$('#timer').classList.contains('on'))$('#tl').textContent=tx('Rest');
+  showWarn();
+  if(sel){const el=$(sel);if(el)el.focus({preventScroll:true})}}
+let back='';
+function modal(id,open){
+  if(open)back=focusSel(document.activeElement);
+  $(id).hidden=!open;$('#page').inert=open;document.body.style.overflow=open?'hidden':'';
+  if(!open){const el=back&&$(back);if(el)el.focus({preventScroll:true})}}
+function openZoom(m,title){modal('#zoom',true);$('#zt').textContent=title;$('#zc').dataset.m=m;$('#zx').focus()}
+let askCb=null;
+function ask(text,options,cb){modal('#ask',true);askCb=cb;$('#askt').textContent=text;
+  $('#askb').innerHTML=options.map(([k,l])=>`<button data-ans="${k}">${esc(tx(l))}</button>`).join('');$('#askb button:last-child').focus()}
+function answer(k){const cb=askCb;askCb=null;modal('#ask',false);if(cb)cb(k)}
+function doFinish(withLoose){
+  const r=finishWorkout(withLoose);
+  if(r==='ok'){stopTimer();render();scrollTo(0,0);toast(tx('Workout saved.'));return}
+  render();toast(tx({empty:'Mark at least one set done first.',bad:'Check the highlighted values first.',unsaved:'Saving failed. Your workout is still open.'}[r]))}
+function finish(){
+  const r=review();
+  if(r.bad){render();toast(tx('Check the highlighted values first.'));return}
+  if(!r.loose){doFinish(false);return}
+  ask(`${tx('Sets filled in but not ticked:')} ${r.loose}`,[['with','Save them too'],...(r.done?[['without','Leave them out']]:[]),['no','Keep training']],k=>{if(k!=='no')doFinish(k==='with')})}
+function wipe(){ask(tx('Delete all saved workouts?'),[['yes','Delete all data'],['no','Cancel']],k=>{
+  if(k!=='yes')return;const h=S.hist,c=S.cur;S.hist=[];S.cur={};
+  if(!save()){S.hist=h;S.cur=c;toast(tx('Saving failed. Your latest changes are not stored.'))}render()})}
+function onClick(e){
+  const t=e.target.closest('button');
+  if(!t){if(e.target.id==='zoom')modal('#zoom',false);return}
+  const d=t.dataset;
+  if('t'in d){timerClick(+d.t);return}
+  if('zclose'in d){modal('#zoom',false);return}
+  if('ans'in d){answer(d.ans);return}
+  if(d.zoom){openZoom(d.zoom,d.title);return}
+  if('flip'in d){const f=t.closest('.flip'),on=f.classList.toggle('on');f.querySelector('.front').inert=on;f.querySelector('.back').inert=!on;f.querySelector(on?'.back .flipbtn':'.front .flipbtn').focus();return}
+  if(d.roll){rollDice(d.roll);return}
+  if('finish'in d){finish();return}
+  if('wipe'in d){wipe();return}
+  if(d.view){S.view=d.view;scrollTo(0,0)}
+  else if(d.sess){S.session=d.sess;scrollTo(0,0)}
+  else if(d.hv)S.hv=d.hv;
+  else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];
+    if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d)startTimer(slot.rest)}
+  else if(d.add)addSet(slotOf(d.add));
+  else if(d.rem){if(!removeSet(slotOf(d.rem)))toast(tx('Ticked sets and the last set stay.'))}
+  else if(d.swap){const en=entry(slotOf(d.swap));en.open=!en.open}
+  else if(d.pick)pick(slotOf(d.pick),d.id);
+  else return;
+  save();render()}
+function boot(backend){
+  load(backend);$('#root').innerHTML=SHELL;
+  document.addEventListener('click',onClick);
+  document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;
+    entry(slotOf(el.dataset.e)).sets[+el.dataset.i][el.dataset.k]=el.value;
+    if(el.tagName==='INPUT')el.toggleAttribute('aria-invalid',(el.dataset.k==='w'?num:reps)(el.value)===null);
+    if(el.hasAttribute('aria-invalid'))el.setAttribute('aria-invalid','true');
+    save();showWarn()});
+  $('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();render()});
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#zoom').hidden)modal('#zoom',false);else if(!$('#ask').hidden)answer('no')});
+  startFit();save();render();fit();requestAnimationFrame(loop)}
