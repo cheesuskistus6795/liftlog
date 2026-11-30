@@ -1,8 +1,8 @@
 "use strict";
 /* The one shared, versioned data store. Every plane reads and writes through S and save()/commit().
    Rules: never overwrite data we could not read; never report success when a write failed.
-   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. */
-const KEY='fithack.v1',VERSION=5;
+   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. */
+const KEY='fithack.v1',VERSION=6;
 let S=null;
 const Store={
   backend:null,        // localStorage, or a stand-in during tests
@@ -38,7 +38,7 @@ function okPlan3(d){
   const ids=new Set(d.splits.map(p=>p.id));
   return d.cycle.every(c=>isObj(c)&&isKey(c.id)&&(c.split===null||ids.has(c.split))&&okSlots(c.slots))&&uniq(d.cycle)
     &&Object.entries(d.spare).every(([k,a])=>isKey(k)&&okSlots(a))}
-const okDevice=d=>isObj(d)&&isKey(d.id)&&okName(d.name)&&['m','c'].includes(d.type)&&Array.isArray(d.exs)&&d.exs.every(isId)&&new Set(d.exs).size===d.exs.length;
+const okDevice=d=>isObj(d)&&isKey(d.id)&&okName(d.name)&&['m','c','f'].includes(d.type)&&Array.isArray(d.exs)&&d.exs.every(isId)&&new Set(d.exs).size===d.exs.length;
 const okPlan=d=>okPlan3(d)&&Array.isArray(d.devices)&&d.devices.every(okDevice)&&uniq(d.devices);
 /* plans written by v2: slots sit in the split */
 const okPlan2=d=>isObj(d)&&Array.isArray(d.splits)&&Array.isArray(d.cycle)&&d.splits.every(p=>okSplit(p)&&okSlots(p.slots))&&uniq(d.splits)
@@ -48,9 +48,9 @@ function planFrom2(d){
   const of=id=>clone(d.splits.find(p=>p.id===id).slots),spare={};
   for(const p of d.splits)if(p.slots.length&&!d.cycle.some(c=>c.split===p.id))spare[p.id]=clone(p.slots);
   return{splits:d.splits.map(p=>({id:p.id,name:p.name})),spare,cycle:d.cycle.map(c=>({id:c.id,split:c.split,slots:c.split?of(c.split):[]})),pos:d.pos}}
-/* any older plan as a v4 plan: the machines its exercises need are already chosen */
+/* any older plan as a current plan: the machines its exercises need are already chosen */
 const planOk=(v,d)=>(v===2?okPlan2:v===3?okPlan3:okPlan)(d);
-function planUp(v,d){const p=v===2?planFrom2(d):d;return v<4?{...p,devices:gearFor(exsOfPlan(p))}:p}
+function planUp(v,d){const p=v===2?planFrom2(d):d;return{...p,devices:v<4?gearFor(exsOfPlan(p)):v<6?devicesUp(p.devices):p.devices}}
 const okOwn=o=>isObj(o)&&Object.entries(o).every(([k,e])=>/^own-/.test(k)&&isKey(k)&&isObj(e)&&okText(e.name)&&['','m','c'].includes(e.type)&&typeof e.bw==='boolean');
 /* copy only known fields */
 const cleanName=n=>isObj(n)?{en:n.en,de:n.de,fr:n.fr}:n;
@@ -69,11 +69,11 @@ function validState(d){
     &&(d.v<2||(planOk(d.v,d)&&okOwn(d.own)&&(d.v<5||okMuscle(d.muscle))))}
 /* Puts raw under its own key and proves it arrived. */
 function keepCopy(k,raw){try{Store.backend.setItem(k,raw);return Store.backend.getItem(k)===raw}catch(e){return false}}
-/* Older data -> v5. History, open workouts, own exercises and saved marks are taken over as they are. */
+/* Older data -> v6. History, open workouts, own exercises and saved marks are taken over as they are. */
 function migrate(d){
-  const n={...freshState(),...d,...(d.v===1?defaultPlan():planUp(d.v,d)),v:VERSION,muscle:{}};
+  const n={...freshState(),...d,...(d.v===1?defaultPlan():planUp(d.v,d)),v:VERSION,muscle:d.v<5?{}:d.muscle};
   if(d.v===1&&DEFAULT_PLAN.some(p=>p.id===d.session))n.pos=d.session;
-  delete n.session;delete n.hv;n.edit='';if(n.step===3&&n.view==='plan')n.view='ex';n.step=n.sec=1;
+  delete n.session;delete n.hv;if(d.v>=5)return n;n.edit='';if(n.step===3&&n.view==='plan')n.view='ex';n.step=n.sec=1;
   return n}
 function fixPos(){
   const t=S.cycle.filter(c=>c.split);

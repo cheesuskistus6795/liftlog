@@ -73,9 +73,9 @@ function onClick(e){
   if(d.c){cycleClick(d.c,d.id);return}
   if(d.p){planClick(d.p,d.id,d.x);return}
   if(d.step){S.view='plan';S.step=+d.step;scrollTo(0,0)}
-  else if(d.sec){S.view='ex';S.sec=+d.sec;devAdd=false;scrollTo(0,0)}
+  else if(d.sec){S.view='ex';S.sec=+d.sec;query='';devAdd=false;scrollTo(0,0)}
   else if(d.goday){S.view='ex';S.sec=2;S.edit=fDay=d.goday;scrollTo(0,0)}
-  else if(d.view){S.view=d.view;devAdd=false;scrollTo(0,0)}
+  else if(d.view){S.view=d.view;query='';devAdd=false;scrollTo(0,0)}
   else if(d.day){S.pos=d.day;scrollTo(0,0)}
   else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];
     if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d&&slot.rest)startTimer(slot.rest)}
@@ -86,7 +86,7 @@ function onClick(e){
 function boot(backend){
   load(backend);$('#root').innerHTML=SHELL;
   document.addEventListener('click',onClick);
-  document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;
+  document.addEventListener('input',e=>{const el=e.target;if(el.id==='find'){searchInput(el);return}if(!el.dataset.k)return;
     const en=entry(slotOf(el.dataset.e));en.sets[+el.dataset.i][el.dataset.k]=el.value;en.mod=1;
     if(el.tagName==='INPUT')el.toggleAttribute('aria-invalid',(el.dataset.k==='w'?num:reps)(el.value)===null);
     if(el.hasAttribute('aria-invalid'))el.setAttribute('aria-invalid','true');

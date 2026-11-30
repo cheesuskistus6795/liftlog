@@ -14,7 +14,7 @@ function unassign(day,ex){for(const s of dayOf(day).slots.filter(s=>s.ex===ex))d
 /* an independent copy: later changes to one session never touch the other */
 function copyFrom(id){const c=editDay();delete S.cur[c.id];c.slots=clone(dayOf(id).slots).map(s=>({...s,id:uid()}))}
 function addOwn(name,kind,muscle){const[type,,bw]=KINDS[kind],id='own-'+uid();S.own[id]={name:name.trim(),type,bw,gone:false};if(muscle)S.muscle[id]=muscle;return id}
-function setMuscle(ex,m){if(MUSCLES.includes(m))S.muscle[ex]=m}
+function setMuscle(ex,m){if(MUSCLES.includes(m))for(const v of family(ex))S.muscle[v]=m}
 /* same split first: Push 2 offers Push 1 as a button, all other sessions are in the list */
 function copyHTML(c){
   const o=sessions().filter(x=>x!==c&&x.slots.length),same=o.filter(x=>x.split===c.split),rest=o.filter(x=>x.split!==c.split);
@@ -24,7 +24,11 @@ function doCopy(id){const c=editDay();guard(c.slots.length>0||hasValues([c.id]),
 const LOST='Values already entered there will be lost.';
 function planClick(a,id,x){
   if(a==='put'){
-    if(!inDay(id,x))change(()=>assign(id,x),`${exName(x)}: ${dayLabel(dayOf(id))} ✓`);
+    const fam=family(x);
+    if(!fam.some(v=>inDay(id,v)))change(()=>assign(id,x),`${exName(x)}: ${dayLabel(dayOf(id))} ✓`);
+    else guard(dayOf(id).slots.some(s=>fam.includes(s.ex)&&hasValues([id],s.id)),tx(LOST),()=>change(()=>{for(const v of fam)unassign(id,v)}))}
+  else if(a==='var'){
+    if(!inDay(id,x))change(()=>assign(id,x));
     else guard(dayOf(id).slots.some(s=>s.ex===x&&hasValues([id],s.id)),tx(LOST),()=>change(()=>unassign(id,x)))}
   else if(a==='up'||a==='down')change(()=>move(editDay().slots,id,a==='up'?-1:1));
   else if(a==='del')guard(hasValues([S.edit],id),tx(LOST),()=>change(()=>delSlot(S.edit,id)));

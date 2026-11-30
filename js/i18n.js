@@ -171,5 +171,10 @@ const TXT={
  "Adductors":["Adduktoren","Adducteurs"],
  "Abductors":["Abduktoren","Abducteurs"],
  "Calves":["Waden","Mollets"],
- "Abs":["Bauch","Abdominaux"]
+ "Abs":["Bauch","Abdominaux"],
+ "flat":["flach","plat"],
+ "incline":["positiv","incliné"],
+ "decline":["negativ","décliné"],
+ "Nothing found.":["Nichts gefunden.","Rien trouvé."],
+ "Search exercise, muscle or device":["Übung, Muskel oder Gerät suchen","Chercher exercice, muscle ou appareil"]
 };

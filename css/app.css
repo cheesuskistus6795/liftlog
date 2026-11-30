@@ -148,3 +148,7 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 .ex>.chips{margin:10px 0 0}.ex .chip{min-width:44px}.list{display:grid;gap:10px;margin:10px 0}.list .ex{margin:0}.list .line,.ex .top .line{margin:8px 0 0}
 .card .own{margin-top:8px}.txt+.hd,.txt+.grid{margin-top:14px}
 .list{grid-template-columns:minmax(0,1fr)}.ex h2{overflow-wrap:anywhere;hyphens:auto}.txt+.txt,.txt+.chips{margin-top:8px}
+/* --- bench versions, search --- */
+.vrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.vrow span{flex:1 0 100%;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.tick{flex:1;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:8px;color:var(--ink);padding:6px 4px;font-size:15px}.tick i{font-style:normal}.tick[aria-checked=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+#find{margin-bottom:4px}
