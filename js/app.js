@@ -1,13 +1,13 @@
 "use strict";
 /* Page shell, navigation and events. Add a plane by adding a line to VIEWS. */
-const VIEWS={train:['Workout',trainHTML],history:['History',histHTML]};
+const VIEWS={train:['Workout',trainHTML],history:['History',histHTML],cycle:['Cycle',cycleHTML],plan:['Plan',planHTML]};
 const SHELL=`<div id="toast" role="status"></div>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zt"><div class="zin"><div class="zh"><h2 id="zt"></h2><button id="zx" data-zclose></button></div><canvas id="zc" class="fig" width="760" height="760"></canvas></div></div>
 <div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askt"><div class="zin"><p id="askt"></p><div id="askb"></div></div></div>
 <div id="page"><main><header><h1>Lift Log</h1><div class="hr"><nav class="views" id="views"></nav><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header>
 <div id="warn" role="alert" hidden></div><div id="remind" hidden></div><div id="app"></div></main>
 <div id="timer"><div class="in"><div id="tm">0:00</div><div class="lbl" id="tl"></div><button data-t="-15">−15</button><button data-t="15">+15</button><button data-t="0"></button></div></div></div>`;
-const WARN={corrupt:'Saved data could not be read. The original was kept; the app started fresh.',newer:'This data comes from a newer app version. Nothing will be saved here.',blocked:'This browser blocks storage. Nothing will be saved.',full:'Saving failed. Your latest changes are not stored.'};
+const WARN={corrupt:'Saved data could not be read. The original was kept; the app started fresh.',newer:'This data comes from a newer app version. Nothing will be saved here.',blocked:'This browser blocks storage. Nothing will be saved.',full:'Saving failed. Your latest changes are not stored.',move:'There was no room to copy your data before the update. Nothing will be saved, so nothing is lost.'};
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',2600)}
 /* a button's identity across re-renders, so keyboard focus survives them */
 const focusSel=el=>el&&el.closest&&el.closest('#app,#views,#remind')&&Object.keys(el.dataset).length?el.tagName.toLowerCase()+Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):'';
@@ -15,7 +15,9 @@ function showWarn(){
   const p=Store.problem,w=$('#warn');let m=p?tx(WARN[p]):'';
   if(p==='corrupt'&&Store.locked)m=tx('Saved data could not be read or backed up. Nothing will be saved, so it is not overwritten.');
   w.hidden=!m;if(w.textContent!==m)w.textContent=m}
+let shown='';
 function render(){
+  const tl=$('#tline'),sx0=tl?tl.scrollLeft:0;
   const sel=focusSel(document.activeElement);
   $('#views').innerHTML=Object.keys(VIEWS).map(v=>`<button data-view="${v}" aria-pressed="${S.view===v}">${tx(VIEWS[v][0])}</button>`).join('');
   $('#app').innerHTML=VIEWS[S.view][1]();
@@ -23,6 +25,9 @@ function render(){
   const l=$('#lang');l.value=S.lang;l.setAttribute('aria-label',tx('Language'));
   $('#timer [data-t="0"]').textContent=tx('Skip');if(!$('#timer').classList.contains('on'))$('#tl').textContent=tx('Rest');
   showWarn();showReminder();
+  const t2=$('#tline'),now=S.view+S.pos;
+  if(t2){const b=t2.querySelector('[aria-pressed=true]');if(shown===now)t2.scrollLeft=sx0;else if(b)t2.scrollLeft=b.offsetLeft-(t2.clientWidth-b.offsetWidth)/2}
+  shown=now;
   if(sel){const el=$(sel);if(el)el.focus({preventScroll:true})}}
 let back='';
 function modal(id,open){
@@ -44,8 +49,7 @@ function finish(){
   if(!r.loose){doFinish(false);return}
   ask(`${tx('Sets filled in but not ticked:')} ${r.loose}`,[['with','Save them too'],...(r.done?[['without','Leave them out']]:[]),['no','Keep training']],k=>{if(k!=='no')doFinish(k==='with')})}
 function wipe(){ask(tx('Delete all saved workouts?')+(unsaved()?` ${tx('Not backed up:')} ${unsaved()}`:''),[['yes','Delete all data'],['no','Cancel']],k=>{
-  if(k!=='yes')return;const h=S.hist,c=S.cur,sv=S.saved,lt=S.later;S.hist=[];S.cur={};S.saved=[];S.later=0;
-  if(!save()){S.hist=h;S.cur=c;S.saved=sv;S.later=lt;toast(tx('Saving failed. Your latest changes are not stored.'))}render()})}
+  if(k!=='yes')return;if(!commit(()=>{S.hist=[];S.cur={};S.saved=[];S.later=0;S.done={}})){toast(tx('Saving failed. Your latest changes are not stored.'))}render()})}
 function onClick(e){
   const t=e.target.closest('button');
   if(!t){if(e.target.id==='zoom')modal('#zoom',false);return}
@@ -59,11 +63,14 @@ function onClick(e){
   if('finish'in d){finish();return}
   if(d.bk){backupClick(d.bk);return}
   if('wipe'in d){wipe();return}
-  if(d.view){S.view=d.view;scrollTo(0,0)}
-  else if(d.sess){S.session=d.sess;scrollTo(0,0)}
+  if(d.c){cycleClick(d.c,d.id);return}
+  if(d.p){planClick(d.p,d.id,d.x);return}
+  if(d.go){S.view='plan';S.edit=d.go;finder=null;scrollTo(0,0)}
+  else if(d.view){S.view=d.view;finder=null;scrollTo(0,0)}
+  else if(d.day){S.pos=d.day;scrollTo(0,0)}
   else if(d.hv)S.hv=d.hv;
   else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];
-    if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d)startTimer(slot.rest)}
+    if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d&&slot.rest)startTimer(slot.rest)}
   else if(d.add)addSet(slotOf(d.add));
   else if(d.rem){if(!removeSet(slotOf(d.rem)))toast(tx('Ticked sets and the last set stay.'))}
   else if(d.swap){const en=entry(slotOf(d.swap));en.open=!en.open}
@@ -73,11 +80,12 @@ function onClick(e){
 function boot(backend){
   load(backend);$('#root').innerHTML=SHELL;
   document.addEventListener('click',onClick);
-  document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;
-    entry(slotOf(el.dataset.e)).sets[+el.dataset.i][el.dataset.k]=el.value;
+  document.addEventListener('input',e=>{const el=e.target;if(el.id==='find'){planInput(el);return}if(!el.dataset.k)return;
+    const en=entry(slotOf(el.dataset.e));en.sets[+el.dataset.i][el.dataset.k]=el.value;en.mod=1;
     if(el.tagName==='INPUT')el.toggleAttribute('aria-invalid',(el.dataset.k==='w'?num:reps)(el.value)===null);
     if(el.hasAttribute('aria-invalid'))el.setAttribute('aria-invalid','true');
     save();showWarn()});
+  document.addEventListener('change',e=>{const el=e.target;if(el.dataset.cf)cycleChange(el);else if(el.dataset.pf)planChange(el)});
   $('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();render()});
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#zoom').hidden)modal('#zoom',false);else if(!$('#ask').hidden)answer('no')});
   startFit();save();render();fit();requestAnimationFrame(loop)}

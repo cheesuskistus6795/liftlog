@@ -2,7 +2,8 @@
 /* History: built from what was logged, not from the current plan, so plan changes never hide it. */
 const dLbl=r=>r.seed?tx('Notes'):new Date(r.date).toLocaleDateString(LOC(),{day:'numeric',month:'short'});
 const sx=s=>esc((s.w||'BW')+(s.a?'+'+s.a:'')+(s.r?' ×'+s.r:''));
-const sessName=id=>{const p=sessionOf(id);return esc(p?L10(p.name):id)};
+/* the name at the time of the workout wins, so renaming or deleting a split never changes the past */
+const sessName=(id,name)=>{const p=sessionOf(id)||DEFAULT_PLAN.find(p=>p.id===id);return esc(name?L10(name):p?L10(p.name):id)};
 function setsTxt(sets){const k=s=>s.w+'|'+s.a;
   if(sets.length&&sets.every(s=>k(s)===k(sets[0])))return esc((sets[0].w?sets[0].w+(sets[0].a?'+'+sets[0].a:'')+' kg':'BW')+' · '+sets.map(s=>s.r||'–').join('/'));
   return sets.map(sx).join(', ')}
@@ -37,6 +38,6 @@ function histHTML(){
   const seg=backupBar()+`<div class="views seg">${[['ex','By exercise'],['wk','By workout']].map(([k,l])=>`<button data-hv="${k}" aria-pressed="${S.hv===k}">${tx(l)}</button>`).join('')}</div>`;
   if(S.hv==='ex'){const{by,groups}=histGroups();
     return seg+groups.map(g=>`<h2 class="hd">${g.session?sessName(g.session):tx('Other')}</h2><div class="grid">${g.ids.map(i=>histCard(i,by.get(i))).join('')}</div>`).join('')}
-  return seg+S.hist.slice().reverse().map(h=>`<div class="hist"><h3>${sessName(h.session)}<span>${h.seed?tx('From your notes'):new Date(h.date).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</span></h3>
+  return seg+S.hist.slice().reverse().map(h=>`<div class="hist"><h3>${sessName(h.session,h.name)}<span>${h.seed?tx('From your notes'):new Date(h.date).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</span></h3>
    ${h.ex.map(e=>`<p><b>${esc(exName(e.id))}</b> ${e.sets.map(sx).join(', ')}</p>`).join('')}</div>`).join('')
    +`<div class="foot"><button class="link" data-wipe>${tx('Delete all data')}</button></div>`}
