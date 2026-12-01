@@ -62,7 +62,8 @@ function trainHTML(){
   if(!S.pos)return `<p class="empty">${tx('Your cycle has no training day yet.')}</p><button class="finish" data-step="2">${tx('Set up cycle')}</button>`;
   const p=curSession();
   if(!p.slots.length)return timelineHTML()+`<p class="empty">${tx('This session has no exercises yet.')}</p><button class="finish" data-sec="1">${tx('Add exercises')}</button>`;
-  return timelineHTML()+`<div class="grid">${p.slots.map(cardHTML).join('')}</div><button class="finish" data-finish>${tx('Finish workout')}</button>`}
+  if(arrange&&p.slots.length>1)return timelineHTML()+arrangeHTML();
+  return timelineHTML()+(p.slots.length>1?orderBtn('data-arr'):'')+`<div class="grid">${p.slots.map(cardHTML).join('')}</div><button class="finish" data-finish>${tx('Finish workout')}</button>`}
 const rolling={};
 function rollDice(id){
   const slot=slotOf(id),day=S.pos,key=day+':'+id;if(!slot||rolling[key])return;rolling[key]=1;

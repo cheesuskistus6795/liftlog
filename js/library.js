@@ -1,5 +1,6 @@
 "use strict";
 /* Plane 2, section 1: overview of all assigned exercises */
+let fPick=false;                                      // choosing the session whose order is to change
 let fSplit='',fNo=0,fOrder=false;                    // filter: split, session number (0 = all), order view; only for the moment
 const numOf=c=>S.cycle.filter(x=>x.split===c.split).indexOf(c)+1;
 const maxNo=split=>splitDays(split).length;
@@ -20,7 +21,7 @@ const boxHTML=(key,title,list,open,body,fixed)=>{const k=list.filter(e=>usedFam(
 /* one session in training order, in the same look */
 function orderHTML(c){
   const n=c.slots.length;
-  return copyHTML(c)+(n?`<section class="box on"><div class="boxh"><span class="grow"><b>${esc(dayLabel(c))}</b><small>${nEx(n)}</small></span></div><div class="boxb">${c.slots.map((s,i)=>{const nm=exName(s.ex);return `<div class="exrow" data-ord="${s.id}"><div class="rowtop">${figHTML(s.ex)||'<span class="fig0" aria-hidden="true"></span>'}<div class="grow"><h3>${esc(nm)}</h3><p class="meta">${tx(muscleOf(s.ex))}</p></div></div><div class="line ord">${pb('up',s.id,`${nm}: ${tx('move up')}`,'▲',!i)}${pb('down',s.id,`${nm}: ${tx('move down')}`,'▼',i===n-1)}${pb('del',s.id,`${nm}: ${tx('Remove')}`,'✕')}</div></div>`}).join('')}</div></section>`
+  return copyHTML(c)+(n?`<section class="box on"><div class="boxh"><span class="grow"><b>${esc(dayLabel(c))}</b><small>${nEx(n)}</small></span><button class="chip" data-orderdone>✓ ${tx('Ready')}</button></div><div class="boxb" data-sort="${c.id}">${c.slots.map((s,i)=>{const nm=exName(s.ex);return `<div class="exrow" data-ord="${s.id}"><div class="rowtop">${grip}${figHTML(s.ex)||'<span class="fig0" aria-hidden="true"></span>'}<div class="grow"><h3>${esc(nm)}</h3><p class="meta">${tx(muscleOf(s.ex))}</p></div></div><div class="line ord">${pb('up',s.id,`${nm}: ${tx('move up')}`,'▲',!i)}${pb('down',s.id,`${nm}: ${tx('move down')}`,'▼',i===n-1)}${pb('del',s.id,`${nm}: ${tx('Remove')}`,'✕')}</div></div>`}).join('')}</div></section>`
    :`<p class="empty">${tx('This session has no exercises yet.')}</p>`)+`<button class="finish" data-addex>${tx('Add exercises')}</button>`}
 /* the boxes, narrowed down by the search */
 function boxesHTML(){
@@ -28,6 +29,10 @@ function boxesHTML(){
   if(!list.length)return `<p class="empty">${tx(w.length?'Nothing found.':'Assign exercises to your sessions and they appear here.')}</p>`+(w.length?'':`<button class="finish" data-addex>${tx('Add exercises')}</button>`);
   return MUSCLES.map(m=>{const l=list.filter(i=>muscleOf(i)===m);return l.length?boxHTML(m,tx(m),l,w.length>0||isOpen(m),()=>l.map(exRow).join(''),w.length>0):''}).join('')}
 const devNames=e=>S.devices.filter(d=>d.exs.some(x=>famOf(x).includes(e))).map(d=>L10(d.name)+' '+(d.nr||'')).join(' ');
+/* sessions inside the filter that have something to put in order */
+const orderable=()=>inFilter(fSplit,fNo).filter(c=>c.slots.length);
+function pickOrder(id){const c=dayOf(id);fPick=false;fSplit=c.split;fNo=maxNo(c.split)>1?numOf(c):0;fOrder=true}
+function orderClick(){const a=orderable(),d=theDay();if(d)fOrder=true;else if(a.length===1)pickOrder(a[0].id);else fPick=true}
 function libraryHTML(){
   if(fSplit&&!sessionOf(fSplit))fSplit='';
   const top=fSplit?maxNo(fSplit):0;if(top<2||fNo>top)fNo=0;
@@ -35,8 +40,9 @@ function libraryHTML(){
   const bar=`<div class="chips">${chip('',tx('All'))}${S.splits.map(p=>chip(p.id,L10(p.name))).join('')}</div>`
    +(top>1?`<div class="chips nos" role="group" aria-label="${tx('Session')}"><span>${tx('Session')}</span>${no(0)}${Array.from({length:top},(_,i)=>no(i+1)).join('')}</div>`:'');
   const day=theDay();
+  if(fPick){const a=orderable();if(a.length)return `<h2 class="hd">${tx('Which session?')}</h2><div class="picks">${a.map(c=>`<button class="wide" data-pick="${c.id}">${esc(dayLabel(c))}</button>`).join('')}</div><button class="link" data-orderdone>‹ ${tx('Go back')}</button>`;fPick=false}
   if(day&&(fNo||fOrder)){S.edit=day.id;return bar+orderHTML(day)}
   return (planReady()?hint('Tap + on an exercise to assign it to a session.'):`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="2">${tx('Set up cycle')}</button>`)
-   +findHTML()+bar+mkBtn()+(day?`<button class="wide" data-order>${tx('Order and copy')}</button>`:'')+`<div id="devlist">${boxesHTML()}</div>`
+   +findHTML()+bar+mkBtn()+(orderable().length||day?orderBtn('data-order'):'')+`<div id="devlist">${boxesHTML()}</div>`
    +(exReady()?`<button class="finish" data-view="train">${tx('Next:')} ${tx('Workout')}</button>`:'')}
 function libClick(a,id){if(a==='del')ask(`${tx('Delete')}: ${exName(id)}? ${tx('Your history stays.')}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>{S.own[id].gone=true;for(const d of S.devices)d.exs=d.exs.filter(e=>e!==id)})})}
