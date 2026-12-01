@@ -3,13 +3,13 @@
    GEAR is the list to choose from; S.devices holds the chosen ones as editable copies plus own machines. */
 const GEAR=[
  ['g-egym-chest','eGym Chest Press','eGym Brustpresse','Presse pectorale eGym','m',['epress']],
- ['g-d4','Chest Press (D4)','Brustpresse (D4)','Développé assis (D4)','m',['d4']],
- ['g-d8','Incline Chest Press (D8)','Schrägbankpresse (D8)','Développé incliné (D8)','m',['d8']],
+ ['g-d4','Wide Chest Press','Brustpresse breit','Développé assis large','m',['d4']],
+ ['g-d8','Incline Chest Press','Schrägbankpresse','Développé incliné','m',['d8']],
  ['g-chest','Chest Press Machine','Brustpresse (Maschine)','Presse pectorale','m',['seated-chest-press-machine']],
  ['g-fly','Fly Machine','Fly-Maschine','Machine papillon','m',['fly','rfly']],
  ['g-lat2','Lateral Raise Machine','Seitenheben-Maschine','Machine élévations latérales','m',['lat2']],
  ['g-assist','Assisted Dip / Pull-up Machine','Dip- und Klimmzug-Maschine','Machine dips et tractions','m',['assisted-dip-machine','assisted-pull-up-machine']],
- ['g-b4','Row Machine (B4)','Rudermaschine (B4)','Machine à ramer (B4)','m',['b4']],
+ ['g-b4','Row Machine','Rudermaschine','Machine à ramer','m',['b4']],
  ['g-ebic','eGym Biceps Curl','eGym Bizeps','eGym curl biceps','m',['ebic']],
  ['g-back','Back Extension','Rückenstrecker','Banc à lombaires','m',['lowb','back-extension-machine']],
  ['g-cable-up','Upper Cable','Oberer Kabelzug','Poulie haute','c',['kneeling-cable-row','straight-arm-pulldown','one-arm-pulldown','trih','cable-face-pull','cable-crunch']],
@@ -47,6 +47,14 @@ function devicesUp(list){
     three[0].exs.push(...extra.filter(e=>!three[0].exs.includes(e)));return three});
   for(const g of GEAR)if(g.type==='f'&&!out.some(d=>d.id===g.id))out.push(clone(g));
   return out}
+/* v8: gym numbers left the names and became a field. Renamed devices keep their name. */
+const OLD_NR={'g-d4':['D4','Chest Press (D4)','Brustpresse (D4)','Développé assis (D4)'],'g-d8':['D8','Incline Chest Press (D8)','Schrägbankpresse (D8)','Développé incliné (D8)'],'g-b4':['B4','Row Machine (B4)','Rudermaschine (B4)','Machine à ramer (B4)']};
+const numberUp=list=>list.map(d=>{if(!has(OLD_NR,d.id))return d;const[nr,en,de,fr]=OLD_NR[d.id],n=d.name,old=isObj(n)&&n.en===en&&n.de===de&&n.fr===fr;
+  const cut=t=>t.replace(`(${nr})`,'').replace(/\s+/g,' ').trim()||t;
+  return{...d,name:old?{...GEAR.find(g=>g.id===d.id).name}:isObj(n)?{en:cut(n.en),de:cut(n.de),fr:cut(n.fr)}:n.includes(`(${nr})`)?cut(n):n,nr:d.nr||nr}});
+/* the gym's numbers for an exercise, in whatever version */
+const nrOf=ex=>[...new Set(S.devices.filter(d=>d.nr&&d.exs.some(e=>famOf(e).includes(ex))).map(d=>d.nr))].join(' · ');
+function setNr(id,v){const d=devOf(id);if(v)d.nr=v;else delete d.nr}
 const exsOfPlan=d=>[...d.cycle.map(c=>c.slots),...Object.values(d.spare)].flat().map(s=>s.ex);
 const alive=e=>!has(S.own,e)||!S.own[e].gone;
 const devOf=id=>S.devices.find(d=>d.id===id);
@@ -87,22 +95,23 @@ function exRow(id){
   return `<div class="exrow" data-ex="${id}"><div class="rowtop">${figHTML(id)||'<span class="fig0" aria-hidden="true"></span>'}<div class="grow"><h3>${esc(n)}</h3><p class="meta">${tx(muscleOf(id))}</p>${versText(id)}${daysText(id)}</div>${plusBtn(id)}</div>${plusHTML(id)}</div>`}
 function editHTML(g){
   const d=devOf(g.id),n=esc(g.name);
-  return `<div class="edit">${d?`<input class="txt" data-df="name" data-id="${d.id}" maxlength="60" value="${n}" aria-label="${tx('Name of the device')}">`:''}
+  return `<div class="edit">${d?`<input class="txt" data-df="name" data-id="${d.id}" maxlength="60" value="${n}" aria-label="${tx('Name of the device')}"><input class="txt" data-df="nr" data-id="${d.id}" maxlength="20" autocomplete="off" value="${esc(d.nr||'')}" placeholder="${tx('Number in your gym (optional)')}" aria-label="${tx('Number in your gym (optional)')}">`:''}
    ${g.exs.map(e=>`<div class="line">${has(S.own,e)?`<input class="txt" data-pf="own" data-id="${e}" maxlength="60" value="${esc(exName(e))}" aria-label="${tx('Name of the exercise')}">`:`<span class="grow">${esc(cardName(e))}</span>`}${muscleSel(`class="mus" data-pf="muscle" data-id="${e}"`,muscleOf(e),`${cardName(e)}: ${tx('Muscle')}`)}${d?db('unlink',d.id,`${tx('Remove')}: ${cardName(e)}`,'✕',e):''}</div>${has(S.own,e)&&!usedFam(e).length?`<button class="link" data-l="del" data-id="${e}" aria-label="${tx('Delete')}: ${esc(exName(e))}">${tx('Delete')}: ${esc(exName(e))}</button>`:''}`).join('')}
    ${d?`<select class="txt" data-df="link" data-id="${d.id}" aria-label="${tx('Add existing exercise')}"><option value="">${tx('Add existing exercise')}</option>${allEx().filter(e=>!d.exs.includes(e.id)&&(!has(VBASE,e.id)||VBASE[e.id]===e.id)).map(e=>`<option value="${e.id}">${esc(e.n)}</option>`).join('')}</select>`:''}
    ${g.id==='other'?'':`<h3>${tx('New exercise')}</h3><div class="own"><input class="txt" id="devex" maxlength="60" autocomplete="off" placeholder="${tx('Name')}" aria-label="${tx('Name of the exercise')}">${muscleSel('class="txt" id="devmus"',g.exs.length?muscleOf(g.exs[0]):'Other',tx('Muscle'))}<button class="wide" data-d="newex" data-id="${g.id}">+ ${tx('Create')}</button></div>`}
    <div class="acts">${d?`<button class="link" data-d="del" data-id="${d.id}" aria-label="${tx('Remove device')}: ${n}">${tx('Remove device')}</button>`:''}</div></div>`}
+const nrText=id=>{const d=devOf(id);return d&&d.nr?esc(d.nr)+' · ':''};
 /* a device is one box; its exercises are inside it. hit = only these exercises, opened (search) */
 function groupHTML(g,hit){
   const n=esc(g.name),open=!!hit||unfolded.has(g.id),edit=open&&!hit&&devOpen===g.id,list=[...g.exs].sort(byMuscle),k=list.filter(e=>usedFam(e).length).length;
-  return `<section class="box${open?' on':''}" data-box="${g.id}"><button class="boxh" data-d="fold" data-id="${g.id}" aria-expanded="${open}"${hit?' disabled':''}>${list.length?mini3D(list[0]):'<span class="g3"></span>'}<span class="grow"><b>${n}</b><small>${nEx(list.length)}${k?` · ${k} ${tx('assigned')}`:''}</small></span><i aria-hidden="true">${hit?'':open?'▾':'▸'}</i></button>
+  return `<section class="box${open?' on':''}" data-box="${g.id}"><button class="boxh" data-d="fold" data-id="${g.id}" aria-expanded="${open}"${hit?' disabled':''}>${list.length?mini3D(list[0]):'<span class="g3"></span>'}<span class="grow"><b>${n}</b><small><span data-nr="${g.id}">${nrText(g.id)}</span>${nEx(list.length)}${k?` · ${k} ${tx('assigned')}`:''}</small></span><i aria-hidden="true">${hit?'':open?'▾':'▸'}</i></button>
    ${open?`<div class="boxb">${edit?editHTML(g):list.length?list.map(exRow).join(''):`<p class="meta">${tx('No exercises on this device yet.')}</p>`}${hit?'':`<button class="link" data-d="open" data-id="${g.id}" aria-expanded="${edit}" aria-label="${tx(edit?'Done editing':'Edit device')}: ${n}">${edit?'✓ '+tx('Done editing'):'✎ '+tx('Edit device')}</button>`}</div>`:''}</section>`}
 /* search: every word must occur in the exercise (any version), its muscle, or the device */
 let query='';
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 function search(q){
   const w=fold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return shownGroups().map(g=>({...g,exs:g.exs.filter(e=>{const t=fold([g.name,...cardName(e),...family(e).map(exName),...family(e).map(v=>tx(muscleOf(v)))].join(' '));return w.every(x=>t.includes(x))})})).filter(g=>g.exs.length)}
+  return shownGroups().map(g=>({...g,exs:g.exs.filter(e=>{const t=fold([g.name,(devOf(g.id)||{}).nr||'',...cardName(e),...family(e).map(exName),...family(e).map(v=>tx(muscleOf(v)))].join(' '));return w.every(x=>t.includes(x))})})).filter(g=>g.exs.length)}
 function listHTML(){
   if(!fold(query).trim())return shownGroups().map(g=>groupHTML(g)).join('');
   const r=search(query),seen=new Set();
@@ -134,5 +143,8 @@ function deviceClick(a,id,x){
 function deviceChange(el){
   const id=el.dataset.id;
   if(el.dataset.df==='link'){const v=el.value;if(v)change(()=>linkEx(id,v));return}
+  if(el.dataset.df==='nr'){const v=el.value.trim().slice(0,20),old=devOf(id).nr||'';el.value=v;
+    if(v!==old&&!commit(()=>setNr(id,v))){toast(tx(SAVE_FAILED));el.value=old}
+    showWarn();const n=$(`[data-nr="${id}"]`);if(n)n.innerHTML=nrText(id);return}
   nameField(el,()=>L10(devOf(id).name),v=>{devOf(id).name=v});
   const b=$(`[data-d=fold][data-id="${id}"] b`);if(b)b.textContent=L10(devOf(id).name)}

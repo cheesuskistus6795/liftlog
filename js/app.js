@@ -100,7 +100,7 @@ function boot(backend){
     if(el.tagName==='INPUT')el.toggleAttribute('aria-invalid',(el.dataset.k==='w'?num:reps)(el.value)===null);
     if(el.hasAttribute('aria-invalid'))el.setAttribute('aria-invalid','true');
     save();showWarn()});
-  document.addEventListener('change',e=>{const el=e.target;if(el.dataset.cf)cycleChange(el);else if(el.dataset.pf)planChange(el);else if(el.dataset.df)deviceChange(el)});
+  document.addEventListener('change',e=>{const el=e.target;if(el.dataset.rest)pauseChange(el);else if(el.dataset.cf)cycleChange(el);else if(el.dataset.pf)planChange(el);else if(el.dataset.df)deviceChange(el)});
   $('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();render()});
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#zoom').hidden)modal('#zoom',false);else if(!$('#ask').hidden)answer('no')});
   startFit();save();render();fit();requestAnimationFrame(loop)}

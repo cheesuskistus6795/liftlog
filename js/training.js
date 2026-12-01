@@ -17,6 +17,9 @@ const turned={};let lastMode='g';
 const tkey=slot=>S.pos+':'+slot.id;
 const backBody=(slot,id,n,mode)=>`<div class="fh"><h3>${n}</h3><button class="flipbtn" data-turn="${slot.id}" aria-label="${tx('Back to workout')}: ${n}">↺ ${tx('Workout')}</button></div>
    <div class="seg2" role="group" aria-label="${tx('History')}: ${n}">${[['g','Graph'],['t','Table']].map(([m,l])=>`<button data-mode="${m}" data-id="${slot.id}" aria-pressed="${m===mode}">${tx(l)}</button>`).join('')}</div>${backHTML(id,mode,slot.id)}`;
+/* looks like plain text; the real select lies invisibly on top of it */
+const pauseHTML=(slot,n)=>`<span class="psel"><span aria-hidden="true">${tx('rest')} ${restOf(slot)}s ▾</span><select data-rest="${slot.id}" aria-label="${n}: ${tx('rest')}"><option value=""${slot.pause?'':' selected'}>${tx('Automatic')} (${autoRest(slot)}s)</option>${PAUSES.map(p=>`<option value="${p}"${slot.pause===p?' selected':''}>${p}s</option>`).join('')}</select></span>`;
+function pauseChange(el){const id=el.dataset.rest,day=S.pos,v=+el.value;change(()=>setPause(day,id,v))}
 /* which card has its tools open; only for the moment */
 let tools='';
 function toolsHTML(slot,n){
@@ -31,9 +34,9 @@ function cardHTML(slot){
   const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)],title=!en.alt&&famOf(id).length>1?esc(cardName(baseOf(id))):n,open=tools===slot.id,full=complete(en);
   if(full&&!opened.has(tkey(slot)))return foldedHTML(slot,en,n);
   return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}><div class="top"><div><h2>${title}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
-   <p class="meta">${tx(muscleOf(id))} · ${tx('rest')} ${restOf(slot)}s</p>
+   <p class="meta">${tx(muscleOf(id))} · ${nrOf(id)?esc(nrOf(id))+' · ':''}${pauseHTML(slot,n)}</p>
    <button class="dbtn" data-roll="${slot.id}" aria-label="${tx('Roll the dice')}: ${n}"><span class="die" data-die="${slot.id}">${dieFace(en.dice||5)}</span><span>${en.dice?`${en.dice} ${tx('sets')}`:tx('Roll the dice')}</span></button></div>${figHTML(id)}</div>${versHTML(slot,en)}
-   <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
+   <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):exOf(id).total?tx('Total weight (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
    <div class="acts"><button class="link" data-add="${slot.id}">${tx('Add set')}</button><button class="link" data-rem="${slot.id}">${tx('Remove set')}</button>
    <button class="link" data-turn="${slot.id}" aria-label="${tx('History')}: ${n}">↻ ${tx('History')}</button>${full?`<button class="link" data-fold="${slot.id}" aria-expanded="true">▴ ${tx('Collapse')}</button>`:''}<button class="link more" data-tools="${slot.id}" aria-expanded="${open}" aria-label="${esc(tx('More'))}: ${n}">⋯</button></div>${open?toolsHTML(slot,exName(id)):''}</section>
    <section class="ex xb"${mode?'':' inert'}>${backBody(slot,id,n,mode||lastMode)}</section></div></div>`}

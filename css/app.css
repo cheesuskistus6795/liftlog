@@ -166,12 +166,15 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 .plus{border-color:var(--accent);color:var(--accent);font-size:22px;line-height:1}.right{flex:none!important;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .flow{margin-top:10px;padding:10px;border:1.5px dashed var(--line);border-radius:10px}.flow .chips{margin:0}.flow .two{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.flow .chip{min-width:48px;text-align:center}
 .edit{padding:10px 0}.edit .line{margin-top:8px}.edit .mus{margin:0;max-width:46%}
-.vers{display:flex;gap:6px;margin:8px 0}.vers button{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:8px;font-weight:600;font-size:15px;padding:4px 2px;overflow-wrap:anywhere}.vers button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .more{margin-left:auto;font-size:22px;min-width:44px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.vers{flex-wrap:wrap}.vers button{flex:1 1 28%}.ord{margin:8px 0 0}.box .boxh+.boxb .copy{margin:8px 0}div.boxh{min-height:56px}
+.ord{margin:8px 0 0}.box .boxh+.boxb .copy{margin:8px 0}div.boxh{min-height:56px}
 
 /* v14: finished cards fold to one line; pop-up at the end of the rest */
 .folded h2{margin:0;font:inherit}.foldbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
 .foldbtn span{flex:1;min-width:0;font:700 20px/1.15 var(--disp);overflow-wrap:anywhere}.foldbtn small{font-size:14px;white-space:nowrap;color:var(--mute)}.foldbtn i{font-style:normal;color:var(--accent)}
 #next{position:absolute;bottom:calc(100% + 14px);left:var(--vc,50%);transform:translateX(-50%)}
 #timer #next button{background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:12px 26px;min-height:52px;font:700 22px/1.1 var(--disp);white-space:nowrap;box-shadow:0 4px 20px #000a}
+
+/* v15: versions and rest as plain grey text, the chosen version orange */
+.vers{display:flex;flex-wrap:wrap;margin:2px 0 4px -7px}.vers button{display:inline-flex;align-items:center;border:0;background:none;min-height:40px;padding:0 0 0 7px;font:400 14px/1.2 var(--body);color:var(--mute);overflow-wrap:anywhere;text-align:left}.vers button:not(:last-child)::after{content:"·";padding-left:7px;font-weight:400;color:var(--mute)}.vers button[aria-pressed=true]{color:var(--accent);font-weight:600}
+.psel{position:relative;display:inline-block;white-space:nowrap}.psel select{position:absolute;left:-6px;right:-6px;top:-20px;width:calc(100% + 12px);height:44px;opacity:0;cursor:pointer;font-size:16px}.psel:focus-within{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}

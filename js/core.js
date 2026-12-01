@@ -48,7 +48,9 @@ function entry(slot,day){
 const activeEx=(slot,en)=>en.alt||slot.ex;
 /* rest between sets: big muscles longer; the last exercise of a muscle longest, if the session has several for it */
 const REST={big:90,small:60,last:135},BIG=['Chest','Back','Quads','Hamstrings','Glutes'];
-function restOf(slot){
+const restOf=slot=>slot.pause||autoRest(slot);
+function setPause(day,id,v){const s=dayOf(day).slots.find(s=>s.id===id);if(PAUSES.includes(v))s.pause=v;else delete s.pause}
+function autoRest(slot){
   const open=S.cur[S.pos]||{},m=s=>muscleOf(activeEx(s,open[s.id]||{})),k=m(slot),same=curSession().slots.filter(s=>m(s)===k);
   return same.length>1&&same[same.length-1].id===slot.id?REST.last:BIG.includes(k)?REST.big:REST.small}
 /* every set ticked and valid; only then may the card fold, so no error is ever hidden */
