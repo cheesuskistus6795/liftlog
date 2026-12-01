@@ -24,7 +24,7 @@ function pauseChange(el){const id=el.dataset.rest,day=S.pos,v=+el.value;change((
 let tools='';
 function toolsHTML(slot,n){
   const a=curSession().slots,i=a.indexOf(slot),b=(k,l,s,off)=>`<button class="mini" data-w="${k}" data-id="${slot.id}" aria-label="${esc(`${n}: ${l}`)}"${off?' disabled':''}>${s}</button>`;
-  return `<div class="tools" role="group" aria-label="${esc(n)}">${b('up',tx('move up'),'▲',!i)}${b('down',tx('move down'),'▼',i===a.length-1)}<button class="chip" data-w="dup" data-id="${slot.id}">${tx('Duplicate exercise')}</button>${slotsOf(S.pos,slot.ex).length>1?`<button class="chip" data-w="rem" data-id="${slot.id}">${tx('Remove')}</button>`:''}</div>`}
+  return `<div class="tools" role="group" aria-label="${esc(n)}">${b('up',tx('move up'),'▲',!i)}${b('down',tx('move down'),'▼',i===a.length-1)}<button class="chip" data-w="dup" data-id="${slot.id}">${tx('Duplicate exercise')}</button><button class="chip" data-w="rem" data-id="${slot.id}">${tx('Remove exercise')}</button></div>`}
 const versHTML=(slot,en)=>{const f=famOf(slot.ex);return f.length<2||en.alt?'':`<div class="vers" role="group" aria-label="${tx('Version')}: ${esc(cardName(baseOf(slot.ex)))}">${f.map(v=>`<button data-ver="${v}" data-id="${slot.id}" aria-pressed="${v===slot.ex}">${tx(VLABELS[v])}</button>`).join('')}</div>`};
 /* finished cards that were opened again by hand; only for the moment */
 const opened=new Set();
@@ -86,4 +86,4 @@ function toolClick(a,id){
   const day=S.pos,slot=slotOf(id),show=x=>{const el=$(`.xf[data-slot="${x}"]`);if(el)el.scrollIntoView({block:'nearest'})};
   if(a==='up'||a==='down'){change(()=>move(dayOf(day).slots,id,a==='up'?-1:1));show(id)}
   else if(a==='dup'){let n=null;tools='';change(()=>{n=duplicate(day,id)},tx('Exercise duplicated.'));if(n)show(n.id)}
-  else if(a==='rem')guard(hasValues([day],id),tx(LOST),()=>{tools='';change(()=>delSlot(day,slot.id))})}
+  else if(a==='rem')guard(true,`${tx('Remove from this session')}: ${exName(activeEx(slot,entry(slot)))}? ${tx('Your history stays.')}${hasValues([day],id)?' '+tx(LOST):''}`,()=>{tools='';opened.delete(day+':'+id);delete turned[day+':'+id];change(()=>delSlot(day,id),tx('Exercise removed.'))})}
