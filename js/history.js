@@ -34,10 +34,9 @@ function backHTML(id,mode,slotId){
   const title=m==='m'?'Top weight (kg)':byReps?(m==='a'?'Reps per set':'Total reps'):m==='a'?'Volume per set (kg)':'Volume (kg)';
   return `<div class="seg2 sm" role="group" aria-label="${tx('Graph')}: ${n}">${[['v',exOf(id).bw||!any?'Reps':'Volume'],['a','Ø per set'],...(any?[['m','Top weight']]:[])].map(([x,l])=>`<button data-metric="${x}" data-id="${slotId||''}" aria-pressed="${x===m}">${tx(l)}</button>`).join('')}</div>
    <p class="meta">${tx(title)} · ${k} ${k>1?tx('sessions'):tx('session')}</p>${chart(pts,byReps?'reps':'kg',n)}`}
-/* behind the gear: backup, list of workouts, default plan, delete */
+/* behind the gear: backup, list of workouts, delete */
 function moreHTML(){
   return `<h2 class="hd">${tx('Backup')}</h2>${backupBar()}<h2 class="hd">${tx('All workouts')}</h2>`
    +(S.hist.length?S.hist.slice().reverse().map(h=>`<div class="hist"><h3>${sessName(h.session,h.name)}<span>${h.seed?tx('From your notes'):new Date(h.date).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</span></h3>
    ${h.ex.map(e=>`<p><b>${esc(exName(e.id))}</b> ${e.sets.map(sx).join(', ')}</p>`).join('')}</div>`).join(''):`<p class="empty">${tx('No workouts saved yet. Finish a session and it shows up here.')}</p>`)
-   +`<div class="foot"><button class="link" data-reset>${tx('Restore default plan')}</button>${S.hist.length?`<button class="link" data-wipe>${tx('Delete all data')}</button>`:''}</div>`}
-function resetPlan(){ask(tx('Replace all splits and the cycle with the default plan? History and own exercises stay. Open workouts are lost.'),[['yes','Restore default plan'],['no','Cancel']],k=>{if(k==='yes')change(()=>{const d=S.devices;Object.assign(S,defaultPlan());S.devices=[...d,...S.devices.filter(x=>!d.some(y=>y.id===x.id))];S.cur={};S.done={};S.edit=''})})}
+   +`<div class="foot">${S.hist.length?`<button class="link" data-wipe>${tx('Delete all data')}</button>`:''}</div>`}

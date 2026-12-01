@@ -1,5 +1,5 @@
 "use strict";
-/* Plane 2, section 1: the machines of your gym. One machine can hold several exercises.
+/* Plane 2, section 2: the machines of your gym. One machine can hold several exercises.
    GEAR is the list to choose from; S.devices holds the chosen ones as editable copies plus own machines. */
 const GEAR=[
  ['g-egym-chest','eGym Chest Press','eGym Brustpresse','Presse pectorale eGym','m',['epress']],
@@ -77,9 +77,9 @@ function unlinkEx(id,ex){const d=devOf(id);d.exs=d.exs.filter(e=>e!==ex)}
 /* ---------- user interface: every device with its exercises, 3D figure, muscle, and sessions ---------- */
 let devOpen='',devAdd=false;const unfolded=new Set();   // devices start closed
 const nEx=n=>`${n} ${tx(n===1?'exercise':'exercises')}`;
-const SECS=['Devices','Overview'];
+const SECS=['Overview','Devices'];
 const secs=()=>`<div class="steps" role="group" aria-label="${tx('Exercises')}">${SECS.map((s,i)=>`<button data-sec="${i+1}" aria-pressed="${S.sec===i+1}"><small>${i+1}</small>${tx(s)}</button>`).join('')}</div>`;
-const exHTML=()=>secs()+[devicesHTML,libraryHTML][S.sec-1]();
+const exHTML=()=>secs()+[libraryHTML,devicesHTML][S.sec-1]();
 const db=(a,id,label,sign,x)=>`<button class="mini" data-d="${a}" data-id="${id}"${x?` data-x="${x}"`:''} aria-label="${esc(label)}">${sign}</button>`;
 const muscleSel=(attr,m,label)=>`<select ${attr} aria-label="${esc(label)}">${MUSCLES.map(x=>`<option value="${x}"${x===m?' selected':''}>${tx(x)}</option>`).join('')}</select>`;
 /* machines in the order of the muscles they train */
@@ -109,21 +109,22 @@ function groupHTML(g,hit){
 /* search: every word must occur in the exercise (any version), its muscle, or the device */
 let query='';
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
-function search(q){
-  const w=fold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return shownGroups().map(g=>({...g,exs:g.exs.filter(e=>{const t=fold([g.name,(devOf(g.id)||{}).nr||'',...cardName(e),...family(e).map(exName),...family(e).map(v=>tx(muscleOf(v)))].join(' '));return w.every(x=>t.includes(x))})})).filter(g=>g.exs.length)}
+const words=q=>fold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const hits=(w,e,more)=>{const t=fold([more,cardName(e),...family(e).map(exName),...family(e).map(v=>tx(muscleOf(v)))].join(' '));return w.every(x=>t.includes(x))};
+function search(q){const w=words(q);return shownGroups().map(g=>({...g,exs:g.exs.filter(e=>hits(w,e,g.name+' '+((devOf(g.id)||{}).nr||'')))})).filter(g=>g.exs.length)}
+const findHTML=()=>`<input class="txt" id="find" type="search" autocomplete="off" placeholder="${tx('Search exercise, muscle or device')}" aria-label="${tx('Search exercise, muscle or device')}" value="${esc(query)}">`;
 function listHTML(){
   if(!fold(query).trim())return shownGroups().map(g=>groupHTML(g)).join('');
   const r=search(query),seen=new Set();
   return r.map(g=>{const a=g.exs.filter(e=>!seen.has(e)&&seen.add(e));return a.length?groupHTML({...g,exs:a},true):''}).join('')||`<p class="empty">${tx('Nothing found.')}</p>`}
-function searchInput(el){query=el.value;$('#devlist').innerHTML=listHTML()}
+function searchInput(el){query=el.value;$('#devlist').innerHTML=S.sec===1?boxesHTML():listHTML()}
 function devicesHTML(){
   if(devAdd){const free=GEAR.filter(g=>!devOf(g.id));
     return `<button class="link" data-d="back">‹ ${tx('Go back')}</button><h2 class="hd">${tx('Which devices does your gym have?')}</h2>
      ${free.map(g=>`<button class="dev" data-d="add" data-id="${g.id}"><b>+ ${esc(L10(g.name))}</b><small>${g.exs.map(e=>esc(exName(e))).slice(0,3).join(', ')}${g.exs.length>3?' …':''}</small></button>`).join('')||`<p class="meta">${tx('All listed devices are chosen.')}</p>`}
      <div class="card"><h3>${tx('Own device')}</h3><div class="own"><input class="txt" id="devname" maxlength="60" autocomplete="off" placeholder="${tx('Name')}" aria-label="${tx('Name of the device')}"><select class="txt" id="devtype" aria-label="${tx('Kind')}"><option value="m">${tx('Machine')}</option><option value="c">${tx('Cable')}</option><option value="f">${tx('Free weights')}</option></select><button class="wide" data-d="new">+ ${tx('Create')}</button></div></div>`}
   return (sessions().length?'':`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="2">${tx('Set up cycle')}</button>`)
-   +`<input class="txt" id="find" type="search" autocomplete="off" placeholder="${tx('Search exercise, muscle or device')}" aria-label="${tx('Search exercise, muscle or device')}" value="${esc(query)}"><div id="devlist">${listHTML()}</div>`+`<button class="finish" data-d="more">+ ${tx('Add device')}</button>`}
+   +findHTML()+`<div id="devlist">${listHTML()}</div>`+`<button class="finish" data-d="more">+ ${tx('Add device')}</button>`}
 function deviceClick(a,id,x){
   if(a==='open'){devOpen=devOpen===id?'':id;render()}
   else if(a==='fold'){if(!unfolded.delete(id))unfolded.add(id);plus={ex:'',split:''};devOpen='';render()}

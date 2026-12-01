@@ -4,6 +4,15 @@ const SAVE_FAILED='Saving failed. Your latest changes are not stored.';
 const change=(fn,msg)=>{const ok=commit(fn);render();if(!ok)toast(tx(SAVE_FAILED));else if(msg)toast(msg)};
 /* asks only if something would be lost */
 const guard=(lossy,text,fn)=>lossy?ask(text,[['yes','Remove anyway'],['no','Cancel']],k=>{if(k==='yes')fn()}):fn();
+/* Fullbody is a tick: on = the split exists */
+const hasFull=()=>S.splits.some(p=>p.id===FULL);
+function toggleFull(){if(hasFull())delSplit(FULL);else S.splits.unshift(fullSplit())}
+/* how far the plan is: the steps of the menu */
+const planReady=()=>sessions().length>0;
+const exReady=()=>sessions().some(c=>c.slots.length);
+/* where the app opens: at the first unfinished step, afterwards always in training */
+function home(){S.view=!planReady()?'plan':!exReady()?'ex':'train';if(S.view==='ex')S.sec=1;if(S.view==='plan'&&!S.splits.length)S.step=1}
+const hint=k=>exReady()?'':`<p class="meta">${tx(k)}</p>`;
 const daysOf=split=>S.cycle.filter(c=>c.split===split).map(c=>c.id);
 const move=(a,id,by)=>{const i=a.findIndex(x=>x.id===id),j=i+by;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
 const numbered=base=>{const names=new Set(S.splits.map(p=>L10(p.name)));if(!names.has(base))return base;let i=2;while(names.has(`${base} ${i}`))i++;return`${base} ${i}`};
@@ -30,7 +39,8 @@ const next=n=>`<button class="finish" data-step="${n}">${tx('Next:')} ${tx(STEPS
 const btn=(a,id,label,sign,off)=>`<button class="mini" data-c="${a}" data-id="${id}" aria-label="${esc(label)}"${off?' disabled':''}>${sign}</button>`;
 const planHTML=()=>steps()+[splitsHTML,cycleHTML][S.step-1]();
 function splitsHTML(){
-  return S.splits.map(p=>{const nm=L10(p.name);return `<div class="line"><input class="txt" data-cf="name" data-id="${p.id}" maxlength="60" value="${esc(nm)}" aria-label="${tx('Name of the split')}">${btn('delsplit',p.id,`${tx('Delete')}: ${nm}`,'✕')}</div>`}).join('')
+  return hint('How do you want to divide your training?')+`<button class="full" data-c="full" role="checkbox" aria-checked="${hasFull()}"><i aria-hidden="true">${hasFull()?'✓':''}</i>Fullbody</button>`
+   +S.splits.filter(p=>p.id!==FULL).map(p=>{const nm=L10(p.name);return `<div class="line"><input class="txt" data-cf="name" data-id="${p.id}" maxlength="60" value="${esc(nm)}" aria-label="${tx('Name of the split')}">${btn('delsplit',p.id,`${tx('Delete')}: ${nm}`,'✕')}</div>`}).join('')
    +`<button class="wide" data-c="addsplit">+ ${tx('New split')}</button>${S.splits.length?next(2):''}`}
 function cycleHTML(){
   const n=S.cycle.length,t=sessions().length;
@@ -41,7 +51,8 @@ function cycleHTML(){
 const lossOf=id=>{const c=dayOf(id);return c.slots.length>0||hasValues([id])};
 const LOSS='The exercises and entered values of this session will be removed.';
 function cycleClick(a,id){
-  if(a==='addsplit')change(addSplit);
+  if(a==='full')guard(daysOf(FULL).length>0||!!(S.spare[FULL]||[]).length,`${tx('Delete')}: Fullbody? ${tx('Your history stays.')} ${tx('Sessions removed with it:')} ${daysOf(FULL).length}.`,()=>change(toggleFull));
+  else if(a==='addsplit')change(addSplit);
   else if(a==='delsplit'){const d=daysOf(id);
     ask(`${tx('Delete')}: ${L10(sessionOf(id).name)}? ${tx('Your history stays.')}${d.length?` ${tx('Sessions removed with it:')} ${d.length}.`:''}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>delSplit(id))})}
   else if(a==='up'||a==='down')change(()=>move(S.cycle,id,a==='up'?-1:1));

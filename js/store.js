@@ -17,8 +17,12 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function defaultPlan(){
   return{splits:DEFAULT_PLAN.map(p=>({id:p.id,name:{...p.name}})),spare:{},
     cycle:DEFAULT_PLAN.map(p=>({id:p.id,split:p.id,slots:p.slots.map(s=>({id:s.ex,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.rest,alts:[...s.alts]}))})),pos:DEFAULT_PLAN[0].id,devices:gearFor(DEFAULT_PLAN.flatMap(p=>p.slots.map(s=>s.ex)))}}
+/* A new device starts empty: one ticked split, nothing else. */
+const FULL='fullbody';
+const fullSplit=()=>({id:FULL,name:'Fullbody'});
+const emptyPlan=()=>({splits:[fullSplit()],spare:{},cycle:[],pos:'',devices:[]});
 function freshState(){
-  return{v:VERSION,lang:'',view:'train',step:1,sec:1,edit:'',...defaultPlan(),own:{},muscle:{},done:{},cur:{},saved:[],later:0,
+  return{v:VERSION,lang:'',view:'plan',step:1,sec:1,edit:'',...emptyPlan(),own:{},muscle:{},done:{},cur:{},saved:[],later:0,
     hist:SEED.map((h,i)=>({id:'seed-'+i,date:0,seed:true,session:h.session,
       ex:h.ex.map(e=>({id:e.id,sets:e.sets.map(s=>({...s}))}))}))}}
 

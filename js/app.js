@@ -4,7 +4,7 @@ const VIEWS={plan:['Plan',planHTML],ex:['Exercises',exHTML],train:['Workout',tra
 const SHELL=`<div id="toast" role="status"></div>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zt"><div class="zin"><div class="zh"><h2 id="zt"></h2><button id="zx" data-zclose></button></div><canvas id="zc" class="fig" width="760" height="760"></canvas></div></div>
 <div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askt"><div class="zin"><p id="askt"></p><div id="askb"></div></div></div>
-<div id="page"><main><header><h1>Lift Log</h1><div class="hr"><nav class="views" id="views"></nav><button id="gear" data-view="more">⚙</button><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header>
+<div id="page"><main><header><h1>Lift Log</h1><div class="hr"><button id="gear" data-view="more">⚙</button><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header><nav class="views" id="views"></nav>
 <div id="warn" role="alert" hidden></div><div id="remind" hidden></div><div id="app"></div></main>
 <div id="timer"><div id="next" role="status"></div><div class="in"><div id="tm">0:00</div><div class="lbl" id="tl"></div><button data-t="-15">−15</button><button data-t="15">+15</button><button data-t="0"></button></div></div></div>`;
 const WARN={corrupt:'Saved data could not be read. The original was kept; the app started fresh.',newer:'This data comes from a newer app version. Nothing will be saved here.',blocked:'This browser blocks storage. Nothing will be saved.',full:'Saving failed. Your latest changes are not stored.',move:'There was no room to copy your data before the update. Nothing will be saved, so nothing is lost.'};
@@ -19,7 +19,8 @@ let shown='';
 function render(){
   const tl=$('#tline'),sx0=tl?tl.scrollLeft:0;
   const sel=focusSel(document.activeElement);
-  $('#views').innerHTML=Object.keys(VIEWS).filter(v=>v!=='more').map(v=>`<button data-view="${v}" aria-pressed="${S.view===v}">${tx(VIEWS[v][0])}</button>`).join('');
+  $('#views').setAttribute('aria-label',tx('Menu'));
+  $('#views').innerHTML=Object.keys(VIEWS).filter(v=>v!=='more').map((v,i)=>{const ok=[planReady,exReady,()=>false][i]();return `<button data-view="${v}" aria-pressed="${S.view===v}"><i aria-hidden="true">${ok?'✓':i+1}</i><b>${tx(VIEWS[v][0])}</b>${ok?`<span class="vh">, ${tx('Done')}</span>`:''}</button>`}).join('<span class="go" aria-hidden="true">›</span>');
   $('#app').innerHTML=VIEWS[S.view][1]();
   $('#gear').setAttribute('aria-label',tx('Menu'));$('#gear').setAttribute('aria-pressed',S.view==='more');
   $('#zx').textContent=tx('Close');document.documentElement.lang=S.lang;
@@ -67,7 +68,7 @@ function onClick(e){
   if(d.metric){setMetric(d.metric,d.id);return}
   if(d.mode){setMode(d.mode,d.id);return}
   if(d.fold){toggleFold(d.fold);return}
-  if('reset'in d){resetPlan();return}
+  if('addex'in d){S.view='ex';S.sec=1;fSplit='';fNo=0;fOrder=false;query='';plus={ex:'',split:''};tools='';scrollTo(0,0);save();render();return}
   if(d.d){deviceClick(d.d,d.id,d.x);return}
   if(d.m){const s=fSplit?mShut:mOpen;if(!s.delete(d.m))s.add(d.m);plus={ex:'',split:''};render();return}
   if('f'in d){fSplit=d.f;mOpen.clear();mShut.clear();plus={ex:'',split:''};fOrder=false;render();return}
@@ -103,4 +104,4 @@ function boot(backend){
   document.addEventListener('change',e=>{const el=e.target;if(el.dataset.rest)pauseChange(el);else if(el.dataset.cf)cycleChange(el);else if(el.dataset.pf)planChange(el);else if(el.dataset.df)deviceChange(el)});
   $('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();render()});
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#zoom').hidden)modal('#zoom',false);else if(!$('#ask').hidden)answer('no')});
-  startFit();save();render();fit();requestAnimationFrame(loop)}
+  home();startFit();save();render();fit();requestAnimationFrame(loop)}
