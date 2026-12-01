@@ -192,3 +192,6 @@ header{margin-bottom:8px;align-items:center}#views{display:flex;flex-wrap:nowrap
 .mkf{display:grid;gap:12px}.mkf label{display:grid;gap:4px;color:var(--mute);font-size:14px}.mkdev,.tile{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-align:left}.mkdev i{font-style:normal;color:var(--accent);font-size:22px}.mkdev b,.tile b{display:block;font:700 18px/1.15 var(--disp);overflow-wrap:anywhere}.mkdev small,.tile small{color:var(--mute);font-size:13px}.mkdev .grow,.tile .grow{min-width:0}
 .gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}.tile{flex-direction:column;align-items:stretch;justify-content:center;min-height:96px}.tile .g3{align-self:center}.tile .grow{flex:none;text-align:center}.tile[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 #find+.chips+.wide,#find+.wide{margin-bottom:10px}#find+.wide{margin-top:8px}
+/* v18: remove a device */
+.box{position:relative}.bx{position:absolute;right:6px;top:14px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:18px;z-index:1}.bx+.boxh{padding-right:56px}
+.wide+#find{margin-top:10px}
