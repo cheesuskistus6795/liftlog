@@ -79,7 +79,7 @@ let devOpen='',devAdd=false;const unfolded=new Set();   // devices start closed
 const nEx=n=>`${n} ${tx(n===1?'exercise':'exercises')}`;
 const SECS=['Overview','Devices'];
 const secs=()=>`<div class="steps" role="group" aria-label="${tx('Exercises')}">${SECS.map((s,i)=>`<button data-sec="${i+1}" aria-pressed="${S.sec===i+1}"><small>${i+1}</small>${tx(s)}</button>`).join('')}</div>`;
-const exHTML=()=>secs()+[libraryHTML,devicesHTML][S.sec-1]();
+const exHTML=()=>secs()+(draft?mkHTML:[libraryHTML,devicesHTML][S.sec-1])();
 const db=(a,id,label,sign,x)=>`<button class="mini" data-d="${a}" data-id="${id}"${x?` data-x="${x}"`:''} aria-label="${esc(label)}">${sign}</button>`;
 const muscleSel=(attr,m,label)=>`<select ${attr} aria-label="${esc(label)}">${MUSCLES.map(x=>`<option value="${x}"${x===m?' selected':''}>${tx(x)}</option>`).join('')}</select>`;
 /* machines in the order of the muscles they train */
@@ -124,7 +124,7 @@ function devicesHTML(){
      ${free.map(g=>`<button class="dev" data-d="add" data-id="${g.id}"><b>+ ${esc(L10(g.name))}</b><small>${g.exs.map(e=>esc(exName(e))).slice(0,3).join(', ')}${g.exs.length>3?' …':''}</small></button>`).join('')||`<p class="meta">${tx('All listed devices are chosen.')}</p>`}
      <div class="card"><h3>${tx('Own device')}</h3><div class="own"><input class="txt" id="devname" maxlength="60" autocomplete="off" placeholder="${tx('Name')}" aria-label="${tx('Name of the device')}"><select class="txt" id="devtype" aria-label="${tx('Kind')}"><option value="m">${tx('Machine')}</option><option value="c">${tx('Cable')}</option><option value="f">${tx('Free weights')}</option></select><button class="wide" data-d="new">+ ${tx('Create')}</button></div></div>`}
   return (sessions().length?'':`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="2">${tx('Set up cycle')}</button>`)
-   +findHTML()+`<div id="devlist">${listHTML()}</div>`+`<button class="finish" data-d="more">+ ${tx('Add device')}</button>`}
+   +findHTML()+mkBtn()+`<div id="devlist">${listHTML()}</div>`+`<button class="finish" data-d="more">+ ${tx('Add device')}</button>`}
 function deviceClick(a,id,x){
   if(a==='open'){devOpen=devOpen===id?'':id;render()}
   else if(a==='fold'){if(!unfolded.delete(id))unfolded.add(id);plus={ex:'',split:''};devOpen='';render()}

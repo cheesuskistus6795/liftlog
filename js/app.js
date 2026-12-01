@@ -68,7 +68,8 @@ function onClick(e){
   if(d.metric){setMetric(d.metric,d.id);return}
   if(d.mode){setMode(d.mode,d.id);return}
   if(d.fold){toggleFold(d.fold);return}
-  if('addex'in d){S.view='ex';S.sec=1;fSplit='';fNo=0;fOrder=false;query='';plus={ex:'',split:''};tools='';scrollTo(0,0);save();render();return}
+  if(d.n){mkClick(d.n,d.id);return}
+  if('addex'in d){draft=null;S.view='ex';S.sec=1;fSplit='';fNo=0;fOrder=false;query='';plus={ex:'',split:''};tools='';scrollTo(0,0);save();render();return}
   if(d.d){deviceClick(d.d,d.id,d.x);return}
   if(d.m){const s=fSplit?mShut:mOpen;if(!s.delete(d.m))s.add(d.m);plus={ex:'',split:''};render();return}
   if('f'in d){fSplit=d.f;mOpen.clear();mShut.clear();plus={ex:'',split:''};fOrder=false;render();return}
@@ -81,6 +82,7 @@ function onClick(e){
   if('wipe'in d){wipe();return}
   if(d.c){cycleClick(d.c,d.id);return}
   if(d.p){planClick(d.p,d.id);return}
+  if(d.step||d.sec||d.view)draft=null;
   if(d.step){S.view='plan';S.step=+d.step;scrollTo(0,0)}
   else if(d.sec){S.view='ex';S.sec=+d.sec;query='';plus={ex:'',split:''};tools='';devAdd=false;scrollTo(0,0)}
   else if(d.view){S.view=d.view;query='';plus={ex:'',split:''};tools='';devAdd=false;scrollTo(0,0)}
@@ -96,7 +98,7 @@ function onClick(e){
 function boot(backend){
   load(backend);$('#root').innerHTML=SHELL;
   document.addEventListener('click',onClick);
-  document.addEventListener('input',e=>{const el=e.target;if(el.id==='find'){searchInput(el);return}if(!el.dataset.k)return;
+  document.addEventListener('input',e=>{const el=e.target;if(el.id==='find'){searchInput(el);return}if(el.id.startsWith('mk')){mkInput(el);return}if(!el.dataset.k)return;
     const en=entry(slotOf(el.dataset.e));en.sets[+el.dataset.i][el.dataset.k]=el.value;en.mod=1;
     if(el.tagName==='INPUT')el.toggleAttribute('aria-invalid',(el.dataset.k==='w'?num:reps)(el.value)===null);
     if(el.hasAttribute('aria-invalid'))el.setAttribute('aria-invalid','true');

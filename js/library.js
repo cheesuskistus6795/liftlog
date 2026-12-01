@@ -37,6 +37,6 @@ function libraryHTML(){
   const day=theDay();
   if(day&&(fNo||fOrder)){S.edit=day.id;return bar+orderHTML(day)}
   return (planReady()?hint('Tap + on an exercise to assign it to a session.'):`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="2">${tx('Set up cycle')}</button>`)
-   +findHTML()+bar+(day?`<button class="wide" data-order>${tx('Order and copy')}</button>`:'')+`<div id="devlist">${boxesHTML()}</div>`
+   +findHTML()+bar+mkBtn()+(day?`<button class="wide" data-order>${tx('Order and copy')}</button>`:'')+`<div id="devlist">${boxesHTML()}</div>`
    +(exReady()?`<button class="finish" data-view="train">${tx('Next:')} ${tx('Workout')}</button>`:'')}
 function libClick(a,id){if(a==='del')ask(`${tx('Delete')}: ${exName(id)}? ${tx('Your history stays.')}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>{S.own[id].gone=true;for(const d of S.devices)d.exs=d.exs.filter(e=>e!==id)})})}
