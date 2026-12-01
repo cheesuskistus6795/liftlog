@@ -34,7 +34,8 @@ function rig(P){
     J['t'+N]=vadd(l[1],[Math.cos(fp)*FT,-Math.sin(fp)*FT,0]);
   }
   if(P.roll){const r=P.roll*D2R,c=Math.cos(r),s=Math.sin(r),o=P.ry||0,turn=(v,y0)=>[v[0],y0+(v[1]-y0)*c+v[2]*s,-(v[1]-y0)*s+v[2]*c];for(const k in J)if(Array.isArray(J[k]))J[k]=turn(J[k],k==='u'||k==='n'?0:o)}
-  J.wM=vmul(vadd(J.wR,J.wL),.5);J.aM=vmul(vadd(J.aR,J.aL),.5);
+  for(const N of['R','L'])J['h'+N]=vadd(J['w'+N],vmul(vnorm(vsub(J['w'+N],J['e'+N])),.16));
+  J.hM=vmul(vadd(J.hR,J.hL),.5);J.wM=vmul(vadd(J.wR,J.wL),.5);J.aM=vmul(vadd(J.aR,J.aL),.5);
   return J}
 
 /* props: R rod · BX box · QD flat panel · CB cable · PU pulley · ST weight stack · DS disc (plate/wheel) */
@@ -197,7 +198,7 @@ function paint(cv,sc,t,C,still){
     cap(J.pel,mid,.105,.12,'lw');cap(mid,J.sh,.12,.135,'ch');cap(J.iL,J.iR,.09,.09,'gl');cap(J.sL,J.sR,.062,.062,'sd');cap(J.sh,J.neck,.045,.045,'');
     sph(J.head,.115,'');sph(J.nose,.026,'');
     for(const N of['R','L']){
-      cap(J['s'+N],J['e'+N],.052,.043,'ua');cap(J['e'+N],J['w'+N],.043,.033,'fa');sph(J['w'+N],.042,'fa');
+      cap(J['s'+N],J['e'+N],.052,.043,'ua');cap(J['e'+N],J['w'+N],.043,.033,'fa');sph(J['w'+N],.042,'fa');if(sc.grip)sph(vadd(J['w'+N],[0,0,(N==='R'?1:-1)*(sc.grip==='u'?.058:-.058)]),.026,'');
       cap(J['i'+N],J['k'+N],.076,.058,'th');cap(J['k'+N],J['a'+N],.058,.042,'sn');cap(J['a'+N],J['t'+N],.04,.03,'ft')}};
   // equipment
   const pt=s=>Array.isArray(s)?s:typeof s==='string'?J[s]:vadd(J[s.j],s.o||[0,0,0]);
@@ -212,7 +213,7 @@ function paint(cv,sc,t,C,still){
     else if(o.t==='quad'){const q=o.p.map(s=>P(pt(s))),d=q.reduce((a,b)=>a+b[3],0)/4;items.push({d,f(){poly(q);g.fillStyle=fade(cols(o),d);g.fill();g.strokeStyle=fade(pal.frame,d);g.lineWidth=2*u;g.stroke()}})}
     else if(o.t==='box'){const a=pt(o.a),b=pt(o.b),V=[];for(let i=0;i<8;i++)V.push(P([i&1?b[0]:a[0],i&2?b[1]:a[1],i&4?b[2]:a[2]]));
       const F=[[2,3,7,6,1.18],[0,1,3,2,1],[0,1,5,4,.78],[4,5,7,6,1],[0,2,6,4,.9],[1,3,7,5,.95]].map(f=>({q:f.slice(0,4).map(i=>V[i]),s:f[4],d:f.slice(0,4).reduce((x,i)=>x+V[i][3],0)/4})).sort((x,y)=>x.d-y.d);
-      const d=V.reduce((x,v)=>x+v[3],0)/8;items.push({d,f(){for(const fc of F){poly(fc.q);g.fillStyle=fade(mixc(cols(o),fc.s>1?C.ink:'#000',Math.abs(fc.s-1)*.5),d);g.fill();g.strokeStyle=fade(pal.frame,d);g.lineWidth=1.4*u;g.stroke()}}})}
+      const d=V.reduce((x,v)=>x+v[3],0)/8,flat=b[1]<=.13&&a[1]<=.01;items.push({d:flat?-99:d,f(){for(const fc of F){poly(fc.q);g.fillStyle=fade(mixc(cols(o),fc.s>1?C.ink:'#000',Math.abs(fc.s-1)*.5),d);g.fill();g.strokeStyle=fade(pal.frame,d);g.lineWidth=1.4*u;g.stroke()}}})}
     else if(o.t==='disc'){const c=pt(o.c),n=vnorm(typeof o.n==='string'?J[o.n]:o.n),a0=vnorm(vcross(n,Math.abs(n[1])>.9?[1,0,0]:[0,1,0])),b0=vcross(n,a0);
       const q=Array.from({length:24},(_,i)=>P(vadd(c,vadd(vmul(a0,Math.cos(i/24*6.283)*o.r),vmul(b0,Math.sin(i/24*6.283)*o.r))))),h=P(c),d=h[3]+(o.top?.3:0);
       items.push({d,f(){poly(q);g.fillStyle=fade(pal.load,d);g.fill();g.strokeStyle=OUT;g.lineWidth=2*u;g.stroke();g.fillStyle=OUT;g.beginPath();g.arc(h[0],h[1],o.r*K*h[2]*.2,0,7);g.fill()}})}
