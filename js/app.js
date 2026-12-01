@@ -6,7 +6,7 @@ const SHELL=`<div id="toast" role="status"></div>
 <div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askt"><div class="zin"><p id="askt"></p><div id="askb"></div></div></div>
 <div id="page"><main><header><h1>Lift Log</h1><div class="hr"><nav class="views" id="views"></nav><button id="gear" data-view="more">⚙</button><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header>
 <div id="warn" role="alert" hidden></div><div id="remind" hidden></div><div id="app"></div></main>
-<div id="timer"><div class="in"><div id="tm">0:00</div><div class="lbl" id="tl"></div><button data-t="-15">−15</button><button data-t="15">+15</button><button data-t="0"></button></div></div></div>`;
+<div id="timer"><div id="next" role="status"></div><div class="in"><div id="tm">0:00</div><div class="lbl" id="tl"></div><button data-t="-15">−15</button><button data-t="15">+15</button><button data-t="0"></button></div></div></div>`;
 const WARN={corrupt:'Saved data could not be read. The original was kept; the app started fresh.',newer:'This data comes from a newer app version. Nothing will be saved here.',blocked:'This browser blocks storage. Nothing will be saved.',full:'Saving failed. Your latest changes are not stored.',move:'There was no room to copy your data before the update. Nothing will be saved, so nothing is lost.'};
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',2600)}
 /* a button's identity across re-renders, so keyboard focus survives them */
@@ -42,7 +42,7 @@ function ask(text,options,cb){modal('#ask',true);askCb=cb;$('#askt').textContent
 function answer(k){const cb=askCb;askCb=null;modal('#ask',false);if(cb)cb(k)}
 function doFinish(withLoose){
   const r=finishWorkout(withLoose);
-  if(r==='ok'){stopTimer();render();scrollTo(0,0);toast(tx('Workout saved.'));return}
+  if(r==='ok'){opened.clear();stopTimer();render();scrollTo(0,0);toast(tx('Workout saved.'));return}
   render();toast(tx({empty:'Mark at least one set done first.',bad:'Check the highlighted values first.',unsaved:'Saving failed. Your workout is still open.'}[r]))}
 function finish(){
   const r=review();
@@ -66,6 +66,7 @@ function onClick(e){
   if(d.tools){tools=tools===d.tools?'':d.tools;render();return}
   if(d.metric){setMetric(d.metric,d.id);return}
   if(d.mode){setMode(d.mode,d.id);return}
+  if(d.fold){toggleFold(d.fold);return}
   if('reset'in d){resetPlan();return}
   if(d.d){deviceClick(d.d,d.id,d.x);return}
   if(d.m){const s=fSplit?mShut:mOpen;if(!s.delete(d.m))s.add(d.m);plus={ex:'',split:''};render();return}
@@ -84,7 +85,9 @@ function onClick(e){
   else if(d.view){S.view=d.view;query='';plus={ex:'',split:''};tools='';devAdd=false;scrollTo(0,0)}
   else if(d.day){tools='';S.pos=d.day;scrollTo(0,0)}
   else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];
-    if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d&&slot.rest)startTimer(slot.rest)}
+    if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d){
+      startTimer(restOf(slot));
+      if(complete(entry(slot))){opened.delete(tkey(slot));if(tools===slot.id)tools='';save();render();const f=$(`[data-fold="${slot.id}"]`);if(f)f.focus({preventScroll:true});return}}}
   else if(d.add)addSet(slotOf(d.add));
   else if(d.rem){if(!removeSet(slotOf(d.rem)))toast(tx('Ticked sets and the last set stay.'))}
   else return;

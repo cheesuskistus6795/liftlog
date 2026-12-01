@@ -169,3 +169,9 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 .vers{display:flex;gap:6px;margin:8px 0}.vers button{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:8px;font-weight:600;font-size:15px;padding:4px 2px;overflow-wrap:anywhere}.vers button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .more{margin-left:auto;font-size:22px;min-width:44px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .vers{flex-wrap:wrap}.vers button{flex:1 1 28%}.ord{margin:8px 0 0}.box .boxh+.boxb .copy{margin:8px 0}div.boxh{min-height:56px}
+
+/* v14: finished cards fold to one line; pop-up at the end of the rest */
+.folded h2{margin:0;font:inherit}.foldbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.foldbtn span{flex:1;min-width:0;font:700 20px/1.15 var(--disp);overflow-wrap:anywhere}.foldbtn small{font-size:14px;white-space:nowrap;color:var(--mute)}.foldbtn i{font-style:normal;color:var(--accent)}
+#next{position:absolute;bottom:calc(100% + 14px);left:var(--vc,50%);transform:translateX(-50%)}
+#timer #next button{background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:12px 26px;min-height:52px;font:700 22px/1.1 var(--disp);white-space:nowrap;box-shadow:0 4px 20px #000a}

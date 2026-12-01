@@ -46,6 +46,13 @@ function entry(slot,day){
   day=day||S.pos;const c=S.cur[day]||(S.cur[day]={});
   return c[slot.id]||(c[slot.id]={alt:null,open:false,sets:Array.from({length:startSets(slot.ex)},(_,i)=>newSet(addOnOf(slot.ex,i)))})}
 const activeEx=(slot,en)=>en.alt||slot.ex;
+/* rest between sets: big muscles longer; the last exercise of a muscle longest, if the session has several for it */
+const REST={big:90,small:60,last:135},BIG=['Chest','Back','Quads','Hamstrings','Glutes'];
+function restOf(slot){
+  const open=S.cur[S.pos]||{},m=s=>muscleOf(activeEx(s,open[s.id]||{})),k=m(slot),same=curSession().slots.filter(s=>m(s)===k);
+  return same.length>1&&same[same.length-1].id===slot.id?REST.last:BIG.includes(k)?REST.big:REST.small}
+/* every set ticked and valid; only then may the card fold, so no error is ever hidden */
+const complete=en=>en.sets.every(s=>s.d&&num(s.w)!==null&&!!reps(s.r));
 const defReps=slot=>slot.reps.split('–')[0];
 const filled=s=>s.d||s.w.trim()!==''||s.r.trim()!=='';
 /* anything the person did to an open exercise; untouched ones may be rebuilt at any time */
