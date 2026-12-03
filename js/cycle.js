@@ -42,7 +42,7 @@ const btn=(a,id,label,sign,off)=>`<button class="mini" data-c="${a}" data-id="${
 const planHTML=()=>steps()+[goalHTML,splitsHTML,cycleHTML][S.step-1]();
 /* step 1: the goal. One for the whole app; the coach (coach.js) turns it into sets, reps and rests. */
 const restTxt=r=>r.small===r.big?`${r.big}`:`${r.small}–${r.big}`;
-const goalLine=g=>`${g.reps} ${tx('reps')} · ${g.sets} ${tx('sets')} · ${tx('rest')} ${restTxt(g.rest)} s`;
+const goalLine=g=>[`${g.reps} ${tx('reps')}`,`${g.sets} ${tx('sets')}`,`${tx('rest')} ${restTxt(g.rest)} s`].map(t=>`<span>${t}</span>`).join(' · ');
 function goalHTML(){
   const opt=(id,name,line,note)=>{const on=S.goal===id;return `<button class="full goal" data-g="${id}" aria-pressed="${on}"><i aria-hidden="true">${on?'✓':''}</i><span><b>${tx(name)}</b><small>${line}</small>${note?`<small>${tx(note)}</small>`:''}</span></button>`};
   return `<p class="meta">${tx('What do you want to achieve? Sets, reps and rests follow your goal. Rests you chose yourself stay.')}</p><div role="group" aria-label="${tx('Goal')}">`

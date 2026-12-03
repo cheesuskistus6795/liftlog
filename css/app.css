@@ -200,5 +200,5 @@ header{margin-bottom:8px;align-items:center}#views{display:flex;flex-wrap:nowrap
 .sortrow{display:flex;align-items:center;gap:6px}.sortrow .grow{min-width:0;font:700 18px/1.15 var(--disp);overflow-wrap:anywhere}.ordb{margin-bottom:12px}.wide+.ordb{margin-top:8px}.picks{display:grid;gap:8px;margin-bottom:12px}div.boxh .chip{flex:none}
 .chips+.ordb,.txt+.box{margin-top:10px}
 /* v23: goal, one choice of several */
-.goal{min-height:60px;padding:10px 14px}.goal i{border-radius:50%}.goal span{min-width:0}.goal b{display:block;font-weight:600}.goal small{display:block;font:400 14px/1.35 var(--body);color:var(--mute)}
+.goal{min-height:60px;padding:10px 14px}.goal i{border-radius:50%}.goal span{min-width:0}.goal b{display:block;font-weight:600}.goal small span{white-space:nowrap}.goal small{display:block;font:400 14px/1.35 var(--body);color:var(--mute)}
 .goal[aria-pressed=true]{border-color:var(--accent)}.goal[aria-pressed=true] i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
