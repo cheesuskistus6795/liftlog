@@ -41,10 +41,10 @@ const lowHigh=reps=>{const[a,b]=reps.split('–').map(Number);return[a,b||a]};
 /* the sets of the last two workouts with this exercise, newest first */
 function lastTimes(id){const r=[];for(let i=S.hist.length-1;i>=0&&r.length<2;i--){const e=S.hist[i].ex.find(x=>x.id===id);if(e&&e.sets.length)r.push(e.sets)}return r}
 /* The next weight up or down. Stack steps and add-ons together form one ladder, so the add-ons are used first
-   for small steps. Down means about 10 % lighter. Returns {w,a} or null. */
+   for small steps. Up never lowers the stack, down never raises it. Down means about 10 % lighter. Returns {w,a,t} or null. */
 function ladder(w,a,ty,step,dir){
   const adds=[0,...(ty?ADDON[ty]:[])],cur=w+a,c=[],e=1e-6;
-  for(let k=-40;k<=2;k++){const s=w+k*step;if(s>e)for(const x of adds)c.push({w:s,a:x,t:s+x})}
+  for(let k=dir>0?0:-40;k<=(dir>0?2:0);k++){const s=w+k*step;if(s>e)for(const x of adds)c.push({w:s,a:x,t:s+x})}
   if(dir>0)return c.filter(o=>o.t>cur+e).sort((p,q)=>p.t-q.t||p.a-q.a)[0]||null;
   return c.filter(o=>o.t<=cur*.9+e).sort((p,q)=>q.t-p.t||p.a-q.a)[0]||c.filter(o=>o.t<cur-e).sort((p,q)=>q.t-p.t)[0]||null}
 /* For set i of exercise id in slot: {w,a,r} as strings, or null without a goal or without history.
