@@ -1,8 +1,8 @@
 "use strict";
 /* The one shared, versioned data store. Every plane reads and writes through S and save()/commit().
    Rules: never overwrite data we could not read; never report success when a write failed.
-   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. */
-const KEY='fithack.v1',VERSION=8;
+   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. */
+const KEY='fithack.v1',VERSION=9;
 let S=null;
 const Store={
   backend:null,        // localStorage, or a stand-in during tests
@@ -16,11 +16,11 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 /* The default plan. IDs equal those of v1, so an open workout stays open during the move. */
 function defaultPlan(){
   return{splits:DEFAULT_PLAN.map(p=>({id:p.id,name:{...p.name}})),spare:{},
-    cycle:DEFAULT_PLAN.map(p=>({id:p.id,split:p.id,slots:p.slots.map(s=>({id:s.ex,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.rest,alts:[...s.alts]}))})),pos:DEFAULT_PLAN[0].id,devices:gearFor(DEFAULT_PLAN.flatMap(p=>p.slots.map(s=>s.ex)))}}
+    cycle:DEFAULT_PLAN.map(p=>({id:p.id,split:p.id,slots:p.slots.map(s=>({id:s.ex,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.rest,alts:[...s.alts]}))})),pos:DEFAULT_PLAN[0].id,goal:'',devices:gearFor(DEFAULT_PLAN.flatMap(p=>p.slots.map(s=>s.ex)))}}
 /* A new device starts empty: one ticked split and all devices, nothing planned. */
 const FULL='fullbody';
 const fullSplit=()=>({id:FULL,name:'Fullbody'});
-const emptyPlan=()=>({splits:[fullSplit()],spare:{},cycle:[],pos:'',devices:clone(GEAR)});
+const emptyPlan=()=>({splits:[fullSplit()],spare:{},cycle:[],pos:'',goal:'',devices:clone(GEAR)});
 function freshState(){
   return{v:VERSION,lang:'',view:'plan',step:1,sec:1,edit:'',...emptyPlan(),own:{},muscle:{},done:{},cur:{},saved:[],later:0,
     hist:SEED.map((h,i)=>({id:'seed-'+i,date:0,seed:true,session:h.session,
@@ -34,7 +34,7 @@ const okName=v=>okText(v)||(isObj(v)&&['en','de','fr'].every(l=>okText(v[l])));
 const okReps=v=>typeof v==='string'&&/^[1-9]\d{0,2}(–[1-9]\d{0,2})?$/.test(v);
 const okInt=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 const uniq=a=>new Set(a.map(x=>x.id)).size===a.length;
-const PAUSES=[45,60,90,120];                            // what can be chosen; no pause = automatic
+const PAUSES=[45,60,90,120,150,180];                            // what can be chosen; no pause = automatic
 const okNr=v=>v===undefined||(okText(v)&&v.length<=20);
 const okSlot=s=>isObj(s)&&isKey(s.id)&&isId(s.ex)&&okInt(s.sets,1,20)&&okReps(s.reps)&&okInt(s.rest,0,900)&&(s.pause===undefined||PAUSES.includes(s.pause))&&Array.isArray(s.alts)&&s.alts.every(isId);
 const okSlots=a=>Array.isArray(a)&&a.every(okSlot)&&uniq(a);
@@ -55,7 +55,7 @@ function planFrom2(d){
   for(const p of d.splits)if(p.slots.length&&!d.cycle.some(c=>c.split===p.id))spare[p.id]=clone(p.slots);
   return{splits:d.splits.map(p=>({id:p.id,name:p.name})),spare,cycle:d.cycle.map(c=>({id:c.id,split:c.split,slots:c.split?of(c.split):[]})),pos:d.pos}}
 /* any older plan as a current plan: the machines its exercises need are already chosen */
-const planOk=(v,d)=>(v===2?okPlan2:v===3?okPlan3:okPlan)(d);
+const planOk=(v,d)=>(v===2?okPlan2:v===3?okPlan3:okPlan)(d)&&(v<9||okGoal(d.goal));
 function planUp(v,d){const p=v===2?planFrom2(d):d;const q={...p,devices:v<4?gearFor(exsOfPlan(aliPlan({...p,devices:[]}))):v<6?devicesUp(p.devices):p.devices};const r=v<7?aliPlan(q):q;return v<8?{...r,devices:numberUp(r.devices)}:r}
 const okOwn=o=>isObj(o)&&Object.entries(o).every(([k,e])=>/^own-/.test(k)&&isKey(k)&&isObj(e)&&okText(e.name)&&['','m','c'].includes(e.type)&&typeof e.bw==='boolean');
 /* copy only known fields */
@@ -64,6 +64,7 @@ const cleanSlots=a=>a.map(s=>({id:s.id,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.re
 const cleanPlan=d=>({splits:d.splits.map(p=>({id:p.id,name:cleanName(p.name)})),
   spare:Object.fromEntries(Object.entries(d.spare).map(([k,a])=>[k,cleanSlots(a)])),
   cycle:d.cycle.map(c=>({id:c.id,split:c.split,slots:cleanSlots(c.slots)})),pos:d.cycle.some(c=>c.id===d.pos)?d.pos:'',
+  ...(d.goal===undefined?{}:{goal:okGoal(d.goal)?d.goal:''}),
   devices:d.devices.map(x=>({id:x.id,name:cleanName(x.name),type:x.type,...(x.nr?{nr:x.nr}:{}),exs:[...x.exs]}))});
 const cleanOwn=o=>Object.fromEntries(Object.entries(o).map(([k,e])=>[k,{name:e.name,type:e.type,bw:e.bw,gone:!!e.gone}]));
 const validSet=s=>isObj(s)&&['w','a','r'].every(k=>typeof s[k]==='string');
@@ -83,13 +84,15 @@ const aliHist=h=>h.map(w=>{const m=new Map();for(const e of w.ex){const id=ali(e
 const aliPlan=p=>({...p,spare:Object.fromEntries(Object.entries(p.spare).map(([k,a])=>[k,aliSlots(a)])),cycle:p.cycle.map(c=>({...c,slots:aliSlots(c.slots)})),devices:p.devices.map(d=>({...d,exs:aliList(d.exs)}))});
 const aliMuscle=m=>{const o={};for(const[k,v]of Object.entries(m))if(!has(ALIAS,k))o[k]=v;for(const[k,v]of Object.entries(m))if(has(ALIAS,k)&&!has(o,ALIAS[k]))o[ALIAS[k]]=v;return o};
 const aliCur=c=>Object.fromEntries(Object.entries(c).map(([d,m])=>[d,Object.fromEntries(Object.entries(m).map(([k,e])=>[k,e.alt?{...e,alt:ali(e.alt)}:e]))]));
-/* Older data -> v8. History, open workouts, own exercises and saved marks are taken over as they are. */
+/* Older data -> v9. History, open workouts, own exercises and saved marks are taken over as they are. */
 function migrate(d){
   const n={...freshState(),...d,...(d.v===1?(p=>({...p,devices:numberUp(p.devices)}))(defaultPlan()):planUp(d.v,d)),v:VERSION,muscle:d.v<5?{}:d.muscle};
   n.hist=aliHist(n.hist);n.muscle=aliMuscle(n.muscle);n.cur=aliCur(n.cur);
   if(d.v===1&&DEFAULT_PLAN.some(p=>p.id===d.session))n.pos=d.session;
-  delete n.session;delete n.hv;if(d.v>=5)return n;n.edit='';if(n.step===3&&n.view==='plan')n.view='ex';n.step=n.sec=1;
-  return n}
+  delete n.session;delete n.hv;
+  if(d.v<5){n.edit='';if(n.step===3&&n.view==='plan')n.view='ex';n.step=n.sec=1}
+  if(n.step===1||n.step===2)n.step++;                  // v9: the goal became step 1, split and cycle moved one on
+  n.goal='';return n}
 function fixPos(){
   const t=S.cycle.filter(c=>c.split);
   if(!t.some(c=>c.id===S.pos))S.pos=t.length?t[0].id:'';
@@ -118,7 +121,7 @@ function load(backend){
   if(!Number.isFinite(S.later))S.later=0;
   if(!isObj(S.done))S.done={};
   if(!['plan','ex','train','more'].includes(S.view))S.view='train';
-  if(![1,2].includes(S.step))S.step=1;if(![1,2].includes(S.sec))S.sec=1;
+  if(![1,2,3].includes(S.step))S.step=1;if(![1,2].includes(S.sec))S.sec=1;
   if(!['en','de','fr'].includes(S.lang))S.lang=/^de/i.test(navigator.language)?'de':/^fr/i.test(navigator.language)?'fr':'en';
   fixPos();
 }

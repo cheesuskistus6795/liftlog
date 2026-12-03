@@ -44,7 +44,7 @@ function cardHTML(slot){
   const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)],title=!en.alt&&famOf(id).length>1?esc(cardName(baseOf(id))):n,open=tools===slot.id,full=complete(en);
   if(!cardOpen(slot))return foldedHTML(slot,en,n);
   return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}><div class="top"><div><h2>${title}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
-   <p class="meta">${tx(muscleOf(id))} · ${nrOf(id)?esc(nrOf(id))+' · ':''}${pauseHTML(slot,n)}</p>
+   <p class="meta">${tx(muscleOf(id))} · ${goalOf()?`${repsOf(slot)} ${tx('reps')} · `:''}${nrOf(id)?esc(nrOf(id))+' · ':''}${pauseHTML(slot,n)}</p>
    <button class="dbtn" data-roll="${slot.id}" aria-label="${tx('Roll the dice')}: ${n}"><span class="die" data-die="${slot.id}">${dieFace(en.dice||5)}</span><span>${en.dice?`${en.dice} ${tx('sets')}`:tx('Roll the dice')}</span></button></div>${figHTML(id)}</div>${versHTML(slot,en)}
    <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):exOf(id).total?tx('Total weight (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
    <div class="acts"><button class="link" data-add="${slot.id}">${tx('Add set')}</button><button class="link" data-rem="${slot.id}">${tx('Remove set')}</button>
@@ -69,7 +69,7 @@ function timelineHTML(){
     const st=S.done[c.id]?'Done':i<at?'Missed':'';
     return `<button class="tday" data-day="${c.id}" aria-pressed="${c.id===S.pos}">${no}<b>${st?`<i aria-hidden="true">${st==='Done'?'✓':'○'}</i> `:''}${esc(dayLabel(c))}</b>${st?`<span class="vh">, ${tx(st)}</span>`:''}</button>`}).join('')}</div>`}
 function trainHTML(){
-  if(!S.pos)return `<p class="empty">${tx('Your cycle has no training day yet.')}</p><button class="finish" data-step="2">${tx('Set up cycle')}</button>`;
+  if(!S.pos)return `<p class="empty">${tx('Your cycle has no training day yet.')}</p><button class="finish" data-step="3">${tx('Set up cycle')}</button>`;
   const p=curSession();
   if(!p.slots.length)return timelineHTML()+`<p class="empty">${tx('This session has no exercises yet.')}</p><button class="finish" data-sec="1">${tx('Add exercises')}</button>`;
   if(arrange&&p.slots.length>1)return timelineHTML()+arrangeHTML();
