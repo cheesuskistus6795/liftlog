@@ -41,10 +41,13 @@ function lastSets(id){
 const prev=(id,i)=>{const l=lastSets(id);return l&&l[Math.min(i,l.length-1)]};
 const newSet=a=>({w:'',a:a||'',r:'',d:false});
 const addOnOf=(id,i)=>{const p=prev(id,i);return p&&exOf(id).type?p.a:''};
+/* v24: the coach's proposal where there is one, otherwise the last values */
+const startAddOn=(slot,id,i)=>{const g=propose(slot,id,i);return g?g.a:addOnOf(id,i)};
+function guess(slot,id,i){const g=propose(slot,id,i);if(g)return{w:g.w,r:g.r};const p=prev(id,i);return{w:p?p.w:'',r:(p&&p.r)||defReps(slot)}}
 /* live values belong to a day of the cycle, so the same split twice keeps its values apart */
 function entry(slot,day){
   day=day||S.pos;const c=S.cur[day]||(S.cur[day]={});
-  return c[slot.id]||(c[slot.id]={alt:null,open:false,sets:Array.from({length:setsOf(slot)},(_,i)=>newSet(addOnOf(slot.ex,i)))})}
+  return c[slot.id]||(c[slot.id]={alt:null,open:false,sets:Array.from({length:setsOf(slot)},(_,i)=>newSet(startAddOn(slot,slot.ex,i)))})}
 const activeEx=(slot,en)=>en.alt||slot.ex;
 /* rest between sets: big muscles longer; the last exercise of a muscle longest, if the session has several for it. The goal sets the times. */
 const BIG=['Chest','Back','Quads','Hamstrings','Glutes'];
@@ -67,14 +70,14 @@ const hasValues=(days,slot)=>days.some(d=>has(S.cur,d)&&Object.entries(S.cur[d])
 
 function pick(slot,id){
   const en=entry(slot);en.alt=id===slot.ex?null:id;en.open=false;
-  en.sets.forEach((s,i)=>{if(!s.d){s.a=addOnOf(id,i);s.w='';s.r=''}})}
+  en.sets.forEach((s,i)=>{if(!s.d){s.a=startAddOn(slot,id,i);s.w='';s.r=''}})}
 /* Returns false when the typed values are not numbers. */
 function toggleDone(slot,i){
   const en=entry(slot),s=en.sets[i];
   if(s.d){s.d=false;return true}
   const w=num(s.w),r=reps(s.r);if(w===null||r===null)return false;
-  const p=prev(activeEx(slot,en),i);
-  s.w=w===''?(p?p.w:''):w;s.r=r===''?((p&&p.r)||defReps(slot)):r;s.d=true;return true}
+  const g=guess(slot,activeEx(slot,en),i);
+  s.w=w===''?g.w:w;s.r=r===''?g.r:r;s.d=true;return true}
 function addSet(slot){const en=entry(slot),l=en.sets[en.sets.length-1];en.mod=1;en.sets.push(newSet(l&&l.a))}
 /* Removes the last set that is not ticked. Ticked sets are never removed. */
 function removeSet(slot){
@@ -106,7 +109,7 @@ function finishWorkout(withLoose){
     en.sets.forEach((s,i)=>{
       if(!s.d&&!(withLoose&&filled(s)))return;
       let w=num(s.w),r=reps(s.r);
-      if(!s.d){const p=prev(id,i);if(w==='')w=p?p.w:'';if(r==='')r=(p&&p.r)||defReps(slot)}
+      if(!s.d){const g=guess(slot,id,i);if(w==='')w=g.w;if(r==='')r=g.r}
       if(w===null||!r){bad=true;return}
       if(!by.has(id))by.set(id,[]);by.get(id).push({w,a:exOf(id).type?s.a:'',r})})}
   if(bad)return'bad';

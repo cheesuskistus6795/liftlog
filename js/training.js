@@ -6,11 +6,12 @@ function figHTML(id){const m=exOf(id).scene,n=esc(exName(id));
   return SC[m]?`<button class="figbtn" data-zoom="${m}" data-title="${n}" aria-label="${tx('Enlarge')}: ${n}"><canvas class="fig" width="320" height="320" data-m="${m}"></canvas></button>`:''}
 function rowHTML(slot,id,s,i){
   const p=prev(id,i),x=exOf(id),ty=x.type,at=`data-e="${slot.id}" data-i="${i}"`,lab=k=>`aria-label="${esc(exName(id))}, ${tx(k)}, ${tx('set')} ${i+1}"`;
+  const g=guess(slot,id,i),c=propose(slot,id,i),cw=c&&c.w!=='';   // cw: the coach proposes a weight, shown white
   const inv=b=>b?' aria-invalid="true"':'';
   const sel=ty?`<select ${lab('Add-on')} ${at} data-k="a">${[...new Set(['',...ADDON[ty].map(String),s.a])].map(v=>`<option value="${esc(v)}"${v===s.a?' selected':''}>+${esc(v||0)}</option>`).join('')}</select>`:'';
   return `<div class="row ${s.d?'d':''} ${ty?'':'na'}"><span>${i+1}</span>
-   <input inputmode="decimal" autocomplete="off" ${lab('Weight')} ${at} data-k="w" value="${esc(s.w)}" placeholder="${esc((p&&p.w)||(x.bw?'BW':'kg'))}"${inv(num(s.w)===null)}>${sel}
-   <input inputmode="numeric" autocomplete="off" ${lab('Reps')} ${at} data-k="r" value="${esc(s.r)}" placeholder="${esc((p&&p.r)||defReps(slot))}"${inv(reps(s.r)===null||(s.d&&!reps(s.r)))}>
+   <input inputmode="decimal" autocomplete="off"${cw?' class="sug"':''} ${lab('Weight')} ${at} data-k="w" value="${esc(s.w)}" placeholder="${esc(cw?c.w:(p&&p.w)||(x.bw?'BW':'kg'))}"${inv(num(s.w)===null)}>${sel}
+   <input inputmode="numeric" autocomplete="off" ${lab('Reps')} ${at} data-k="r" value="${esc(s.r)}" placeholder="${esc(g.r)}"${inv(reps(s.r)===null||(s.d&&!reps(s.r)))}>
    <button class="ok" data-done="${slot.id}:${i}" aria-pressed="${!!s.d}" ${lab('Done')}>${s.d?'✓':''}</button></div>`}
 /* which cards are turned over, and to what: g = graph, t = table. Only for the moment, never saved. */
 const turned={};let lastMode='g';
@@ -44,9 +45,9 @@ function cardHTML(slot){
   const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)],title=!en.alt&&famOf(id).length>1?esc(cardName(baseOf(id))):n,open=tools===slot.id,full=complete(en);
   if(!cardOpen(slot))return foldedHTML(slot,en,n);
   return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}><div class="top"><div><h2>${title}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
-   <p class="meta">${tx(muscleOf(id))} · ${goalOf()?`${repsOf(slot)} ${tx('reps')} · `:''}${nrOf(id)?esc(nrOf(id))+' · ':''}${pauseHTML(slot,n)}</p>
+   <p class="meta">${tx(muscleOf(id))} · ${nrOf(id)?esc(nrOf(id))+' · ':''}${pauseHTML(slot,n)}</p>
    <button class="dbtn" data-roll="${slot.id}" aria-label="${tx('Roll the dice')}: ${n}"><span class="die" data-die="${slot.id}">${dieFace(en.dice||5)}</span><span>${en.dice?`${en.dice} ${tx('sets')}`:tx('Roll the dice')}</span></button></div>${figHTML(id)}</div>${versHTML(slot,en)}
-   <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):exOf(id).total?tx('Total weight (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
+   <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):exOf(id).total?tx('Total weight (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}${goalOf()?`<small class="aim"> (${repsOf({...slot,ex:id})})</small>`:''}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
    <div class="acts"><button class="link" data-add="${slot.id}">${tx('Add set')}</button><button class="link" data-rem="${slot.id}">${tx('Remove set')}</button>
    <button class="link" data-turn="${slot.id}" aria-label="${tx('History')}: ${n}">↻ ${tx('History')}</button>${badIn(en)?'':`<button class="link" data-fold="${slot.id}" aria-expanded="true">▴ ${tx('Collapse')}</button>`}<button class="link more" data-tools="${slot.id}" aria-expanded="${open}" aria-label="${esc(tx('More'))}: ${n}">⋯</button></div>${open?toolsHTML(slot,exName(id)):''}</section>
    <section class="ex xb"${mode?'':' inert'}>${backBody(slot,id,n,mode||lastMode)}</section></div></div>`}

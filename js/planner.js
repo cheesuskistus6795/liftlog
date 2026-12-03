@@ -53,7 +53,7 @@ function plusClick(a,x,v){
 /* ---------- training: version, copy, order ---------- */
 /* keeps the number of sets and the dice; empties the values, because they belong to the other version */
 function setVersion(day,id,v){const s=dayOf(day).slots.find(s=>s.id===id),en=S.cur[day]&&S.cur[day][id];s.ex=v;
-  if(en){en.alt=null;en.sets=en.sets.map((x,i)=>newSet(addOnOf(v,i)))}}
+  if(en){en.alt=null;en.sets=en.sets.map((x,i)=>newSet(startAddOn(s,v,i)))}}
 /* a second card of the same movement; if there is an unused version, it starts with that one */
 function duplicate(day,id,v){const c=dayOf(day),i=c.slots.findIndex(s=>s.id===id),s=c.slots[i],used=new Set(slotsOf(day,s.ex).map(x=>x.ex));
   const n={...clone(s),id:uid(),ex:v||famOf(s.ex).find(x=>!used.has(x))||s.ex};c.slots.splice(i+1,0,n);return n}
