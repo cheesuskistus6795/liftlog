@@ -11,7 +11,7 @@ function toggleFull(){if(hasFull())delSplit(FULL);else S.splits.unshift(fullSpli
 const planReady=()=>sessions().length>0;
 const exReady=()=>sessions().some(c=>c.slots.length);
 /* where the app opens: at the first unfinished step, afterwards always in training */
-function home(){S.view=!planReady()?'plan':!exReady()?'ex':'train';if(S.view==='ex')S.sec=1;if(S.view==='plan'&&!S.splits.length)S.step=1}
+function home(){S.view=!planReady()?'plan':!exReady()?'ex':'train';if(S.view==='ex')S.sec=1;if(S.view==='plan'&&!S.splits.length)S.step=2}
 const hint=k=>exReady()?'':`<p class="meta">${tx(k)}</p>`;
 const daysOf=split=>S.cycle.filter(c=>c.split===split).map(c=>c.id);
 const move=(a,id,by)=>{const i=a.findIndex(x=>x.id===id),j=i+by;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
@@ -35,15 +35,24 @@ function nameField(el,old,set){
   if(!commit(()=>set(v))){toast(tx(SAVE_FAILED));el.value=old()}
   showWarn()}
 
-const STEPS=['Split','Cycle'];
+const STEPS=['Goal','Split','Cycle'];
 const steps=()=>`<div class="steps" role="group" aria-label="${tx('Plan')}">${STEPS.map((s,i)=>`<button data-step="${i+1}" aria-pressed="${S.step===i+1}"><small>${i+1}</small>${tx(s)}</button>`).join('')}</div>`;
 const next=n=>`<button class="finish" data-step="${n}">${tx('Next:')} ${tx(STEPS[n-1])}</button>`;
 const btn=(a,id,label,sign,off)=>`<button class="mini" data-c="${a}" data-id="${id}" aria-label="${esc(label)}"${off?' disabled':''}>${sign}</button>`;
-const planHTML=()=>steps()+[splitsHTML,cycleHTML][S.step-1]();
+const planHTML=()=>steps()+[goalHTML,splitsHTML,cycleHTML][S.step-1]();
+/* step 1: the goal. One for the whole app; the coach (coach.js) turns it into sets, reps and rests. */
+const restTxt=r=>r.small===r.big?`${r.big}`:`${r.small}–${r.big}`;
+const goalLine=g=>`${g.reps} ${tx('reps')} · ${g.sets} ${tx('sets')} · ${tx('rest')} ${restTxt(g.rest)} s`;
+function goalHTML(){
+  const opt=(id,name,line,note)=>{const on=S.goal===id;return `<button class="full goal" data-g="${id}" aria-pressed="${on}"><i aria-hidden="true">${on?'✓':''}</i><span><b>${tx(name)}</b><small>${line}</small>${note?`<small>${tx(note)}</small>`:''}</span></button>`};
+  return `<p class="meta">${tx('What do you want to achieve? Sets, reps and rests follow your goal. Rests you chose yourself stay.')}</p><div role="group" aria-label="${tx('Goal')}">`
+   +opt('','No goal',tx('Every exercise keeps its own values.'))+GOAL_IDS.map(id=>{const g=GOALS[id];return opt(id,g.name,goalLine(g),g.note)}).join('')+`</div>${next(2)}`}
+/* untouched open exercises are rebuilt, so they start with the sets of the new goal; entered values stay */
+function setGoal(g){if(!okGoal(g)||g===S.goal)return;change(()=>{S.goal=g;dropUntouched()},tx(g?'Goal set.':'No goal set.'))}
 function splitsHTML(){
   return hint('How do you want to divide your training?')+`<button class="full" data-c="full" role="checkbox" aria-checked="${hasFull()}"><i aria-hidden="true">${hasFull()?'✓':''}</i>Fullbody</button>`
    +S.splits.filter(p=>p.id!==FULL).map(p=>{const nm=L10(p.name);return `<div class="line"><input class="txt" data-cf="name" data-id="${p.id}" maxlength="60" value="${isAuto(p.name)?'':esc(nm)}" placeholder="${tx('Enter a name')}" autocomplete="off" aria-label="${tx('Name of the split')}">${btn('delsplit',p.id,`${tx('Delete')}: ${nm}`,'✕')}</div>`}).join('')
-   +`<button class="wide" data-c="addsplit">+ ${tx('New split')}</button>${S.splits.length?next(2):''}`}
+   +`<button class="wide" data-c="addsplit">+ ${tx('New split')}</button>${S.splits.length?next(3):''}`}
 function cycleHTML(){
   const n=S.cycle.length,t=sessions().length;
   return `<p class="meta">${n?`${t} ${tx('workouts in')} ${n} ${tx('days')}`:tx('Add the first day below.')}</p>

@@ -135,7 +135,7 @@ function devicesHTML(){
     return `<button class="link" data-d="back">‹ ${tx('Go back')}</button><h2 class="hd">${tx('Which devices does your gym have?')}</h2>
      ${free.map(g=>`<button class="dev" data-d="add" data-id="${g.id}"><b>+ ${esc(L10(g.name))}</b><small>${g.exs.map(e=>esc(exName(e))).slice(0,3).join(', ')}${g.exs.length>3?' …':''}</small></button>`).join('')||`<p class="meta">${tx('All listed devices are chosen.')}</p>`}
      <div class="card"><h3>${tx('Own device')}</h3><div class="own"><input class="txt" id="devname" maxlength="60" autocomplete="off" placeholder="${tx('Name')}" aria-label="${tx('Name of the device')}"><select class="txt" id="devtype" aria-label="${tx('Kind')}"><option value="m">${tx('Machine')}</option><option value="c">${tx('Cable')}</option><option value="f">${tx('Free weights')}</option></select><button class="wide" data-d="new">+ ${tx('Create')}</button></div></div>`}
-  return (sessions().length?'':`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="2">${tx('Set up cycle')}</button>`)
+  return (sessions().length?'':`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="3">${tx('Set up cycle')}</button>`)
    +findHTML()+mkBtn()+`<div id="devlist">${listHTML()}</div>`+`<button class="finish" data-d="more">+ ${tx('Add device')}</button>`}
 function deviceClick(a,id,x){
   if(a==='open'){devOpen=devOpen===id?'':id;render()}

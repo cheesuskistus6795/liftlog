@@ -35,7 +35,7 @@ function plusHTML(ex){
   if(plus.ex!==ex)return'';
   const n=cardName(ex),chip=(a,v,l,on,st)=>`<button class="chip" data-q="${a}" data-v="${v}" data-x="${ex}" aria-pressed="${on}" aria-label="${esc(`${n}: ${l}`)}">${esc(l)}${st}</button>`;
   const splits=S.splits.filter(p=>splitDays(p.id).length);
-  if(!splits.length)return `<div class="flow"><button class="wide" data-step="2">${tx('Set up cycle')}</button></div>`;
+  if(!splits.length)return `<div class="flow"><button class="wide" data-step="3">${tx('Set up cycle')}</button></div>`;
   const s1=splits.map(p=>{const d=splitDays(p.id),k=d.filter(c=>slotsOf(c.id,ex).length).length,m=d.length>1;return chip('split',p.id,L10(p.name),m?plus.split===p.id:k>0,k===d.length?' ✓':k?` (${k} ${tx('of')} ${d.length})`:'')}).join('');
   const d=splitDays(plus.split),s2=d.length>1?`<div class="chips two">${d.map((c,i)=>{const on=slotsOf(c.id,ex).length>0;return chip('day',c.id,String(i+1),on,on?' ✓':'')}).join('')}${chip('all',plus.split,tx('all'),d.every(c=>slotsOf(c.id,ex).length),'')}</div>`:'';
   return `<div class="flow" role="group" aria-label="${esc(`${tx('Assign to a session')}: ${n}`)}"><div class="chips">${s1}</div>${s2}</div>`}

@@ -83,6 +83,7 @@ function onClick(e){
   if('finish'in d){finish();return}
   if(d.bk){backupClick(d.bk);return}
   if('wipe'in d){wipe();return}
+  if('g'in d){setGoal(d.g);return}
   if(d.c){cycleClick(d.c,d.id);return}
   if(d.p){planClick(d.p,d.id);return}
   if(d.step||d.sec||d.view||d.day){draft=null;fPick=arrange=false}

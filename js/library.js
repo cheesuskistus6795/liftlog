@@ -42,7 +42,7 @@ function libraryHTML(){
   const day=theDay();
   if(fPick){const a=orderable();if(a.length)return `<h2 class="hd">${tx('Which session?')}</h2><div class="picks">${a.map(c=>`<button class="wide" data-pick="${c.id}">${esc(dayLabel(c))}</button>`).join('')}</div><button class="link" data-orderdone>‹ ${tx('Go back')}</button>`;fPick=false}
   if(day&&(fNo||fOrder)){S.edit=day.id;return bar+orderHTML(day)}
-  return (planReady()?hint('Tap + on an exercise to assign it to a session.'):`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="2">${tx('Set up cycle')}</button>`)
+  return (planReady()?hint('Tap + on an exercise to assign it to a session.'):`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="3">${tx('Set up cycle')}</button>`)
    +findHTML()+bar+mkBtn()+(orderable().length||day?orderBtn('data-order'):'')+`<div id="devlist">${boxesHTML()}</div>`
    +(exReady()?`<button class="finish" data-view="train">${tx('Next:')} ${tx('Workout')}</button>`:'')}
 function libClick(a,id){if(a==='del')ask(`${tx('Delete')}: ${exName(id)}? ${tx('Your history stays.')}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>{S.own[id].gone=true;for(const d of S.devices)d.exs=d.exs.filter(e=>e!==id)})})}

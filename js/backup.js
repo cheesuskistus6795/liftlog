@@ -28,7 +28,8 @@ function parseBackup(text){
     hist.push({id:h.id,date:h.date,session:h.session,...(h.name===undefined?{}:{name:cleanName(h.name)}),ex})}
   return{hist:d.v<7?aliHist(hist):hist,own:d.v>1?cleanOwn(d.own):{},muscle:aliMuscle(d.muscle||{}),plan:d.v>1?cleanPlan(planUp(d.v,d.plan)):null}}
 const newOnes=hist=>{const k=new Set(S.hist.map(h=>h.id));return hist.filter(h=>!k.has(h.id))};
-const samePlan=p=>{const s=x=>JSON.stringify([x.splits,x.cycle,x.spare,x.devices]);return s(p)===s(cleanPlan(S))};
+/* a backup from before v9 has no goal; then the goal here stays */
+const samePlan=p=>{const s=x=>JSON.stringify([x.splits,x.cycle,x.spare,x.devices]);return s(p)===s(cleanPlan(S))&&(p.goal===undefined||p.goal===S.goal)};
 /* Adds missing workouts and the own exercises they need. With plan, also replaces splits and cycle.
    Returns the number added, or -1 if storage failed (then nothing has changed). */
 function mergeBackup(hist,own,plan,muscle){
