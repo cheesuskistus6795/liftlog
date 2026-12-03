@@ -581,6 +581,7 @@ test('steps: stored, backed up and checked',()=>{fresh();setStep('g-db',2.5);ok(
   for(const v of[0,0.3,51,'2',null]){const d=JSON.parse(raw);d.devices.find(x=>x.id==='g-db').step=v;chk(JSON.stringify(d));eq(Store.problem,'corrupt',String(v))}
   fresh();const p=cleanPlan(S);p.devices[0].step=0.3;eq(parseBackup(JSON.stringify({app:'liftlog',v:10,hist:[],own:{},muscle:{},plan:p})).error,'bad')});
 test('move v9->v10: goal and plan step stay, everything survives; copy kept',()=>{fresh();S.goal='power';S.step=3;const d={...clone(S),v:9};const raw=JSON.stringify(d),b=chk(raw);eq(Store.problem,'');eq([S.v,S.goal,S.step],[VERSION,'power',3]);for(const k of['hist','cur','splits','cycle','spare','devices','pos'])eq(S[k],d[k]);ok(save());eq(b.m.get(KEY+'.before-v10'),raw)});
+test('training: a heavier proposal is used for ticked and for loose sets',()=>{fresh();S.hist=[];S.goal='muscle';S.cycle[0].slots.push({...newSlot(DB),id:'db'});did(DB,'20','',[12,12,12]);S.cur={};const s=slotOf('db');ok(toggleDone(s,0));eq([entry(s).sets[0].w,entry(s).sets[0].r],['22','8']);entry(s).sets[1].r='9';eq(finishWorkout(true),'ok');eq(S.hist[S.hist.length-1].ex.find(e=>e.id===DB).sets,[{w:'22',a:'',r:'8'},{w:'22',a:'',r:'9'}])});
 test('the coach never writes: proposals change nothing',()=>{fresh();S.goal='muscle';did('d8','40','',[12,12,12]);did(DB,'20','',[7,7]);did(DB,'20','',[7,7]);const j=JSON.stringify(S);for(const s of curSession().slots)for(const i of[0,1,2]){propose(s,s.ex,i);guess(s,s.ex,i)}propose(sl10,DB,0);stepOf(DB);eq(JSON.stringify(S),j)});
 
 let fails=0;
