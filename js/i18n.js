@@ -256,5 +256,7 @@ const TXT={
  "What do you want to achieve? Sets, reps and rests follow your goal. Rests you chose yourself stay.":["Was möchtest du erreichen? Sätze, Wiederholungen und Pausen richten sich nach deinem Ziel. Selbst gewählte Pausen bleiben.","Que veux-tu atteindre ? Les séries, répétitions et pauses suivent ton objectif. Les pauses que tu as choisies restent."],
  "Every exercise keeps its own values.":["Jede Übung behält ihre eigenen Werte.","Chaque exercice garde ses propres valeurs."],
  "Goal set.":["Ziel gesetzt.","Objectif défini."],
- "No goal set.":["Kein Ziel gesetzt.","Aucun objectif défini."]
+ "No goal set.":["Kein Ziel gesetzt.","Aucun objectif défini."],
+ "Weight step (kg)":["Gewichtsschritt (kg)","Palier de charge (kg)"],
+ "Please enter a step between 0.25 and 50 kg.":["Bitte einen Schritt zwischen 0,25 und 50 kg eingeben.","Indique un palier entre 0,25 et 50 kg."]
 };

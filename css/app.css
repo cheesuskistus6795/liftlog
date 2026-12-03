@@ -202,3 +202,6 @@ header{margin-bottom:8px;align-items:center}#views{display:flex;flex-wrap:nowrap
 /* v23: goal, one choice of several */
 .goal{min-height:60px;padding:10px 14px}.goal i{border-radius:50%}.goal span{min-width:0}.goal b{display:block;font-weight:600}.goal small span{white-space:nowrap}.goal small{display:block;font:400 14px/1.35 var(--body);color:var(--mute)}
 .goal[aria-pressed=true]{border-color:var(--accent)}.goal[aria-pressed=true] i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* v24: the coach's weight is shown white, the goal range grey in the column title */
+.row input.sug::placeholder{color:var(--ink);opacity:1}.cols .aim{font-weight:400;color:var(--mute)}
+.stepl{margin-top:8px}.stepl span{color:var(--mute);font-size:14px}.stepl .txt{flex:0 0 84px;text-align:center}

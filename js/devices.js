@@ -67,6 +67,8 @@ const numberUp=list=>list.map(d=>{if(!has(OLD_NR,d.id))return d;const[nr,en,de,f
 /* the gym's numbers for an exercise, in whatever version */
 const nrOf=ex=>[...new Set(S.devices.filter(d=>d.nr&&d.exs.some(e=>famOf(e).includes(ex))).map(d=>d.nr))].join(' · ');
 function setNr(id,v){const d=devOf(id);if(v)d.nr=v;else delete d.nr}
+/* v24: own weight step; empty = the step of its kind */
+function setStep(id,v){const d=devOf(id);if(v&&v!==defStep(d))d.step=v;else delete d.step}
 const exsOfPlan=d=>[...d.cycle.map(c=>c.slots),...Object.values(d.spare)].flat().map(s=>s.ex);
 const alive=e=>!has(S.own,e)||!S.own[e].gone;
 const devOf=id=>S.devices.find(d=>d.id===id);
@@ -107,7 +109,7 @@ function exRow(id){
   return `<div class="exrow" data-ex="${id}"><div class="rowtop">${figHTML(id)||'<span class="fig0" aria-hidden="true"></span>'}<div class="grow"><h3>${esc(n)}</h3><p class="meta">${tx(muscleOf(id))}</p>${versText(id)}${daysText(id)}</div>${plusBtn(id)}</div>${plusHTML(id)}</div>`}
 function editHTML(g){
   const d=devOf(g.id),n=esc(g.name);
-  return `<div class="edit">${d?`<input class="txt" data-df="name" data-id="${d.id}" maxlength="60" value="${n}" aria-label="${tx('Name of the device')}"><input class="txt" data-df="nr" data-id="${d.id}" maxlength="20" autocomplete="off" value="${esc(d.nr||'')}" placeholder="${tx('Number in your gym (optional)')}" aria-label="${tx('Number in your gym (optional)')}">`:''}
+  return `<div class="edit">${d?`<input class="txt" data-df="name" data-id="${d.id}" maxlength="60" value="${n}" aria-label="${tx('Name of the device')}"><input class="txt" data-df="nr" data-id="${d.id}" maxlength="20" autocomplete="off" value="${esc(d.nr||'')}" placeholder="${tx('Number in your gym (optional)')}" aria-label="${tx('Number in your gym (optional)')}"><label class="line stepl"><span class="grow">${tx('Weight step (kg)')}</span><input class="txt" data-df="step" data-id="${d.id}" inputmode="decimal" maxlength="5" autocomplete="off" value="${d.step?d.step:''}" placeholder="${defStep(d)}" aria-label="${esc(`${L10(d.name)}: ${tx('Weight step (kg)')}`)}"></label>`:''}
    ${g.exs.map(e=>`<div class="line">${has(S.own,e)?`<input class="txt" data-pf="own" data-id="${e}" maxlength="60" value="${esc(exName(e))}" aria-label="${tx('Name of the exercise')}">`:`<span class="grow">${esc(cardName(e))}</span>`}${muscleSel(`class="mus" data-pf="muscle" data-id="${e}"`,muscleOf(e),`${cardName(e)}: ${tx('Muscle')}`)}${d?db('unlink',d.id,`${tx('Remove')}: ${cardName(e)}`,'✕',e):''}</div>${has(S.own,e)&&!usedFam(e).length?`<button class="link" data-l="del" data-id="${e}" aria-label="${tx('Delete')}: ${esc(exName(e))}">${tx('Delete')}: ${esc(exName(e))}</button>`:''}`).join('')}
    ${d?`<select class="txt" data-df="link" data-id="${d.id}" aria-label="${tx('Add existing exercise')}"><option value="">${tx('Add existing exercise')}</option>${allEx().filter(e=>!d.exs.includes(e.id)&&(!has(VBASE,e.id)||VBASE[e.id]===e.id)).map(e=>`<option value="${e.id}">${esc(e.n)}</option>`).join('')}</select>`:''}
    ${g.id==='other'?'':`<h3>${tx('New exercise')}</h3><div class="own"><input class="txt" id="devex" maxlength="60" autocomplete="off" placeholder="${tx('Name')}" aria-label="${tx('Name of the exercise')}">${muscleSel('class="txt" id="devmus"',g.exs.length?muscleOf(g.exs[0]):'Other',tx('Muscle'))}<button class="wide" data-d="newex" data-id="${g.id}">+ ${tx('Create')}</button></div>`}
@@ -156,6 +158,10 @@ function deviceClick(a,id,x){
 function deviceChange(el){
   const id=el.dataset.id;
   if(el.dataset.df==='link'){const v=el.value;if(v)change(()=>linkEx(id,v));return}
+  if(el.dataset.df==='step'){const old=devOf(id).step||'',t=num(el.value),v=t===''?0:+t;
+    if(t===null||(v&&!okStep(v))){el.value=old;toast(tx('Please enter a step between 0.25 and 50 kg.'));return}
+    if(!commit(()=>setStep(id,v))){toast(tx(SAVE_FAILED));el.value=old}
+    else el.value=devOf(id).step||'';showWarn();return}
   if(el.dataset.df==='nr'){const v=el.value.trim().slice(0,20),old=devOf(id).nr||'';el.value=v;
     if(v!==old&&!commit(()=>setNr(id,v))){toast(tx(SAVE_FAILED));el.value=old}
     showWarn();const n=$(`[data-nr="${id}"]`);if(n)n.innerHTML=nrText(id);return}

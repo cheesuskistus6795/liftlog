@@ -1,8 +1,8 @@
 "use strict";
 /* The one shared, versioned data store. Every plane reads and writes through S and save()/commit().
    Rules: never overwrite data we could not read; never report success when a write failed.
-   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. */
-const KEY='fithack.v1',VERSION=9;
+   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. v10: own weight step per device. */
+const KEY='fithack.v1',VERSION=10;
 let S=null;
 const Store={
   backend:null,        // localStorage, or a stand-in during tests
@@ -44,7 +44,7 @@ function okPlan3(d){
   const ids=new Set(d.splits.map(p=>p.id));
   return d.cycle.every(c=>isObj(c)&&isKey(c.id)&&(c.split===null||ids.has(c.split))&&okSlots(c.slots))&&uniq(d.cycle)
     &&Object.entries(d.spare).every(([k,a])=>isKey(k)&&okSlots(a))}
-const okDevice=d=>isObj(d)&&isKey(d.id)&&okName(d.name)&&['m','c','f'].includes(d.type)&&okNr(d.nr)&&Array.isArray(d.exs)&&d.exs.every(isId)&&new Set(d.exs).size===d.exs.length;
+const okDevice=d=>isObj(d)&&isKey(d.id)&&okName(d.name)&&['m','c','f'].includes(d.type)&&okNr(d.nr)&&okStep(d.step)&&Array.isArray(d.exs)&&d.exs.every(isId)&&new Set(d.exs).size===d.exs.length;
 const okPlan=d=>okPlan3(d)&&Array.isArray(d.devices)&&d.devices.every(okDevice)&&uniq(d.devices);
 /* plans written by v2: slots sit in the split */
 const okPlan2=d=>isObj(d)&&Array.isArray(d.splits)&&Array.isArray(d.cycle)&&d.splits.every(p=>okSplit(p)&&okSlots(p.slots))&&uniq(d.splits)
@@ -65,7 +65,7 @@ const cleanPlan=d=>({splits:d.splits.map(p=>({id:p.id,name:cleanName(p.name)})),
   spare:Object.fromEntries(Object.entries(d.spare).map(([k,a])=>[k,cleanSlots(a)])),
   cycle:d.cycle.map(c=>({id:c.id,split:c.split,slots:cleanSlots(c.slots)})),pos:d.cycle.some(c=>c.id===d.pos)?d.pos:'',
   ...(d.goal===undefined?{}:{goal:okGoal(d.goal)?d.goal:''}),
-  devices:d.devices.map(x=>({id:x.id,name:cleanName(x.name),type:x.type,...(x.nr?{nr:x.nr}:{}),exs:[...x.exs]}))});
+  devices:d.devices.map(x=>({id:x.id,name:cleanName(x.name),type:x.type,...(x.nr?{nr:x.nr}:{}),...(x.step?{step:x.step}:{}),exs:[...x.exs]}))});
 const cleanOwn=o=>Object.fromEntries(Object.entries(o).map(([k,e])=>[k,{name:e.name,type:e.type,bw:e.bw,gone:!!e.gone}]));
 const validSet=s=>isObj(s)&&['w','a','r'].every(k=>typeof s[k]==='string');
 function validState(d){
@@ -84,15 +84,15 @@ const aliHist=h=>h.map(w=>{const m=new Map();for(const e of w.ex){const id=ali(e
 const aliPlan=p=>({...p,spare:Object.fromEntries(Object.entries(p.spare).map(([k,a])=>[k,aliSlots(a)])),cycle:p.cycle.map(c=>({...c,slots:aliSlots(c.slots)})),devices:p.devices.map(d=>({...d,exs:aliList(d.exs)}))});
 const aliMuscle=m=>{const o={};for(const[k,v]of Object.entries(m))if(!has(ALIAS,k))o[k]=v;for(const[k,v]of Object.entries(m))if(has(ALIAS,k)&&!has(o,ALIAS[k]))o[ALIAS[k]]=v;return o};
 const aliCur=c=>Object.fromEntries(Object.entries(c).map(([d,m])=>[d,Object.fromEntries(Object.entries(m).map(([k,e])=>[k,e.alt?{...e,alt:ali(e.alt)}:e]))]));
-/* Older data -> v9. History, open workouts, own exercises and saved marks are taken over as they are. */
+/* Older data -> v10. History, open workouts, own exercises and saved marks are taken over as they are. */
 function migrate(d){
   const n={...freshState(),...d,...(d.v===1?(p=>({...p,devices:numberUp(p.devices)}))(defaultPlan()):planUp(d.v,d)),v:VERSION,muscle:d.v<5?{}:d.muscle};
   n.hist=aliHist(n.hist);n.muscle=aliMuscle(n.muscle);n.cur=aliCur(n.cur);
   if(d.v===1&&DEFAULT_PLAN.some(p=>p.id===d.session))n.pos=d.session;
   delete n.session;delete n.hv;
   if(d.v<5){n.edit='';if(n.step===3&&n.view==='plan')n.view='ex';n.step=n.sec=1}
-  if(n.step===1||n.step===2)n.step++;                  // v9: the goal became step 1, split and cycle moved one on
-  n.goal='';return n}
+  if(d.v<9){if(n.step===1||n.step===2)n.step++;n.goal=''}   // v9: the goal became step 1, split and cycle moved one on
+  return n}
 function fixPos(){
   const t=S.cycle.filter(c=>c.split);
   if(!t.some(c=>c.id===S.pos))S.pos=t.length?t[0].id:'';
