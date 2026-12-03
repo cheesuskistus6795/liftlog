@@ -79,6 +79,7 @@ function onClick(e){
   if('orderdone'in d){fPick=fOrder=false;fNo=0;render();scrollTo(0,0);return}
   if('arr'in d){arrange=!arrange;tools='';render();scrollTo(0,0);const f=$('[data-arr]');if(f)f.focus({preventScroll:true});return}
   if(d.l){libClick(d.l,d.id);return}
+  if(d.cs){coachClick(d.cs,d.id,d.x);return}
   if(d.roll){rollDice(d.roll);return}
   if('finish'in d){finish();return}
   if(d.bk){backupClick(d.bk);return}

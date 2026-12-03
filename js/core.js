@@ -4,6 +4,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const tx=k=>{const t=has(TXT,k)&&TXT[k],i={de:0,fr:1}[S.lang];return t&&i!==undefined?t[i]:k};
+/* a text with gaps {0}, {1}: the gaps are filled with the values as given, so escape them first */
+const fill=(k,...a)=>tx(k).replace(/\{(\d)\}/g,(_,i)=>a[+i]);
 const LOC=()=>({de:'de-CH',fr:'fr-CH'}[S.lang]||'en-GB');
 const L10=n=>typeof n==='string'?n:n[S.lang]||n.en;
 /* any exercise: catalogue, own, or one this version does not know */
