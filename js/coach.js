@@ -65,13 +65,16 @@ function propose(slot,id,i){
 const DAY_MS=864e5,FRESH_WEEKS=4,FLAT_RUNS=3;
 /* what a person can do: an exercise of one of their devices, a bodyweight one, or one of their own */
 const canDo=ex=>!!exOf(ex).bw||!!deviceOfEx(ex)||has(S.own,ex);
+/* the kind of movement, from the English name: a fly stays a fly, a press a press */
+const MOVES=['lateral','front','rear','overhead','hammer','fly','press','curl','raise','row','extension','pushdown','pulldown','pull','squat','lunge','deadlift','kickback','crunch','shrug','dip','thrust','bridge','plank','push-up','pullover','abduction','adduction','swing'];
+const movesOf=ex=>{const x=exOf(ex).name,n=(typeof x==='string'?x:x.en).toLowerCase().replace(/push-ups?/g,'push-up');return MOVES.filter(m=>new RegExp(`\\b${m}(e?s)?\\b`).test(n))};
 /* For exercise ex, a different one for the same muscle, not in `taken`: first another version of the same movement,
-   then exercises done before, then of the same kind (machine, cable, free). */
+   then the same kind of movement, then exercises done before, then the same kind of equipment (machine, cable, free). */
 function altFor(ex,taken,bases){
   const m=muscleOf(ex),fam=famOf(ex),ty=exOf(ex).type,ok=c=>c!==ex&&!taken.has(c)&&muscleOf(c)===m&&canDo(c)&&!(has(S.own,c)&&S.own[c].gone);
   const v=fam.filter(ok);if(v.length)return v[0];
   const pool=[...Object.keys(EX),...Object.keys(S.own)].filter(c=>(!has(VBASE,c)||VBASE[c]===c)&&!fam.includes(c)&&!bases.has(baseOf(c))&&ok(c));
-  const rank=c=>(lastSets(c)?0:2)+(exOf(c).type===ty?0:1);
+  const mv=movesOf(ex),miss=c=>{const o=movesOf(c);return mv.filter(m=>!o.includes(m)).length},rank=c=>miss(c)*4+(lastSets(c)?0:2)+(exOf(c).type===ty?0:1);
   return pool.sort((a,b)=>rank(a)-rank(b)||exName(a).localeCompare(exName(b),LOC()))[0]||''}
 /* why an exercise is due for a change: done for 4 weeks without a break of more than 2 weeks,
    or 3 workouts in a row without progress (neither more weight nor more reps than the one before them) */
