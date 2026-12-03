@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+# Alter Upload-Ordner, ersetzt durch Git
+Hochladen/
+# Private Projektnotizen, nie öffentlich
+docs/PROJEKT.md
+docs/git-plan.md
+# Lokale Arbeitskopien
+*.local.*
+scratch/
