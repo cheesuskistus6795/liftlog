@@ -8,3 +8,5 @@ docs/git-plan.md
 # Lokale Arbeitskopien
 *.local.*
 scratch/
+# Lokale Claude-Einstellungen, nie öffentlich
+.claude/settings.local.json
