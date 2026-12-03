@@ -12,7 +12,9 @@ const emptyFresh=freshState;freshState=()=>({...emptyFresh(),view:'train',...def
 const T=[],test=(n,f)=>T.push([n,f]);
 const eq=(a,b)=>{a=JSON.stringify(a);b=JSON.stringify(b);if(a!==b)throw new Error('got '+a+', expected '+b)};
 const ok=(x,m)=>{if(!x)throw new Error(m||'expected true')};
-const fresh=()=>{tools='';plus={ex:'',split:''};unfolded.clear();query=fSplit=devOpen='';fNo=0;fOrder=false;devAdd=false;const b=mem();load(b);S.lang='en';return b};
+// v22: most tests work on any card, so they see every card open; the folding tests switch this off
+let allOpen=true;const cardOpenReal=cardOpen;cardOpen=s=>allOpen||cardOpenReal(s);
+const fresh=()=>{allOpen=true;tools='';plus={ex:'',split:''};unfolded.clear();query=fSplit=devOpen='';fNo=0;fOrder=false;devAdd=false;const b=mem();load(b);S.lang='en';return b};
 const click=s=>{const el=document.querySelector(s);ok(el,'missing '+s);el.click()};
 const type=(s,v)=>{const el=document.querySelector(s);ok(el,'missing '+s);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};
 const inp=(e,i,k)=>`[data-e="${e}"][data-i="${i}"][data-k="${k}"]`;
@@ -153,7 +155,7 @@ test('a full round trip through storage stays valid',()=>{const b=fresh();cyc('l
 const addSlot=ex=>{const s=newSlot(ex);editDay().slots.push(s);return s},pslot=id=>editDay().slots.find(s=>s.id===id);
 const usedIn=ex=>sessions().filter(c=>c.slots.some(s=>s.ex===ex)),unassign=(d,e)=>{for(const s of dayOf(d).slots.filter(s=>s.ex===e))delSlot(d,s.id)};
 const boot2=()=>{const s=S;load(mem());S=s;S.lang='en'};
-const go=b=>{draft=null;arrange=fPick=false;tools=devOpen='';plus={ex:'',split:''};fSplit='';fNo=0;fOrder=devAdd=false;query='';load(b||mem());S.lang='en';S.pos='push';for(const k in turned)delete turned[k];render()};
+const go=b=>{allOpen=true;draft=null;arrange=fPick=false;tools=devOpen='';plus={ex:'',split:''};fSplit='';fNo=0;fOrder=devAdd=false;query='';load(b||mem());S.lang='en';S.pos='push';for(const k in turned)delete turned[k];render()};
 const chg=(s,v)=>{const el=document.querySelector(s);ok(el,'missing '+s);el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}))};
 test('UI: exactly three planes in the menu, in order',()=>{go();eq([...document.querySelectorAll('#views button')].map(b=>b.querySelector('b').textContent),['Plan','Exercises','Workout']);ok($('#gear').getAttribute('aria-label'));S.lang='de';render();eq([...document.querySelectorAll('#views button')].map(b=>b.querySelector('b').textContent),['Plan','Übungen','Training'])});
 test('UI: plane 1 has exactly two sections',()=>{go();click('[data-view=plan]');eq([...document.querySelectorAll('.steps button')].map(b=>b.textContent),['1Split','2Cycle'])});
@@ -342,16 +344,30 @@ test('rest ignores the times stored in old plans and does not touch open values'
 test('UI: card and timer show the same rest',()=>{go();ok($('.xf[data-slot=fly] .meta').textContent.includes('135s'));click('[data-done="fly:0"]');eq($('#tm').textContent,'2:15');click('[data-done="trih:0"]');eq($('#tm').textContent,'1:00');slotOf('d8').rest=0;click('[data-done="d8:0"]');eq($('#tm').textContent,'1:30');stopTimer()});
 const fin3=id=>{for(const i of[0,1,2])if($(`[data-done="${id}:${i}"]`)){if(i===2)$(`[data-done="${id}:2"]`).focus();click(`[data-done="${id}:${i}"]`)}};
 const isF=id=>$(`.xf[data-slot="${id}"]`).classList.contains('folded');
-const F0=()=>{go();opened.clear();render()};
-test('UI fold: only after the last set, in place, focus on the line',()=>{F0();click('[data-done="d8:0"]');click('[data-done="d8:1"]');ok(!isF('d8'));$('[data-done="d8:2"]').focus();click('[data-done="d8:2"]');ok(isF('d8'));ok(!isF('d4'));
+const F0=()=>{go();allOpen=false;opened.clear();foldShut.clear();const a=curSession().slots;a.unshift(...a.splice(a.findIndex(s=>s.id==='d8'),1));render()};
+test('UI fold: only after the last set, in place, focus on the line',()=>{F0();click('[data-done="d8:0"]');click('[data-done="d8:1"]');ok(!isF('d8'));$('[data-done="d8:2"]').focus();click('[data-done="d8:2"]');ok(isF('d8'));ok(!isF('pushups'));ok(isF('d4'));
   ok(document.activeElement.matches('[data-fold=d8]'));eq([...document.querySelectorAll('.xf')].map(x=>x.dataset.slot),curSession().slots.map(s=>s.id));const t=$('[data-fold=d8]').textContent;ok(t.includes(exName('d8'))&&t.includes('3 sets'),t);ok($('#timer').classList.contains('on'));stopTimer()});
 test('UI fold: one single set is singular',()=>{F0();S.cur[S.pos]={d8:{alt:null,open:false,sets:[{w:'5',a:'',r:'5',d:true}]}};render();ok(/1 set(?!s)/.test($('[data-fold=d8]').textContent))});
-test('UI fold: opens, folds again, keeps focus and values',()=>{F0();fin3('d8');const c=JSON.stringify(S.cur);click('[data-fold=d8]');ok(!isF('d8'));ok(document.activeElement.matches('[data-fold=d8]'));eq($('[data-fold=d8]').getAttribute('aria-expanded'),'true');render();ok(!isF('d8'));ok(!$('[data-fold=d4]'));click('[data-fold=d8]');ok(isF('d8'));eq(JSON.stringify(S.cur),c)});
+test('UI fold: opens, folds again, keeps focus and values',()=>{F0();fin3('d8');const c=JSON.stringify(S.cur);click('[data-fold=d8]');ok(!isF('d8'));ok(document.activeElement.matches('[data-fold=d8]'));eq($('[data-fold=d8]').getAttribute('aria-expanded'),'true');render();ok(!isF('d8'));ok(isF('d4'));click('[data-fold=d8]');ok(isF('d8'));eq(JSON.stringify(S.cur),c)});
 test('UI fold: untick and tick again folds; an added set does not hide',()=>{F0();fin3('d8');click('[data-fold=d8]');click('[data-done="d8:1"]');ok(!isF('d8'));click('[data-done="d8:1"]');ok(isF('d8'));click('[data-fold=d8]');click('[data-add=d8]');ok(!isF('d8'));click('[data-done="d8:3"]');ok(isF('d8'));stopTimer()});
 test('UI fold: open tools close with the card',()=>{F0();click('[data-tools=d8]');fin3('d8');ok(isF('d8'));eq(tools,'');click('[data-fold=d8]');click('[data-tools=d8]');click('[data-fold=d8]');eq(tools,'')});
 test('UI fold: an invalid value is never hidden',()=>{F0();click('[data-done="d8:0"]');type(inp('d8',0,'w'),'4x');click('[data-done="d8:1"]');click('[data-done="d8:2"]');ok(!isF('d8'));type(inp('d8',0,'w'),'40');type(inp('d8',0,'r'),'');render();ok(!isF('d8'));type(inp('d8',0,'r'),'8');render();ok(isF('d8'))});
 test('UI fold: a folded workout is saved completely, the next round starts open',()=>{F0();S.cycle=S.cycle.filter(c=>c.id==='push');render();fin3('d8');click('[data-fold=d8]');const n=S.hist.length;click('[data-finish]');eq(S.hist.length,n+1);eq(S.hist[n].ex[0].sets.length,3);ok(!isF('d8'));eq(opened.size,0)});
-test('UI fold: survives a reload, typed values are stored',()=>{const b=mem();load(b);Object.assign(S,{lang:'en',view:'train',pos:'push'});opened.clear();render();fin3('d8');load(b);render();ok(isF('d8'))});
+test('UI fold: survives a reload, typed values are stored',()=>{const b=mem();load(b);Object.assign(S,{lang:'en',view:'train',pos:'push'});allOpen=false;opened.clear();foldShut.clear();render();click('[data-fold=d8]');fin3('d8');load(b);render();ok(isF('d8'))});
+// v22: only the first unfinished card and started cards are open; the rest folds and opens by a tap
+const V22=()=>{go();allOpen=false;opened.clear();foldShut.clear();render()};
+const finAll=id=>{for(let i=0;$(`[data-done="${id}:${i}"]`);i++)if($(`[data-done="${id}:${i}"]`).getAttribute('aria-pressed')!=='true')click(`[data-done="${id}:${i}"]`);stopTimer()};
+const openIds=()=>[...document.querySelectorAll('.xf:not(.folded)')].map(x=>x.dataset.slot);
+test('UI fold v22: at the start only the first card is open; upcoming lines show name and sets, no tick',()=>{V22();eq(openIds(),['pushups']);const t=$('[data-fold=d8]').textContent,n=entry(slotOf('d8')).sets.length;ok(t.includes(exName('d8'))&&t.includes(n+' sets')&&!t.includes('✓'),t);eq($('[data-fold=d8]').getAttribute('aria-expanded'),'false');ok($('.xf[data-slot=d8]').classList.contains('todo'))});
+test('UI fold v22: a finished card folds with its tick and the next one opens',()=>{V22();finAll('pushups');eq(openIds(),['epress']);ok($('[data-fold=pushups]').textContent.includes('✓'));ok(!$('.xf[data-slot=pushups]').classList.contains('todo'))});
+test('UI fold v22: tap opens and closes an upcoming card, focus stays, nothing is stored',()=>{V22();const c=JSON.stringify(S.cur);click('[data-fold=d4]');eq(openIds(),['pushups','d4']);ok(document.activeElement.matches('[data-fold=d4]'));eq($('[data-fold=d4]').getAttribute('aria-expanded'),'true');click('[data-fold=d4]');eq(openIds(),['pushups']);ok(document.activeElement.matches('[data-fold=d4]'));eq(JSON.stringify(S.cur),c)});
+test('UI fold v22: two exercises in turns both stay open, also after a reload',()=>{const b=mem();go(b);allOpen=false;opened.clear();foldShut.clear();render();click('[data-fold=d4]');click('[data-done="d4:0"]');click('[data-done="pushups:0"]');stopTimer();eq(openIds(),['pushups','d4']);opened.clear();load(b);S.lang='en';render();eq(openIds(),['pushups','d4']);finAll('pushups');eq(openIds(),['epress','d4'])});
+test('UI fold v22: a typed value counts as started',()=>{V22();click('[data-fold=d8]');type(inp('d8',0,'w'),'12');opened.clear();render();eq(openIds(),['pushups','d8'])});
+test('UI fold v22: the current card can be folded by hand and opened again',()=>{V22();click('.xf[data-slot=pushups] [data-fold=pushups]');eq(openIds(),[]);render();eq(openIds(),[]);click('[data-fold=pushups]');eq(openIds(),['pushups'])});
+test('UI fold v22: a started card folded by hand shows how many sets are done',()=>{V22();click('[data-fold=d4]');click('[data-done="d4:0"]');stopTimer();click('.xf[data-slot=d4] [data-fold=d4]');const n=entry(slotOf('d4')).sets.length;ok($('[data-fold=d4]').textContent.includes('1/'+n+' sets'),$('[data-fold=d4]').textContent)});
+test('UI fold v22: a wrong value is never hidden and offers no fold button',()=>{V22();type(inp('pushups',0,'w'),'4x');render();ok(!$('.xf[data-slot=pushups] [data-fold]'));foldShut.add('push:pushups');render();ok(openIds().includes('pushups'));foldShut.clear();click('[data-fold=d8]');type(inp('d8',0,'r'),'x');render();ok(!$('.xf[data-slot=d8] [data-fold]'));eq(openIds(),['pushups','d8'])});
+test('UI fold v22: finishing the workout forgets folds by hand',()=>{V22();S.cycle=S.cycle.filter(c=>c.id==='push');render();click('[data-fold=d4]');click('.xf[data-slot=pushups] [data-fold=pushups]');click('[data-fold=epress]');finAll('epress');click('[data-finish]');if(!$('#ask').hidden)click('[data-ans=yes]');eq([opened.size,foldShut.size],[0,0]);eq(openIds(),['pushups'])});
+test('UI fold v22: each day of the cycle keeps its own folds',()=>{V22();click('[data-fold=d4]');ok(opened.has('push:d4'));S.pos='pull';render();eq(openIds(),[curSession().slots[0].id]);S.pos='push';render();eq(openIds(),['pushups','d4'])});
 test('timer end: pop-up, then everything closes after 10 seconds',()=>{const o=window.setTimeout;let q=[];window.setTimeout=(f,t)=>{q.push([f,t]);return 0};try{
   go();startTimer(0);ok($('#next').textContent==='Next set');eq($('#next').getAttribute('role'),'status');const l=q.filter(x=>x[0]===stopTimer);eq(l.length,1);eq(l[0][1],10000);ok($('#timer').classList.contains('on'));l[0][0]();ok(!$('#timer').classList.contains('on'));eq($('#next').textContent,'')}finally{window.setTimeout=o}});
 test('timer end: a new rest, +15 and the pop-up itself cancel the closing',()=>{const o=window.setTimeout,k=window.clearTimeout;let n=700,live=new Set();window.setTimeout=(f,t)=>{n++;if(f===stopTimer)live.add(n);return n};window.clearTimeout=i=>live.delete(i);try{
@@ -394,7 +410,7 @@ test('UI rest: automatic keeps showing its own time while another is chosen',()=
 
 // v16: empty start, menu as a flow, overview first with search, Fullbody
 const asNew=f=>{const k=freshState,seed=SEED.splice(0);freshState=emptyFresh;try{f()}finally{freshState=k;SEED.push(...seed)}};
-const newb=(b=mem())=>{tools=devOpen=query=fSplit='';fNo=0;fOrder=devAdd=false;plus={ex:'',split:''};mOpen.clear();mShut.clear();unfolded.clear();opened.clear();load(b);S.lang='en';home();render();return b};
+const newb=(b=mem())=>{allOpen=true;tools=devOpen=query=fSplit='';fNo=0;fOrder=devAdd=false;plus={ex:'',split:''};mOpen.clear();mShut.clear();unfolded.clear();opened.clear();load(b);S.lang='en';home();render();return b};
 const menu=()=>[...document.querySelectorAll('#views button i')].map(x=>x.textContent).join('');
 const steer=()=>[S.view,S.view==='plan'?S.step:S.sec];
 test('new device: nothing but the Fullbody tick, opens at Split',()=>asNew(()=>{newb();eq([S.splits.map(p=>p.id),S.cycle,S.devices.length,S.hist,S.own,S.cur,S.spare,S.pos],[['fullbody'],[],GEAR.length,[],{},{},{},'']);eq(steer(),['plan',1]);eq(menu(),'123');eq($('.full').getAttribute('aria-checked'),'true');eq(document.querySelectorAll('[data-cf=name]').length,0);ok(save());load(Store.backend);eq(Store.problem,'')}));

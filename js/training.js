@@ -26,19 +26,29 @@ function toolsHTML(slot,n){
   const a=curSession().slots,i=a.indexOf(slot),b=(k,l,s,off)=>`<button class="mini" data-w="${k}" data-id="${slot.id}" aria-label="${esc(`${n}: ${l}`)}"${off?' disabled':''}>${s}</button>`;
   return `<div class="tools" role="group" aria-label="${esc(n)}">${b('up',tx('move up'),'▲',!i)}${b('down',tx('move down'),'▼',i===a.length-1)}<button class="chip" data-w="dup" data-id="${slot.id}">${tx('Duplicate exercise')}</button><button class="chip" data-w="rem" data-id="${slot.id}">${tx('Remove exercise')}</button></div>`}
 const versHTML=(slot,en)=>{const f=famOf(slot.ex);return f.length<2||en.alt?'':`<div class="vers" role="group" aria-label="${tx('Version')}: ${esc(cardName(baseOf(slot.ex)))}">${f.map(v=>`<button data-ver="${v}" data-id="${slot.id}" aria-pressed="${v===slot.ex}">${tx(VLABELS[v])}</button>`).join('')}</div>`};
-/* finished cards that were opened again by hand; only for the moment */
-const opened=new Set();
-const foldedHTML=(slot,en,n)=>`<div class="xf folded" data-slot="${slot.id}"><h2><button class="foldbtn" data-fold="${slot.id}" aria-expanded="false"><i aria-hidden="true">✓</i><span>${n}</span><small>${en.sets.length} ${en.sets.length===1?tx('set'):tx('sets')}</small><i aria-hidden="true">▾</i></button></h2></div>`;
-function toggleFold(id){const k=tkey(slotOf(id));if(!opened.delete(k))opened.add(k);delete turned[k];if(tools===id)tools='';render()}
+/* Folding. Open by themselves: the first unfinished card and every started one (a set ticked or a value typed),
+   so two exercises done in turns both stay open. Finished and untouched upcoming cards fold.
+   opened / foldShut = cards opened / folded by hand; only for the moment. A card with a wrong value never folds. */
+const opened=new Set(),foldShut=new Set();
+const firstTodo=()=>{const s=curSession().slots.find(s=>!complete(entry(s)));return s?s.id:''};
+const badIn=en=>en.sets.some(s=>num(s.w)===null||reps(s.r)===null);
+function cardOpen(slot){
+  const en=entry(slot),k=tkey(slot);if(badIn(en))return true;if(opened.has(k))return true;if(foldShut.has(k))return false;
+  return !complete(en)&&(en.sets.some(filled)||slot.id===firstTodo())}
+const foldedHTML=(slot,en,n)=>{const all=en.sets.length,done=en.sets.filter(s=>s.d).length,full=complete(en);
+  return `<div class="xf folded${full?'':' todo'}" data-slot="${slot.id}"><h2><button class="foldbtn" data-fold="${slot.id}" aria-expanded="false">${full?'<i aria-hidden="true">✓</i>':''}<span>${n}</span><small>${!full&&done?done+'/':''}${all} ${all===1?tx('set'):tx('sets')}</small><i aria-hidden="true">▾</i></button></h2></div>`};
+function toggleFold(id){const slot=slotOf(id),k=tkey(slot);
+  if(cardOpen(slot)){opened.delete(k);if(cardOpen(slot))foldShut.add(k)}else{foldShut.delete(k);if(!cardOpen(slot))opened.add(k)}
+  delete turned[k];if(tools===id)tools='';render();const f=$(`[data-fold="${id}"]`);if(f)f.focus({preventScroll:true})}
 function cardHTML(slot){
   const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)],title=!en.alt&&famOf(id).length>1?esc(cardName(baseOf(id))):n,open=tools===slot.id,full=complete(en);
-  if(full&&!opened.has(tkey(slot)))return foldedHTML(slot,en,n);
+  if(!cardOpen(slot))return foldedHTML(slot,en,n);
   return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}><div class="top"><div><h2>${title}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
    <p class="meta">${tx(muscleOf(id))} · ${nrOf(id)?esc(nrOf(id))+' · ':''}${pauseHTML(slot,n)}</p>
    <button class="dbtn" data-roll="${slot.id}" aria-label="${tx('Roll the dice')}: ${n}"><span class="die" data-die="${slot.id}">${dieFace(en.dice||5)}</span><span>${en.dice?`${en.dice} ${tx('sets')}`:tx('Roll the dice')}</span></button></div>${figHTML(id)}</div>${versHTML(slot,en)}
    <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):exOf(id).total?tx('Total weight (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
    <div class="acts"><button class="link" data-add="${slot.id}">${tx('Add set')}</button><button class="link" data-rem="${slot.id}">${tx('Remove set')}</button>
-   <button class="link" data-turn="${slot.id}" aria-label="${tx('History')}: ${n}">↻ ${tx('History')}</button>${full?`<button class="link" data-fold="${slot.id}" aria-expanded="true">▴ ${tx('Collapse')}</button>`:''}<button class="link more" data-tools="${slot.id}" aria-expanded="${open}" aria-label="${esc(tx('More'))}: ${n}">⋯</button></div>${open?toolsHTML(slot,exName(id)):''}</section>
+   <button class="link" data-turn="${slot.id}" aria-label="${tx('History')}: ${n}">↻ ${tx('History')}</button>${badIn(en)?'':`<button class="link" data-fold="${slot.id}" aria-expanded="true">▴ ${tx('Collapse')}</button>`}<button class="link more" data-tools="${slot.id}" aria-expanded="${open}" aria-label="${esc(tx('More'))}: ${n}">⋯</button></div>${open?toolsHTML(slot,exName(id)):''}</section>
    <section class="ex xb"${mode?'':' inert'}>${backBody(slot,id,n,mode||lastMode)}</section></div></div>`}
 function turn(id){
   const slot=slotOf(id),k=tkey(slot),box=$(`.xf[data-slot="${id}"]`),on=!turned[k];
@@ -86,4 +96,4 @@ function toolClick(a,id){
   const day=S.pos,slot=slotOf(id),show=x=>{const el=$(`.xf[data-slot="${x}"]`);if(el)el.scrollIntoView({block:'nearest'})};
   if(a==='up'||a==='down'){change(()=>move(dayOf(day).slots,id,a==='up'?-1:1));show(id)}
   else if(a==='dup'){let n=null;tools='';change(()=>{n=duplicate(day,id)},tx('Exercise duplicated.'));if(n)show(n.id)}
-  else if(a==='rem')guard(true,`${tx('Remove from this session')}: ${exName(activeEx(slot,entry(slot)))}? ${tx('Your history stays.')}${hasValues([day],id)?' '+tx(LOST):''}`,()=>{tools='';opened.delete(day+':'+id);delete turned[day+':'+id];change(()=>delSlot(day,id),tx('Exercise removed.'))})}
+  else if(a==='rem')guard(true,`${tx('Remove from this session')}: ${exName(activeEx(slot,entry(slot)))}? ${tx('Your history stays.')}${hasValues([day],id)?' '+tx(LOST):''}`,()=>{tools='';opened.delete(day+':'+id);foldShut.delete(day+':'+id);delete turned[day+':'+id];change(()=>delSlot(day,id),tx('Exercise removed.'))})}

@@ -43,7 +43,7 @@ function ask(text,options,cb){modal('#ask',true);askCb=cb;$('#askt').textContent
 function answer(k){const cb=askCb;askCb=null;modal('#ask',false);if(cb)cb(k)}
 function doFinish(withLoose){
   const r=finishWorkout(withLoose);
-  if(r==='ok'){opened.clear();stopTimer();render();scrollTo(0,0);toast(tx('Workout saved.'));return}
+  if(r==='ok'){opened.clear();foldShut.clear();stopTimer();render();scrollTo(0,0);toast(tx('Workout saved.'));return}
   render();toast(tx({empty:'Mark at least one set done first.',bad:'Check the highlighted values first.',unsaved:'Saving failed. Your workout is still open.'}[r]))}
 function finish(){
   const r=review();
@@ -93,7 +93,7 @@ function onClick(e){
   else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];
     if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d){
       startTimer(restOf(slot));
-      if(complete(entry(slot))){opened.delete(tkey(slot));if(tools===slot.id)tools='';save();render();const f=$(`[data-fold="${slot.id}"]`);if(f)f.focus({preventScroll:true});return}}}
+      if(complete(entry(slot))){opened.delete(tkey(slot));foldShut.delete(tkey(slot));if(tools===slot.id)tools='';save();render();const f=$(`[data-fold="${slot.id}"]`);if(f)f.focus({preventScroll:true});return}}}
   else if(d.add)addSet(slotOf(d.add));
   else if(d.rem){if(!removeSet(slotOf(d.rem)))toast(tx('Ticked sets and the last set stay.'))}
   else return;
