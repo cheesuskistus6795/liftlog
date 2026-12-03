@@ -205,3 +205,5 @@ header{margin-bottom:8px;align-items:center}#views{display:flex;flex-wrap:nowrap
 /* v24: the coach's weight is shown white, the goal range grey in the column title */
 .row input.sug::placeholder{color:var(--ink);opacity:1}.cols .aim{font-weight:400;color:var(--mute)}
 .stepl{margin-top:8px}.stepl span{color:var(--mute);font-size:14px}.stepl .txt{flex:0 0 84px;text-align:center}
+/* v25: suggestions of the coach with an info panel */
+.sugg{border-color:var(--accent)}.sugg .info{margin:8px 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg);border-radius:6px;font-size:14px;line-height:1.45;color:var(--ink)}.sugg .info p+p{margin-top:6px}.sugg .chips{margin-bottom:6px}

@@ -54,6 +54,8 @@ function plusClick(a,x,v){
 /* keeps the number of sets and the dice; empties the values, because they belong to the other version */
 function setVersion(day,id,v){const s=dayOf(day).slots.find(s=>s.id===id),en=S.cur[day]&&S.cur[day][id];s.ex=v;
   if(en){en.alt=null;en.sets=en.sets.map((x,i)=>newSet(startAddOn(s,v,i)))}}
+/* v25: the coach's swap. Only this session; the old exercise becomes an alternative, its history stays. */
+function swapEx(day,id,v){const s=dayOf(day).slots.find(x=>x.id===id),old=s.ex;s.ex=v;s.alts=[old,...s.alts.filter(a=>a!==old&&a!==v)];if(S.cur[day])delete S.cur[day][id]}
 /* a second card of the same movement; if there is an unused version, it starts with that one */
 function duplicate(day,id,v){const c=dayOf(day),i=c.slots.findIndex(s=>s.id===id),s=c.slots[i],used=new Set(slotsOf(day,s.ex).map(x=>x.ex));
   const n={...clone(s),id:uid(),ex:v||famOf(s.ex).find(x=>!used.has(x))||s.ex};c.slots.splice(i+1,0,n);return n}

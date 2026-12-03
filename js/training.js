@@ -6,11 +6,11 @@ function figHTML(id){const m=exOf(id).scene,n=esc(exName(id));
   return SC[m]?`<button class="figbtn" data-zoom="${m}" data-title="${n}" aria-label="${tx('Enlarge')}: ${n}"><canvas class="fig" width="320" height="320" data-m="${m}"></canvas></button>`:''}
 function rowHTML(slot,id,s,i){
   const p=prev(id,i),x=exOf(id),ty=x.type,at=`data-e="${slot.id}" data-i="${i}"`,lab=k=>`aria-label="${esc(exName(id))}, ${tx(k)}, ${tx('set')} ${i+1}"`;
-  const g=guess(slot,id,i),c=propose(slot,id,i),cw=c&&c.w!=='';   // cw: the coach proposes a weight, shown white
+  const g=guess(slot,id,i),c=propose(slot,id,i),cw=(c&&c.w!=='')||(!p&&!!startWeight(id));   // cw: the coach proposes or estimates a weight, shown white
   const inv=b=>b?' aria-invalid="true"':'';
   const sel=ty?`<select ${lab('Add-on')} ${at} data-k="a">${[...new Set(['',...ADDON[ty].map(String),s.a])].map(v=>`<option value="${esc(v)}"${v===s.a?' selected':''}>+${esc(v||0)}</option>`).join('')}</select>`:'';
   return `<div class="row ${s.d?'d':''} ${ty?'':'na'}"><span>${i+1}</span>
-   <input inputmode="decimal" autocomplete="off"${cw?' class="sug"':''} ${lab('Weight')} ${at} data-k="w" value="${esc(s.w)}" placeholder="${esc(cw?c.w:(p&&p.w)||(x.bw?'BW':'kg'))}"${inv(num(s.w)===null)}>${sel}
+   <input inputmode="decimal" autocomplete="off"${cw?' class="sug"':''} ${lab('Weight')} ${at} data-k="w" value="${esc(s.w)}" placeholder="${esc(cw?g.w:(p&&p.w)||(x.bw?'BW':'kg'))}"${inv(num(s.w)===null)}>${sel}
    <input inputmode="numeric" autocomplete="off" ${lab('Reps')} ${at} data-k="r" value="${esc(s.r)}" placeholder="${esc(g.r)}"${inv(reps(s.r)===null||(s.d&&!reps(s.r)))}>
    <button class="ok" data-done="${slot.id}:${i}" aria-pressed="${!!s.d}" ${lab('Done')}>${s.d?'✓':''}</button></div>`}
 /* which cards are turned over, and to what: g = graph, t = table. Only for the moment, never saved. */

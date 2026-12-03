@@ -41,8 +41,24 @@ function libraryHTML(){
    +(top>1?`<div class="chips nos" role="group" aria-label="${tx('Session')}"><span>${tx('Session')}</span>${no(0)}${Array.from({length:top},(_,i)=>no(i+1)).join('')}</div>`:'');
   const day=theDay();
   if(fPick){const a=orderable();if(a.length)return `<h2 class="hd">${tx('Which session?')}</h2><div class="picks">${a.map(c=>`<button class="wide" data-pick="${c.id}">${esc(dayLabel(c))}</button>`).join('')}</div><button class="link" data-orderdone>‹ ${tx('Go back')}</button>`;fPick=false}
-  if(day&&(fNo||fOrder)){S.edit=day.id;return bar+orderHTML(day)}
+  if(day&&(fNo||fOrder)){S.edit=day.id;return bar+suggestHTML(day)+orderHTML(day)}
   return (planReady()?hint('Tap + on an exercise to assign it to a session.'):`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="3">${tx('Set up cycle')}</button>`)
-   +findHTML()+bar+mkBtn()+(orderable().length||day?orderBtn('data-order'):'')+`<div id="devlist">${boxesHTML()}</div>`
+   +findHTML()+bar+(day?suggestHTML(day):'')+mkBtn()+(orderable().length||day?orderBtn('data-order'):'')+`<div id="devlist">${boxesHTML()}</div>`
    +(exReady()?`<button class="finish" data-view="train">${tx('Next:')} ${tx('Workout')}</button>`:'')}
+/* v25: the coach's suggestions for one session, each with the reasons on an info panel */
+const kgTxt=e=>e.per?`2 × ${fmtKg(e.w)} kg`:`${fmtKg(e.w)} kg`;
+function whyHTML(s){
+  const from=esc(exName(s.from)),m=esc(tx(muscleOf(s.from)));
+  return s.why.map(w=>w.k==='twin'?`<p>${fill('{0} is also in {1}.',from,esc(dayLabel(dayOf(w.day))))} ${fill('A different exercise for the same muscle ({0}) makes the two sessions different and gives a new stimulus.',m)}</p>`
+    :`<p>${w.weeks?fill('You have been doing {0} for {1} weeks.',from,w.weeks)+' ':''}${w.flat?fill('No progress in {0} over the last 3 workouts.',from)+' ':''}${fill('Another exercise loads the muscle ({0}) in a different way. A new stimulus helps when progress stalls.',m)}</p>`).join('')
+   +(s.est?`<p><b>${tx('Start weight, estimated:')}</b> ${kgTxt(s.est)}</p>`:'')}
+function suggestHTML(c){
+  const a=suggestions(c);if(!a.length)return'';
+  return `<section class="box on sugg"><div class="boxh"><span class="grow"><b>${tx('Suggestions')}</b><small>${esc(dayLabel(c))}</small></span></div><div class="boxb">${a.map(s=>{const n=esc(exName(s.to));
+    return `<div class="exrow" data-sg="${s.slot}"><div class="rowtop">${figHTML(s.to)||'<span class="fig0" aria-hidden="true"></span>'}<div class="grow"><h3>${n}</h3><p class="meta">${tx('instead of')} ${esc(exName(s.from))}</p></div></div>
+     <div class="info">${whyHTML(s)}</div><div class="chips"><button class="chip" data-cs="swap" data-id="${s.slot}" data-x="${s.to}" aria-label="${esc(`${tx('Swap')}: ${exName(s.from)} → ${exName(s.to)}`)}">${tx('Swap')}</button><button class="chip" data-cs="no" data-id="${s.slot}" aria-label="${esc(`${tx('No thanks')}: ${exName(s.to)}`)}">${tx('No thanks')}</button></div></div>`}).join('')}</div></section>`}
+function coachClick(a,id,to){
+  const c=theDay(),s=c&&suggestions(c).find(x=>x.slot===id);if(!s)return;
+  if(a==='swap')guard(hasValues([c.id],id),tx(LOST),()=>change(()=>swapEx(c.id,id,s.to),`${exName(s.to)} ✓`));
+  else change(()=>{for(const w of s.why)S.skip[skipKey(c.id,w.k,s.from)]=w.k==='twin'?0:Date.now()+FRESH_WEEKS*7*DAY_MS})}
 function libClick(a,id){if(a==='del')ask(`${tx('Delete')}: ${exName(id)}? ${tx('Your history stays.')}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>{S.own[id].gone=true;for(const d of S.devices)d.exs=d.exs.filter(e=>e!==id)})})}

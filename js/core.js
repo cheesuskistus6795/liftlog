@@ -4,6 +4,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const tx=k=>{const t=has(TXT,k)&&TXT[k],i={de:0,fr:1}[S.lang];return t&&i!==undefined?t[i]:k};
+/* a text with gaps {0}, {1}: the gaps are filled with the values as given, so escape them first */
+const fill=(k,...a)=>tx(k).replace(/\{(\d)\}/g,(_,i)=>a[+i]);
 const LOC=()=>({de:'de-CH',fr:'fr-CH'}[S.lang]||'en-GB');
 const L10=n=>typeof n==='string'?n:n[S.lang]||n.en;
 /* any exercise: catalogue, own, or one this version does not know */
@@ -43,7 +45,7 @@ const newSet=a=>({w:'',a:a||'',r:'',d:false});
 const addOnOf=(id,i)=>{const p=prev(id,i);return p&&exOf(id).type?p.a:''};
 /* v24: the coach's proposal where there is one, otherwise the last values */
 const startAddOn=(slot,id,i)=>{const g=propose(slot,id,i);return g?g.a:addOnOf(id,i)};
-function guess(slot,id,i){const g=propose(slot,id,i);if(g)return{w:g.w,r:g.r};const p=prev(id,i);return{w:p?p.w:'',r:(p&&p.r)||defReps(slot)}}
+function guess(slot,id,i){const g=propose(slot,id,i);if(g)return{w:g.w,r:g.r};const p=prev(id,i),e=!p&&startWeight(id);return{w:p?p.w:e?fmtKg(e.w):'',r:(p&&p.r)||defReps(slot)}}
 /* live values belong to a day of the cycle, so the same split twice keeps its values apart */
 function entry(slot,day){
   day=day||S.pos;const c=S.cur[day]||(S.cur[day]={});

@@ -258,5 +258,15 @@ const TXT={
  "Goal set.":["Ziel gesetzt.","Objectif défini."],
  "No goal set.":["Kein Ziel gesetzt.","Aucun objectif défini."],
  "Weight step (kg)":["Gewichtsschritt (kg)","Palier de charge (kg)"],
- "Please enter a step between 0.25 and 50 kg.":["Bitte einen Schritt zwischen 0,25 und 50 kg eingeben.","Indique un palier entre 0,25 et 50 kg."]
+ "Please enter a step between 0.25 and 50 kg.":["Bitte einen Schritt zwischen 0,25 und 50 kg eingeben.","Indique un palier entre 0,25 et 50 kg."],
+ "Suggestions":["Vorschläge","Suggestions"],
+ "instead of":["statt","au lieu de"],
+ "Swap":["Tauschen","Remplacer"],
+ "No thanks":["Nein danke","Non merci"],
+ "Start weight, estimated:":["Startgewicht, geschätzt:","Charge de départ, estimée :"],
+ "{0} is also in {1}.":["{0} ist auch in {1}.","{0} est aussi dans {1}."],
+ "A different exercise for the same muscle ({0}) makes the two sessions different and gives a new stimulus.":["Eine andere Übung für denselben Muskel ({0}) macht die beiden Sessions verschieden und gibt einen neuen Reiz.","Un autre exercice pour le même muscle ({0}) rend les deux séances différentes et donne un nouveau stimulus."],
+ "You have been doing {0} for {1} weeks.":["Du machst {0} seit {1} Wochen.","Tu fais {0} depuis {1} semaines."],
+ "No progress in {0} over the last 3 workouts.":["Kein Fortschritt bei {0} in den letzten 3 Trainings.","Pas de progrès sur {0} lors des 3 dernières séances."],
+ "Another exercise loads the muscle ({0}) in a different way. A new stimulus helps when progress stalls.":["Eine andere Übung belastet den Muskel ({0}) auf andere Weise. Ein neuer Reiz hilft, wenn der Fortschritt stockt.","Un autre exercice sollicite le muscle ({0}) autrement. Un nouveau stimulus aide quand la progression stagne."]
 };
