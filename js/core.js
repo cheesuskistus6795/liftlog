@@ -43,7 +43,7 @@ const newSet=a=>({w:'',a:a||'',r:'',d:false});
 const addOnOf=(id,i)=>{const p=prev(id,i);return p&&exOf(id).type?p.a:''};
 /* v24: the coach's proposal where there is one, otherwise the last values */
 const startAddOn=(slot,id,i)=>{const g=propose(slot,id,i);return g?g.a:addOnOf(id,i)};
-function guess(slot,id,i){const g=propose(slot,id,i);if(g)return{w:g.w,r:g.r};const p=prev(id,i);return{w:p?p.w:'',r:(p&&p.r)||defReps(slot)}}
+function guess(slot,id,i){const g=propose(slot,id,i);if(g)return{w:g.w,r:g.r};const p=prev(id,i),e=!p&&startWeight(id);return{w:p?p.w:e?fmtKg(e.w):'',r:(p&&p.r)||defReps(slot)}}
 /* live values belong to a day of the cycle, so the same split twice keeps its values apart */
 function entry(slot,day){
   day=day||S.pos;const c=S.cur[day]||(S.cur[day]={});
