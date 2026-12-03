@@ -122,7 +122,6 @@ function load(backend){
   if(!isObj(S.done))S.done={};
   if(!['plan','ex','train','more'].includes(S.view))S.view='train';
   if(![1,2,3].includes(S.step))S.step=1;if(![1,2].includes(S.sec))S.sec=1;
-  if(!okGoal(S.goal))S.goal='';
   if(!['en','de','fr'].includes(S.lang))S.lang=/^de/i.test(navigator.language)?'de':/^fr/i.test(navigator.language)?'fr':'en';
   fixPos();
 }
