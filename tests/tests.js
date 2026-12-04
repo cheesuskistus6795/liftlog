@@ -618,6 +618,22 @@ test('declined suggestions: stored, checked, never in backups; v10 data moves to
   fresh();const d={...clone(S),v:10};delete d.skip;const r2=JSON.stringify(d),b=chk(r2);eq(Store.problem,'');eq([S.v,S.skip],[VERSION,{}]);for(const k of['hist','cycle','devices','goal'])eq(S[k],d[k]);ok(save());eq(b.m.get(KEY+'.before-v11'),r2)});
 test('the coach never writes: variety and start weight change nothing',()=>{const c=twin();for(const d of[35,28,21,14,7,1])did2('d8',d,'40','',[9]);did2('barbell-bench-press',3,'60','',[8]);const j=JSON.stringify(S);for(const x of S.cycle)suggestions(x);staleOf('d8');startWeight('dumbbell-bench-press');altFor('d8',new Set(),new Set());eq(JSON.stringify(S),j)});
 
+// v26: the usual splits as ticks
+const ticks=()=>[...document.querySelectorAll('.presets [data-c=preset]')].map(b=>[b.dataset.id,b.getAttribute('aria-checked')==='true']);
+const sp=()=>{S.view='plan';S.step=2;render()};
+test('usual splits: six ticks in order, names in 3 languages; the old plan counts as ticked',()=>{go();sp();eq(ticks(),[['fullbody',false],['push',true],['pull',true],['legs',true],['upper',false],['lower',false]]);eq(document.querySelectorAll('[data-cf=name]').length,0);
+  for(const[l,t]of[['en','Full bodyPushPullLegsUpper bodyLower body'],['de','GanzkörperPushPullBeineOberkörperUnterkörper'],['fr','Corps entierPushPullJambesHaut du corpsBas du corps']]){S.lang=l;render();eq($('.presets').textContent.replace(/✓/g,''),t,l)}S.lang='en'});
+test('usual splits: ticking adds them in their order with names in all languages; unticking removes',()=>asNew(()=>{nsp();click('[data-c=addsplit]');chg('[data-cf=name]','Arme');click('[data-c=preset][data-id=lower]');click('[data-c=preset][data-id=upper]');click('[data-c=preset][data-id=push]');
+  eq(S.splits.map(p=>p.id).slice(0,4),['fullbody','push','upper','lower']);eq(L10(S.splits[4].name),'Arme');eq(S.splits[2].name,{en:'Upper body',de:'Oberkörper',fr:'Haut du corps'});ok($('#ask').hidden);
+  click('[data-c=preset][data-id=upper]');ok($('#ask').hidden);eq(S.splits.map(p=>p.id).includes('upper'),false);eq(ticks().filter(t=>t[1]).map(t=>t[0]),['fullbody','push','lower']);load(Store.backend);eq(S.splits.length,4)}));
+test('usual splits: an own split with the same name counts, in any language and case; nothing is doubled',()=>asNew(()=>{nsp();for(const n of[' beine ','Haut du corps','oberkoerper','Push day']){click('[data-c=addsplit]');const f=[...document.querySelectorAll('[data-cf=name]')].pop();chg(`[data-cf=name][data-id="${f.dataset.id}"]`,n)}
+  eq(ticks().filter(t=>t[1]).map(t=>t[0]),['fullbody','legs','upper']);eq([...document.querySelectorAll('[data-cf=name]')].map(f=>f.value),['oberkoerper','Push day']);const n=S.splits.length;click('[data-c=preset][data-id=legs]');eq(S.splits.length,n-1);ok(!S.splits.some(p=>L10(p.name)==='beine'));
+  click('[data-c=preset][data-id=legs]');eq(S.splits.length,n);eq(S.splits.filter(p=>presetOf(PRESETS[3])===p).length,1)}));
+test('usual splits: unticking asks before sessions or kept exercises go, and keeps them on No',()=>{go();sp();click('[data-c=preset][data-id=push]');ok(!$('#ask').hidden);ok($('#askt').textContent.includes('Delete: Push?')&&$('#askt').textContent.includes('1'));click('[data-ans=no]');ok(S.splits.some(p=>p.id==='push'));eq(S.cycle.length,3);
+  click('[data-c=preset][data-id=push]');click('[data-ans=yes]');ok(!S.splits.some(p=>p.id==='push'));eq(S.cycle.length,2);ok(S.hist.length>0)});
+test('usual splits: old data keeps its names; plain "Fullbody" still counts as Full body',()=>asNew(()=>{nsp();S.splits=[{id:'fullbody',name:'Fullbody'},{id:'x1',name:'UPPER'}];sp();eq(ticks().filter(t=>t[1]).map(t=>t[0]),['fullbody','upper']);eq(S.splits[0].name,'Fullbody');eq(L10(S.splits[1].name),'UPPER')}));
+test('usual splits: a split with a usual id is never taken for another one by its name',()=>asNew(()=>{nsp();S.splits=[{id:'push',name:'Legs'}];sp();eq(ticks().filter(t=>t[1]).map(t=>t[0]),['push']);click('[data-c=preset][data-id=legs]');eq(S.splits.map(p=>p.id),['push','legs'])}));
+
 let fails=0;
 const log=T.map(([n,f])=>{try{f();return'ok    '+n}catch(e){fails++;return'FAIL  '+n+'\n      '+e.message}});
 $('#root').remove();$('#out').textContent=log.join('\n')+`\n\nRESULT ${T.length-fails}/${T.length} passed`;
