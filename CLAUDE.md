@@ -17,7 +17,11 @@ sh tests/run.sh                                   # all tests, headless Chrome; 
 sh tests/run.sh | grep -A1 "FAIL\|RESULT"         # failures and summary only
 sh tests/run.sh | grep "part of a test name"      # result of one test; there is no single-test runner
 ruby -run -e httpd . -p 8130 -b 127.0.0.1         # local server for a browser check
+sh tests/mutate.sh                                # counter-check: every bug in tests/mutations.txt must be caught (~15 min)
+sh tests/mutate.sh 7                              # only mutation 7
 ```
+
+- `tests/mutate.sh` works on a scratch copy in a temp folder (app and tests only) and deletes it afterwards. Lines in `tests/mutations.txt` are `file @@ exact text @@ replacement`; the text must occur exactly once. Exit code 1 means a bug survived (a test is missing) or a line is outdated. For a new feature, add its deliberate bugs to the list.
 
 - If the output is empty or stays at `running…`, a script failed to load, usually because of a name that already exists (see below). Run Chrome with `--enable-logging=stderr` and look for `CONSOLE` lines.
 - Tests live in `tests/tests.js`, run synchronously and share one page. They replace `freshState` so that most run on the filled `DEFAULT_PLAN`; wrap a test in `asNew(() => …)` for a new, empty installation.
@@ -55,7 +59,7 @@ ruby -run -e httpd . -p 8130 -b 127.0.0.1         # local server for a browser c
 ## Change and release procedure
 
 1. The PO must approve every substantial change first (features, data model, dependencies, publishing, deletions): restate the intent, give options, wait. Bug fixes, tests and small styling are free. Decisions, backlog and risks are kept in `docs/PROJEKT.md` (local only, gitignored, never public).
-2. Work on a branch `vN-<name>` (N = next version), committing after every working step. Add tests, then inject deliberate bugs into a scratch copy (never into the repository) to prove that the tests catch them. Check at 320 and 375 px in all three languages. Test data uses made-up numbers only.
+2. Work on a branch `vN-<name>` (N = next version), committing after every working step. Add tests, then prove they catch deliberate bugs: add them to `tests/mutations.txt` and run `sh tests/mutate.sh` (it only ever changes a scratch copy, never the repository). Check at 320 and 375 px in all three languages. Test data uses made-up numbers only.
 3. Raise `?v=N` in `index.html` (all occurrences), otherwise browsers mix old and new files. Update `docs/PROJEKT.md` and copy it to `../Versionen/PROJEKT-vN.md`.
 4. All tests pass (`sh tests/run.sh`). Merge the branch into `main` locally and tag it: `git tag vN`.
 5. Before asking to push, give the PO: a plain-language summary; the freshly counted file list from `git diff --name-status origin/main..main` (total, per folder, changed and new); the privacy check (`git grep` for `@`, weights, gym names, non-empty `SEED`; `git ls-files docs` is empty; `git log --format='%ae %ce' origin/main..main` shows only the noreply address). Remind the PO to back up on the phone first. Push only after explicit approval: `git push origin main vN`.
