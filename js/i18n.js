@@ -260,6 +260,7 @@ const TXT={
  "Weight step (kg)":["Gewichtsschritt (kg)","Palier de charge (kg)"],
  "Please enter a step between 0.25 and 50 kg.":["Bitte einen Schritt zwischen 0,25 und 50 kg eingeben.","Indique un palier entre 0,25 et 50 kg."],
  "Suggestions":["Vorschläge","Suggestions"],
+ "Usual splits":["Gängige Splits","Splits courants"],
  "instead of":["statt","au lieu de"],
  "Swap":["Tauschen","Remplacer"],
  "No thanks":["Nein danke","Non merci"],
