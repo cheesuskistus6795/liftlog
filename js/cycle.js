@@ -67,10 +67,10 @@ function splitsHTML(){
    +`<button class="wide" data-c="addsplit">+ ${tx('New split')}</button>${S.splits.length?next(3):''}`}
 function cycleHTML(){
   const n=S.cycle.length,t=sessions().length;
-  return `<p class="meta">${n?`${t} ${tx('workouts in')} ${n} ${tx('days')}`:tx('Add the first day below.')}</p>
-  ${S.cycle.map((c,i)=>`<div class="line"><span class="no">${i+1}</span><select class="txt" data-cf="day" data-id="${c.id}" aria-label="${tx('Day')} ${i+1}"><option value=""${c.split?'':' selected'}>${tx('Rest day')}</option>${S.splits.map(p=>`<option value="${p.id}"${c.split===p.id?' selected':''}>${esc(c.split===p.id?dayLabel(c):L10(p.name))}</option>`).join('')}</select>
+  return `<p class="meta">${t?`${tx('Training days in the cycle:')} ${t}`:tx('Add the first day below.')}</p>
+  ${S.cycle.map((c,i)=>`<div class="line"><span class="no">${i+1}</span><select class="txt" data-cf="day" data-id="${c.id}" aria-label="${tx('Day')} ${i+1}">${S.splits.map(p=>`<option value="${p.id}"${c.split===p.id?' selected':''}>${esc(c.split===p.id?dayLabel(c):L10(p.name))}</option>`).join('')}</select>
    ${btn('up',c.id,`${tx('Day')} ${i+1}: ${tx('move up')}`,'▲',!i)}${btn('down',c.id,`${tx('Day')} ${i+1}: ${tx('move down')}`,'▼',i===n-1)}${btn('delday',c.id,`${tx('Day')} ${i+1}: ${tx('Delete')}`,'✕')}</div>`).join('')}
-  <p class="meta">${tx('Add a day:')}</p><div class="chips">${S.splits.map(p=>`<button class="chip" data-c="addday" data-id="${p.id}">+ ${esc(L10(p.name))}</button>`).join('')}<button class="chip" data-c="addday" data-id="">+ ${tx('Rest day')}</button></div>${t?`<button class="finish" data-sec="1">${tx('Next:')} ${tx('Exercises')}</button>`:''}`}
+  <p class="meta">${tx('Add a day:')}</p><div class="chips">${S.splits.map(p=>`<button class="chip" data-c="addday" data-id="${p.id}">+ ${esc(L10(p.name))}</button>`).join('')}</div>${t?`<button class="finish" data-sec="1">${tx('Next:')} ${tx('Exercises')}</button>`:''}`}
 const lossOf=id=>{const c=dayOf(id);return c.slots.length>0||hasValues([id])};
 const LOSS='The exercises and entered values of this session will be removed.';
 function cycleClick(a,id){
@@ -81,9 +81,9 @@ function cycleClick(a,id){
     ask(`${tx('Delete')}: ${L10(sessionOf(id).name)}? ${tx('Your history stays.')}${d.length?` ${tx('Sessions removed with it:')} ${d.length}.`:''}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>delSplit(id))})}
   else if(a==='up'||a==='down')change(()=>move(S.cycle,id,a==='up'?-1:1));
   else if(a==='delday')guard(lossOf(id),tx(LOSS),()=>change(()=>delDay(id)));
-  else if(a==='addday')change(()=>addDay(id||null))}
+  else if(a==='addday'){if(sessionOf(id))change(()=>addDay(id))}}
 function cycleChange(el){
   const id=el.dataset.id;
   if(el.dataset.cf==='name'&&!el.value.trim()&&isAuto(sessionOf(id).name))el.value='';
   else if(el.dataset.cf==='name')nameField(el,()=>L10(sessionOf(id).name),v=>rename(id,v));
-  else{const v=el.value||null,lossy=lossOf(id);if(lossy)el.value=dayOf(id).split||'';guard(lossy,tx(LOSS),()=>change(()=>setDay(id,v)))}}
+  else{const v=el.value;if(!sessionOf(v))return;const lossy=lossOf(id);if(lossy)el.value=dayOf(id).split||'';guard(lossy,tx(LOSS),()=>change(()=>setDay(id,v)))}}
