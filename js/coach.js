@@ -87,17 +87,35 @@ function staleOf(ex){
   const better=(a,b)=>a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1]);
   const flat=last.length===FLAT_RUNS+1&&!last.slice(0,FLAT_RUNS).some(ss=>better(top(ss),top(last[FLAT_RUNS])));
   return weeks>=FRESH_WEEKS||flat?{weeks:weeks>=FRESH_WEEKS?weeks:0,flat}:null}
-/* a declined suggestion: for a twin never again, for time 4 weeks */
+/* a declined suggestion: for time 4 weeks, for a twin or a blind spot never again */
 const skipKey=(day,k,ex)=>`${day}|${k}|${ex}`;
-const okSkip=o=>isObj(o)&&Object.entries(o).every(([k,v])=>/^[a-z0-9][a-z0-9-]{0,79}\|(twin|time)\|[a-z0-9][a-z0-9-]{0,79}$/.test(k)&&Number.isFinite(v)&&v>=0);
-const skipped=(day,k,ex)=>{const key=skipKey(day,k,ex);return has(S.skip,key)&&(k==='twin'||S.skip[key]>Date.now())};
-/* The suggestions for one session (a day of the cycle), at most 5:
+const okSkip=o=>isObj(o)&&Object.entries(o).every(([k,v])=>/^[a-z0-9][a-z0-9-]{0,79}\|(twin|time|gap)\|[a-z0-9][a-z0-9-]{0,79}$/.test(k)&&Number.isFinite(v)&&v>=0);
+const skipped=(day,k,ex)=>{const key=skipKey(day,k,ex);return has(S.skip,key)&&(k!=='time'||S.skip[key]>Date.now())};
+/* v27: blind spots. What a usual split should train, as the PO set it. Only the main muscle of an exercise counts;
+   rear delts count as back. Splits with a name of their own have no list, so they get no blind spots. */
+const NEEDS={fullbody:['Chest','Back','Quads'],push:['Chest','Shoulders','Triceps'],pull:['Back','Biceps'],
+  legs:['Quads','Hamstrings','Glutes','Calves','Abs'],upper:['Chest','Back','Shoulders'],lower:['Quads','Hamstrings','Glutes','Calves','Abs']};
+const COUNTS_AS={'Rear delts':'Back'};
+const slugOf=m=>m.toLowerCase().replace(/ /g,'-');
+const presetIdOf=split=>{const p=sessionOf(split),q=p&&PRESETS.find(x=>presetOf(x)===p);return q?q.id:''};
+function gapsOf(c){
+  const id=presetIdOf(c.split);if(!id)return[];
+  const have=new Set(c.slots.map(s=>{const m=muscleOf(s.ex);return COUNTS_AS[m]||m}));
+  return NEEDS[id].filter(m=>!have.has(m)&&!skipped(c.id,'gap',slugOf(m)))}
+/* an exercise for a muscle that is missing: one that can be done, done before first, then by name */
+function firstFor(m,taken,bases){
+  const pool=[...Object.keys(EX),...Object.keys(S.own)].filter(c=>(!has(VBASE,c)||VBASE[c]===c)&&muscleOf(c)===m&&!taken.has(c)&&!bases.has(baseOf(c))&&canDo(c)&&!(has(S.own,c)&&S.own[c].gone));
+  return pool.sort((a,b)=>(lastSets(a)?0:1)-(lastSets(b)?0:1)||exName(a).localeCompare(exName(b),LOC()))[0]||''}
+/* The suggestions for one session (a day of the cycle): first the blind spots (gap: add an exercise), then at most 5 swaps:
    twin = the same exercise is in an earlier session of the same split (Push 1, Push 2); time = see staleOf. */
 function suggestions(c){
   const out=[],taken=new Set(c.slots.map(s=>s.ex)),bases=new Set(c.slots.map(s=>baseOf(s.ex)));
+  for(const m of gapsOf(c)){const to=firstFor(m,taken,bases);if(!to)continue;
+    taken.add(to);bases.add(baseOf(to));out.push({slot:'gap-'+slugOf(m),from:'',to,why:[{k:'gap',muscle:m}],est:startWeight(to)})}
+  const gaps=out.length;
   const earlier=S.cycle.slice(0,S.cycle.indexOf(c)).filter(x=>x.split&&x.split===c.split);
   for(const s of c.slots){
-    if(out.length>=5)break;
+    if(out.length-gaps>=5)break;
     const twin=earlier.find(x=>x.slots.some(t=>t.ex===s.ex)),why=[];
     if(twin&&!skipped(c.id,'twin',s.ex))why.push({k:'twin',day:twin.id});
     const t=!skipped(c.id,'time',s.ex)&&staleOf(s.ex);if(t)why.push({k:'time',...t});
