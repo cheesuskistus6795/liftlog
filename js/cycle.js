@@ -67,7 +67,7 @@ function splitsHTML(){
    +`<button class="wide" data-c="addsplit">+ ${tx('New split')}</button>${S.splits.length?next(3):''}`}
 function cycleHTML(){
   const n=S.cycle.length,t=sessions().length;
-  return `<p class="meta">${n?`${t} ${tx('workouts in')} ${n} ${tx('days')}`:tx('Add the first day below.')}</p>
+  return `<p class="meta">${t?`${tx('Training days in the cycle:')} ${t}`:tx('Add the first day below.')}</p>
   ${S.cycle.map((c,i)=>`<div class="line"><span class="no">${i+1}</span><select class="txt" data-cf="day" data-id="${c.id}" aria-label="${tx('Day')} ${i+1}">${S.splits.map(p=>`<option value="${p.id}"${c.split===p.id?' selected':''}>${esc(c.split===p.id?dayLabel(c):L10(p.name))}</option>`).join('')}</select>
    ${btn('up',c.id,`${tx('Day')} ${i+1}: ${tx('move up')}`,'▲',!i)}${btn('down',c.id,`${tx('Day')} ${i+1}: ${tx('move down')}`,'▼',i===n-1)}${btn('delday',c.id,`${tx('Day')} ${i+1}: ${tx('Delete')}`,'✕')}</div>`).join('')}
   <p class="meta">${tx('Add a day:')}</p><div class="chips">${S.splits.map(p=>`<button class="chip" data-c="addday" data-id="${p.id}">+ ${esc(L10(p.name))}</button>`).join('')}</div>${t?`<button class="finish" data-sec="1">${tx('Next:')} ${tx('Exercises')}</button>`:''}`}
