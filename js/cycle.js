@@ -4,9 +4,20 @@ const SAVE_FAILED='Saving failed. Your latest changes are not stored.';
 const change=(fn,msg)=>{const ok=commit(fn);render();if(!ok)toast(tx(SAVE_FAILED));else if(msg)toast(msg)};
 /* asks only if something would be lost */
 const guard=(lossy,text,fn)=>lossy?ask(text,[['yes','Remove anyway'],['no','Cancel']],k=>{if(k==='yes')fn()}):fn();
-/* Fullbody is a tick: on = the split exists */
-const hasFull=()=>S.splits.some(p=>p.id===FULL);
-function toggleFull(){if(hasFull())delSplit(FULL);else S.splits.unshift(fullSplit())}
+/* v26: the usual splits are ticks: on = the split exists. A split of the person's own counts as one of them
+   if its name is one of theirs, in any language, so nothing is doubled. */
+const plainName=n=>n.trim().toLowerCase();
+const namesOf=p=>(typeof p.name==='string'?[p.name]:Object.values(p.name)).map(plainName);
+function presetOf(q){const k=new Set([...Object.values(q.name),...q.also].map(plainName));
+  return S.splits.find(p=>p.id===q.id)||S.splits.find(p=>!PRESETS.some(x=>x.id===p.id)&&namesOf(p).some(n=>k.has(n)))}
+const isPreset=p=>PRESETS.some(q=>presetOf(q)===p);
+const hasFull=()=>!!presetOf(PRESETS[0]);
+/* on: removes the split; off: adds it after the usual splits that come before it */
+function togglePreset(id){
+  const q=PRESETS.find(x=>x.id===id),p=presetOf(q);if(p){delSplit(p.id);return}
+  const pos=PRESETS.indexOf(q);let at=0;S.splits.forEach((s,j)=>{const k=PRESETS.findIndex(x=>presetOf(x)===s);if(k>=0&&k<pos)at=j+1});
+  S.splits.splice(at,0,{id:q.id,name:{...q.name}})}
+const toggleFull=()=>togglePreset(FULL);
 /* how far the plan is: the steps of the menu */
 const planReady=()=>sessions().length>0;
 const exReady=()=>sessions().some(c=>c.slots.length);
@@ -50,8 +61,9 @@ function goalHTML(){
 /* untouched open exercises are rebuilt, so they start with the sets of the new goal; entered values stay */
 function setGoal(g){if(!okGoal(g)||g===S.goal)return;change(()=>{S.goal=g;dropUntouched()},tx(g?'Goal set.':'No goal set.'))}
 function splitsHTML(){
-  return hint('How do you want to divide your training?')+`<button class="full" data-c="full" role="checkbox" aria-checked="${hasFull()}"><i aria-hidden="true">${hasFull()?'✓':''}</i>Fullbody</button>`
-   +S.splits.filter(p=>p.id!==FULL).map(p=>{const nm=L10(p.name);return `<div class="line"><input class="txt" data-cf="name" data-id="${p.id}" maxlength="60" value="${isAuto(p.name)?'':esc(nm)}" placeholder="${tx('Enter a name')}" autocomplete="off" aria-label="${tx('Name of the split')}">${btn('delsplit',p.id,`${tx('Delete')}: ${nm}`,'✕')}</div>`}).join('')
+  const tick=q=>{const on=!!presetOf(q);return `<button class="full" data-c="preset" data-id="${q.id}" role="checkbox" aria-checked="${on}"><i aria-hidden="true">${on?'✓':''}</i>${esc(L10(q.name))}</button>`};
+  return hint('How do you want to divide your training?')+`<div class="presets" role="group" aria-label="${tx('Usual splits')}">${PRESETS.map(tick).join('')}</div>`
+   +S.splits.filter(p=>!isPreset(p)).map(p=>{const nm=L10(p.name);return `<div class="line"><input class="txt" data-cf="name" data-id="${p.id}" maxlength="60" value="${isAuto(p.name)?'':esc(nm)}" placeholder="${tx('Enter a name')}" autocomplete="off" aria-label="${tx('Name of the split')}">${btn('delsplit',p.id,`${tx('Delete')}: ${nm}`,'✕')}</div>`}).join('')
    +`<button class="wide" data-c="addsplit">+ ${tx('New split')}</button>${S.splits.length?next(3):''}`}
 function cycleHTML(){
   const n=S.cycle.length,t=sessions().length;
@@ -62,7 +74,8 @@ function cycleHTML(){
 const lossOf=id=>{const c=dayOf(id);return c.slots.length>0||hasValues([id])};
 const LOSS='The exercises and entered values of this session will be removed.';
 function cycleClick(a,id){
-  if(a==='full')guard(daysOf(FULL).length>0||!!(S.spare[FULL]||[]).length,`${tx('Delete')}: Fullbody? ${tx('Your history stays.')} ${tx('Sessions removed with it:')} ${daysOf(FULL).length}.`,()=>change(toggleFull));
+  if(a==='preset'){const q=PRESETS.find(x=>x.id===id);if(!q)return;const p=presetOf(q),d=p?daysOf(p.id):[];
+    guard(!!p&&(d.length>0||!!(S.spare[p.id]||[]).length),`${tx('Delete')}: ${p?L10(p.name):''}? ${tx('Your history stays.')} ${tx('Sessions removed with it:')} ${d.length}.`,()=>change(()=>togglePreset(id)))}
   else if(a==='addsplit'){let id='';change(()=>{id=addSplit()});const f=$(`[data-cf=name][data-id="${id}"]`);if(f)f.focus()}
   else if(a==='delsplit'){const d=daysOf(id);
     ask(`${tx('Delete')}: ${L10(sessionOf(id).name)}? ${tx('Your history stays.')}${d.length?` ${tx('Sessions removed with it:')} ${d.length}.`:''}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>delSplit(id))})}

@@ -55,3 +55,14 @@ js/library.js @@ w.k==='twin'?0:Date.now()+FRESH_WEEKS*7*DAY_MS @@ 0
 js/library.js @@ ${tx('instead of')} ${esc(exName(s.from))} @@ ${tx('instead of')} ${exName(s.from)}
 js/store.js @@ &&(d.v<11||okSkip(d.skip)) @@
 js/backup.js @@ muscle:S.muscle,plan:cleanPlan(S)} @@ muscle:S.muscle,skip:S.skip,plan:cleanPlan(S)}
+
+# usual splits as ticks (v26)
+js/cycle.js @@ const plainName=n=>n.trim().toLowerCase(); @@ const plainName=n=>n;
+js/cycle.js @@ return S.splits.find(p=>p.id===q.id)||S.splits.find(p=>!PRESETS.some(x=>x.id===p.id)&&namesOf(p).some(n=>k.has(n)))} @@ return S.splits.find(p=>p.id===q.id)}
+js/cycle.js @@ !PRESETS.some(x=>x.id===p.id)&& @@
+js/cycle.js @@ ...q.also @@
+js/cycle.js @@ if(k>=0&&k<pos)at=j+1 @@ if(k>=0)at=j+1
+js/cycle.js @@ S.splits.splice(at,0,{id:q.id,name:{...q.name}})} @@ S.splits.push({id:q.id,name:{...q.name}})}
+js/cycle.js @@ guard(!!p&&(d.length>0||!!(S.spare[p.id]||[]).length) @@ guard(false
+js/cycle.js @@ +S.splits.filter(p=>!isPreset(p)).map( @@ +S.splits.map(
+js/store.js @@ const fullSplit=()=>({id:FULL,name:{...PRESETS[0].name}}); @@ const fullSplit=()=>({id:FULL,name:'Fullbody'});

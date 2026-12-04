@@ -18,8 +18,16 @@ function defaultPlan(){
   return{splits:DEFAULT_PLAN.map(p=>({id:p.id,name:{...p.name}})),spare:{},
     cycle:DEFAULT_PLAN.map(p=>({id:p.id,split:p.id,slots:p.slots.map(s=>({id:s.ex,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.rest,alts:[...s.alts]}))})),pos:DEFAULT_PLAN[0].id,goal:'',devices:gearFor(DEFAULT_PLAN.flatMap(p=>p.slots.map(s=>s.ex)))}}
 /* A new device starts empty: one ticked split and all devices, nothing planned. */
+/* v26: the usual splits, offered as ticks in plane 1. IDs are permanent; also = other names that mean the same */
+const PRESETS=[
+  {id:'fullbody',name:{en:'Full body',de:'Ganzkörper',fr:'Corps entier'},also:['fullbody','full-body','ganzkoerper']},
+  {id:'push',name:{en:'Push',de:'Push',fr:'Push'},also:[]},
+  {id:'pull',name:{en:'Pull',de:'Pull',fr:'Pull'},also:[]},
+  {id:'legs',name:{en:'Legs',de:'Beine',fr:'Jambes'},also:['leg day','beintag']},
+  {id:'upper',name:{en:'Upper body',de:'Oberkörper',fr:'Haut du corps'},also:['upper','oberkoerper']},
+  {id:'lower',name:{en:'Lower body',de:'Unterkörper',fr:'Bas du corps'},also:['lower','unterkoerper']}];
 const FULL='fullbody';
-const fullSplit=()=>({id:FULL,name:'Fullbody'});
+const fullSplit=()=>({id:FULL,name:{...PRESETS[0].name}});
 const emptyPlan=()=>({splits:[fullSplit()],spare:{},cycle:[],pos:'',goal:'',devices:clone(GEAR)});
 function freshState(){
   return{v:VERSION,lang:'',view:'plan',step:1,sec:1,edit:'',...emptyPlan(),own:{},muscle:{},done:{},cur:{},saved:[],later:0,skip:{},
