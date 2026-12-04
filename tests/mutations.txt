@@ -1,0 +1,57 @@
+# Deliberate bugs for tests/mutate.sh. Each one must make the tests fail.
+# Format: file @@ exact text to find (must be unique) @@ replacement (empty = delete the text)
+# When the code changes, a line may become outdated: mutate.sh then reports it as an ERROR.
+
+# goal (v23)
+js/coach.js @@ return{sets:g.sets,reps:bw?slot.reps:g.reps,why:g.name} @@ return{sets:startSets(slot.ex),reps:bw?slot.reps:g.reps,why:g.name}
+js/coach.js @@ reps:bw?slot.reps:g.reps @@ reps:g.reps
+js/coach.js @@ const restTable=()=>(goalOf()||NO_GOAL).rest; @@ const restTable=()=>NO_GOAL.rest;
+js/store.js @@ &&(v<9||okGoal(d.goal)) @@
+js/store.js @@ ...(d.goal===undefined?{}:{goal:okGoal(d.goal)?d.goal:''}), @@
+js/store.js @@ if(d.v<9){if(n.step===1||n.step===2)n.step++;n.goal=''} @@ if(n.step===1||n.step===2)n.step++;n.goal='';
+js/backup.js @@ &&(p.goal===undefined||p.goal===S.goal) @@
+js/cycle.js @@ S.goal=g;dropUntouched() @@ S.goal=g
+js/core.js @@ length:setsOf(slot) @@ length:startSets(slot.ex)
+js/store.js @@ const PAUSES=[45,60,90,120,150,180]; @@ const PAUSES=[45,60,90,120,150];
+
+# coach adjusts weight and reps (v24)
+js/coach.js @@ const up=last.every(s=>+s.r>=hi) @@ const up=last.some(s=>+s.r>=hi)
+js/coach.js @@ two.length===2&&two.every( @@ two.every(
+js/coach.js @@ r:String(Math.max(lo,Math.min(+p.r+1,hi))) @@ r:String(+p.r+1)
+js/coach.js @@ if(x.bw||!(+p.w>0))return keep; @@
+js/coach.js @@ return d?d.step||defStep(d): @@ return d?defStep(d):
+js/coach.js @@ if(!goalOf())return null; @@
+js/coach.js @@ o.t<=cur*.9+e @@ o.t<cur-e
+js/core.js @@ s.w=w===''?g.w:w; @@ s.w=w===''?(prev(activeEx(slot,en),i)||{w:''}).w:w;
+js/core.js @@ newSet(startAddOn(slot,slot.ex,i)) @@ newSet(addOnOf(slot.ex,i))
+js/core.js @@ if(!s.d){const g=guess(slot,id,i);if(w==='')w=g.w; @@ if(!s.d){const g=guess(slot,id,i);if(w==='')w='';
+js/training.js @@ ${cw?' class="sug"':''} @@
+js/store.js @@ &&okStep(d.step) @@
+js/store.js @@ ...(x.step?{step:x.step}:{}), @@
+js/devices.js @@ if(v&&v!==defStep(d))d.step=v; @@ if(v)d.step=v;
+js/devices.js @@ if(t===null||(v&&!okStep(v))){ @@ if(t===null){
+css/app.css @@ .row input.sug::placeholder{color:var(--ink);opacity:1} @@
+
+# variety (v25)
+js/coach.js @@ const v=fam.filter(ok);if(v.length)return v[0]; @@
+js/coach.js @@ ok=c=>c!==ex&&!taken.has(c)&&muscleOf(c)===m&&canDo(c) @@ ok=c=>c!==ex&&!taken.has(c)&&muscleOf(c)===m
+js/coach.js @@ rank=c=>miss(c)*4+ @@ rank=c=>
+js/coach.js @@ if(now-start>14*DAY_MS)return null; @@
+js/coach.js @@ start-ds[i].date<=14*DAY_MS @@ start-ds[i].date<=30*DAY_MS
+js/coach.js @@ return weeks>=FRESH_WEEKS||flat @@ return weeks>=FRESH_WEEKS
+js/coach.js @@ !last.slice(0,FLAT_RUNS).some( @@ !last.slice(0,FLAT_RUNS).every(
+js/coach.js @@ return has(S.skip,key)&&(k==='twin'||S.skip[key]>Date.now()) @@ return has(S.skip,key)
+js/coach.js @@ const twin=earlier.find(x=>x.slots.some(t=>t.ex===s.ex)) @@ const twin=earlier.find(x=>x.slots.some(t=>baseOf(t.ex)===baseOf(s.ex)))
+js/coach.js @@ if(out.length>=5)break; @@
+js/coach.js @@ bb:{db:.35,sm:.95} @@ bb:{db:.4,sm:.95}
+js/coach.js @@ incline:{flat:1.2, @@ incline:{flat:1.25,
+js/coach.js @@ r=Math.floor(v/st+1e-9)*st @@ r=Math.round(v/st)*st
+js/coach.js @@ if(!has(BENCH,id)||lastSets(id))return null; @@ if(!has(BENCH,id))return null;
+js/core.js @@ e=!p&&startWeight(id); @@ e=null;
+js/planner.js @@ s.alts=[old,...s.alts.filter(a=>a!==old&&a!==v)];if(S.cur[day])delete S.cur[day][id]} @@ s.alts=[old,...s.alts.filter(a=>a!==old&&a!==v)];}
+js/planner.js @@ s.alts=[old,...s.alts.filter(a=>a!==old&&a!==v)]; @@
+js/library.js @@ guard(hasValues([c.id],id),tx(LOST), @@ guard(false,tx(LOST),
+js/library.js @@ w.k==='twin'?0:Date.now()+FRESH_WEEKS*7*DAY_MS @@ 0
+js/library.js @@ ${tx('instead of')} ${esc(exName(s.from))} @@ ${tx('instead of')} ${exName(s.from)}
+js/store.js @@ &&(d.v<11||okSkip(d.skip)) @@
+js/backup.js @@ muscle:S.muscle,plan:cleanPlan(S)} @@ muscle:S.muscle,skip:S.skip,plan:cleanPlan(S)}
