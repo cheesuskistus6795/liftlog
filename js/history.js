@@ -23,13 +23,43 @@ function chart(pts,unit,n){
   const top=`<text x="${X(m-1)}" y="${Y(z.v)-9}" text-anchor="${m>1?'end':'middle'}" style="fill:var(--ink);font-weight:600">${f(z.v)}</text>`;
   const label=m>1?`${f(a.v)} → ${f(z.v)} ${tx(unit)}, ${m} ${tx('sessions')}`:`${f(z.v)} ${tx(unit)}, 1 ${tx('session')}`;
   return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${n}, ${label}">${grid}${line}${dots}${top}${xl}</svg>`}
-const rowsOf=id=>S.hist.flatMap(h=>h.ex.filter(e=>e.id===id).map(e=>({date:h.date,seed:h.seed,sets:e.sets})));
+const rowsOf=id=>S.hist.flatMap(h=>h.ex.filter(e=>e.id===id).map(e=>({hid:h.id,date:h.date,seed:h.seed,sets:e.sets})));
+/* v28: correcting a past workout on the card's back. The draft lives only for the moment, never in S. */
+let hedit=null;                                       // {hid, ex, sets:[{w,a,r}]}
+const isEdit=(hid,ex)=>!!hedit&&hedit.hid===hid&&hedit.ex===ex;
+const okSetW=s=>num(s.w)!==null&&num(s.a)!==null,okSetR=s=>s.r.trim()!==''&&!!reps(s.r);
+function histEditHTML(id){
+  const ty=exOf(id).type,lab=(k,i)=>`aria-label="${esc(exName(id))}, ${tx(k)}, ${tx('set')} ${i+1}"`,inv=b=>b?'':' aria-invalid="true"';
+  return `<div class="hed" role="group" aria-label="${esc(`${tx('Edit')}: ${exName(id)}`)}">${hedit.sets.map((s,i)=>`<div class="hset${ty?'':' na'}"><span>${i+1}</span>`
+     +`<input class="txt" inputmode="decimal" autocomplete="off" data-hk="w" data-hi="${i}" value="${esc(s.w)}" placeholder="${exOf(id).bw?'BW':'kg'}" ${lab('Weight',i)}${inv(num(s.w)!==null)}>`
+     +(ty?`<select class="txt" data-hk="a" data-hi="${i}" ${lab('Add-on',i)}>${[...new Set(['',...ADDON[ty].map(String),s.a])].map(v=>`<option value="${esc(v)}"${v===s.a?' selected':''}>+${esc(v||0)}</option>`).join('')}</select>`:'')
+     +`<input class="txt" inputmode="numeric" autocomplete="off" data-hk="r" data-hi="${i}" value="${esc(s.r)}" placeholder="${tx('Reps')}" ${lab('Reps',i)}${inv(okSetR(s))}></div>`).join('')}
+   <div class="chips"><button class="chip" data-hx="add">${tx('Add set')}</button><button class="chip" data-hx="rem"${hedit.sets.length<2?' disabled':''}>${tx('Remove set')}</button></div>
+   <div class="chips"><button class="chip go" data-hx="save">${tx('Save')}</button><button class="chip" data-hx="cancel">${tx('Cancel')}</button></div></div>`}
+function histOpen(hid,ex){const h=S.hist.find(x=>x.id===hid),e=h&&h.ex.find(x=>x.id===ex);if(!e)return;
+  hedit={hid,ex,sets:e.sets.map(s=>({w:s.w,a:s.a,r:s.r}))};render();const f=$('[data-hk=w][data-hi="0"]');if(f)f.focus({preventScroll:true})}
+/* typing never redraws; the field is marked at once */
+function histInput(el){const s=hedit&&hedit.sets[+el.dataset.hi];if(!s)return;s[el.dataset.hk]=el.value;
+  if(el.tagName==='INPUT')el.toggleAttribute('aria-invalid',!(el.dataset.hk==='w'?num(el.value)!==null:okSetR(s)))}
+/* saved only when every set is valid; the workout then counts as not backed up again, because the last backup has the old values */
+function histAct(a){
+  if(!hedit)return;const d=hedit,last=d.sets[d.sets.length-1];
+  if(a==='add')d.sets.push({w:last.w,a:last.a,r:last.r});
+  else if(a==='rem'){if(d.sets.length>1)d.sets.pop()}
+  else if(a==='cancel')hedit=null;
+  else if(a==='save'){
+    if(!d.sets.every(s=>okSetW(s)&&okSetR(s))){render();toast(tx('Check the highlighted values first.'));return}
+    const ty=exOf(d.ex).type,ok=commit(()=>{const h=S.hist.find(x=>x.id===d.hid),e=h&&h.ex.find(x=>x.id===d.ex);if(!e)return;
+      e.sets=d.sets.map(s=>({w:num(s.w),a:ty?num(s.a):'',r:reps(s.r)}));S.saved=S.saved.filter(x=>x!==d.hid)});
+    if(ok)hedit=null;render();toast(tx(ok?'Changes saved.':SAVE_FAILED));return}
+  render()}
 /* the back of an exercise card: graph or table of this one exercise, from all sessions together */
 let metric='v';
 function backHTML(id,mode,slotId){
   const rows=rowsOf(id),n=esc(exName(id)),k=rows.length;
   if(!k)return `<p class="empty">${tx('No history yet')}</p>`;
-  if(mode==='t')return `<p class="meta">${tx('All sessions, newest first')}</p><div class="tbl"><table><thead><tr><th>${tx('Date')}</th><th>${tx('Sets')}</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td>${dLbl(r)}</td><td>${setsTxt(r.sets)}</td></tr>`).join('')}</tbody></table></div>`;
+  if(mode==='t')return `<p class="meta">${tx('All sessions, newest first')}</p><div class="tbl${rows.some(r=>isEdit(r.hid,id))?' ed':''}"><table><thead><tr><th>${tx('Date')}</th><th>${tx('Sets')}</th></tr></thead><tbody>${rows.slice().reverse().map(r=>isEdit(r.hid,id)?`<tr><td colspan="2">${dLbl(r)}${histEditHTML(id)}</td></tr>`
+    :`<tr><td>${dLbl(r)}</td><td><button class="hrow" data-he="${r.hid}" data-x="${id}" aria-label="${esc(`${dLbl(r)}, ${setsTxt(r.sets)}: ${tx('Edit')}`)}">${setsTxt(r.sets)}<i aria-hidden="true">✎</i></button></td></tr>`).join('')}</tbody></table></div>`;
   const any=points(rows,'m').hasW,m=any||metric!=='m'?metric:'v',{byReps,pts}=points(rows,m,exOf(id).bw);
   const title=m==='m'?'Top weight (kg)':byReps?(m==='a'?'Reps per set':'Total reps'):m==='a'?'Volume per set (kg)':'Volume (kg)';
   return `<div class="seg2 sm" role="group" aria-label="${tx('Graph')}: ${n}">${[['v',exOf(id).bw||!any?'Reps':'Volume'],['a','Ø per set'],...(any?[['m','Top weight']]:[])].map(([x,l])=>`<button data-metric="${x}" data-id="${slotId||''}" aria-pressed="${x===m}">${tx(l)}</button>`).join('')}</div>
