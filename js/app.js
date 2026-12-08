@@ -80,6 +80,8 @@ function onClick(e){
   if('arr'in d){arrange=!arrange;tools='';render();scrollTo(0,0);const f=$('[data-arr]');if(f)f.focus({preventScroll:true});return}
   if(d.l){libClick(d.l,d.id);return}
   if(d.cs){coachClick(d.cs,d.id,d.x);return}
+  if(d.he){histOpen(d.he,d.x);return}
+  if(d.hx){histAct(d.hx);return}
   if(d.roll){rollDice(d.roll);return}
   if('finish'in d){finish();return}
   if(d.bk){backupClick(d.bk);return}
@@ -103,12 +105,12 @@ function onClick(e){
 function boot(backend){
   load(backend);$('#root').innerHTML=SHELL;
   document.addEventListener('click',onClick);document.addEventListener('pointerdown',dragStart);
-  document.addEventListener('input',e=>{const el=e.target;if(el.id==='find'){searchInput(el);return}if(el.id.startsWith('mk')){mkInput(el);return}if(!el.dataset.k)return;
+  document.addEventListener('input',e=>{const el=e.target;if(el.id==='find'){searchInput(el);return}if(el.id.startsWith('mk')){mkInput(el);return}if(el.dataset.hk){histInput(el);return}if(!el.dataset.k)return;
     const en=entry(slotOf(el.dataset.e));en.sets[+el.dataset.i][el.dataset.k]=el.value;en.mod=1;
     if(el.tagName==='INPUT')el.toggleAttribute('aria-invalid',(el.dataset.k==='w'?num:reps)(el.value)===null);
     if(el.hasAttribute('aria-invalid'))el.setAttribute('aria-invalid','true');
     save();showWarn()});
-  document.addEventListener('change',e=>{const el=e.target;if(el.dataset.rest)pauseChange(el);else if(el.dataset.cf)cycleChange(el);else if(el.dataset.pf)planChange(el);else if(el.dataset.df)deviceChange(el)});
+  document.addEventListener('change',e=>{const el=e.target;if(el.dataset.hk)histInput(el);else if(el.dataset.rest)pauseChange(el);else if(el.dataset.cf)cycleChange(el);else if(el.dataset.pf)planChange(el);else if(el.dataset.df)deviceChange(el)});
   $('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();render()});
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#zoom').hidden)modal('#zoom',false);else if(!$('#ask').hidden)answer('no')});
   home();startFit();save();render();fit();requestAnimationFrame(loop)}
