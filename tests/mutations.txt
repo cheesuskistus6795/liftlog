@@ -79,3 +79,6 @@ js/coach.js @@ &&(k!=='time'||S.skip[key]>Date.now()) @@ &&(k==='twin'||S.skip[k
 js/coach.js @@ (lastSets(a)?0:1)-(lastSets(b)?0:1)|| @@
 js/coach.js @@ &&muscleOf(c)===m&&!taken.has(c)&&!bases.has(baseOf(c))&&canDo(c) @@ &&muscleOf(c)===m&&!taken.has(c)&&!bases.has(baseOf(c))
 js/library.js @@ else if(a==='add'&&!s.from)change(()=>{dayOf(c.id).slots.push(newSlot(s.to))} @@ else if(a==='add'&&!s.from)change(()=>{dayOf(c.id).slots.unshift(newSlot(s.to))}
+
+# the proposed weight is only a suggestion (v28)
+css/app.css @@ .row input.sug:focus::placeholder{color:var(--mute)} @@

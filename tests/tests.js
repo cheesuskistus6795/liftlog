@@ -654,6 +654,10 @@ test('UI blind spots: info panel, Add puts it at the end, No thanks for good, 3 
   for(const l of['en','de','fr']){S.lang=l;S.view='ex';S.sec=1;fSplit='legs';fNo=2;render();ok($('.sugg [data-cs=add]'),l);ok(!/undefined|NaN|\{\d\}/.test($('.sugg').innerHTML),l)}S.lang='en'});
 test('blind spots: declined ones are stored and checked like the others',()=>{fresh();S.skip={'legs|gap|rear-delts':0};ok(save());chk(JSON.stringify(S));eq(Store.problem,'');chk(JSON.stringify({...clone(S),skip:{'legs|gap|Rear delts':0}}));eq(Store.problem,'corrupt')});
 
+// v28: the coach's weight is only a suggestion: grey as soon as the field is in use, typing replaces it
+test('UI training: the white proposed weight turns grey when the field is focused, and typing replaces it',()=>{go();S.hist=[];S.goal='muscle';did('d8','40','',[12,12,12]);S.cur={};commit(()=>{});render();const w=$(inp('d8',0,'w')),ink=getComputedStyle(w).color;
+  eq(getComputedStyle(w,'::placeholder').color,ink);w.focus();ok(document.activeElement===w);ok(getComputedStyle(w,'::placeholder').color!==ink,'grey while focused');eq(w.value,'');type(inp('d8',0,'w'),'37,5');ok(toggleDone(slotOf('d8'),0));eq(entry(slotOf('d8')).sets[0].w,'37.5');w.blur()});
+
 let fails=0;
 const log=T.map(([n,f])=>{try{f();return'ok    '+n}catch(e){fails++;return'FAIL  '+n+'\n      '+e.message}});
 $('#root').remove();$('#out').textContent=log.join('\n')+`\n\nRESULT ${T.length-fails}/${T.length} passed`;
