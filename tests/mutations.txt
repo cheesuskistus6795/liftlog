@@ -93,3 +93,4 @@ js/history.js @@ const isEdit=(hid,ex)=>!!hedit&&hedit.hid===hid&&hedit.ex===ex;
 js/history.js @@ hedit={hid,ex,sets:e.sets.map(s=>({w:s.w,a:s.a,r:s.r}))} @@ hedit={hid,ex,sets:e.sets}
 js/history.js @@ value="${esc(s.w)}" @@ value="${s.w}"
 js/app.js @@ if(el.dataset.hk){histInput(el);return} @@
+css/app.css @@ .xb .tbl.ed{max-height:none;overflow:visible}.xb:has(.tbl.ed){max-height:none} @@

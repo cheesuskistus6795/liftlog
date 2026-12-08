@@ -58,7 +58,7 @@ let metric='v';
 function backHTML(id,mode,slotId){
   const rows=rowsOf(id),n=esc(exName(id)),k=rows.length;
   if(!k)return `<p class="empty">${tx('No history yet')}</p>`;
-  if(mode==='t')return `<p class="meta">${tx('All sessions, newest first')}</p><div class="tbl"><table><thead><tr><th>${tx('Date')}</th><th>${tx('Sets')}</th></tr></thead><tbody>${rows.slice().reverse().map(r=>isEdit(r.hid,id)?`<tr><td colspan="2">${dLbl(r)}${histEditHTML(id)}</td></tr>`
+  if(mode==='t')return `<p class="meta">${tx('All sessions, newest first')}</p><div class="tbl${rows.some(r=>isEdit(r.hid,id))?' ed':''}"><table><thead><tr><th>${tx('Date')}</th><th>${tx('Sets')}</th></tr></thead><tbody>${rows.slice().reverse().map(r=>isEdit(r.hid,id)?`<tr><td colspan="2">${dLbl(r)}${histEditHTML(id)}</td></tr>`
     :`<tr><td>${dLbl(r)}</td><td><button class="hrow" data-he="${r.hid}" data-x="${id}" aria-label="${esc(`${dLbl(r)}, ${setsTxt(r.sets)}: ${tx('Edit')}`)}">${setsTxt(r.sets)}<i aria-hidden="true">✎</i></button></td></tr>`).join('')}</tbody></table></div>`;
   const any=points(rows,'m').hasW,m=any||metric!=='m'?metric:'v',{byReps,pts}=points(rows,m,exOf(id).bw);
   const title=m==='m'?'Top weight (kg)':byReps?(m==='a'?'Reps per set':'Total reps'):m==='a'?'Volume per set (kg)':'Volume (kg)';
