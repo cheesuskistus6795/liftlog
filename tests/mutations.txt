@@ -82,3 +82,14 @@ js/library.js @@ else if(a==='add'&&!s.from)change(()=>{dayOf(c.id).slots.push(n
 
 # the proposed weight is only a suggestion (v28)
 css/app.css @@ .row input.sug:focus::placeholder{color:var(--mute)} @@
+# correcting the history (v28)
+js/history.js @@ if(!d.sets.every(s=>okSetW(s)&&okSetR(s))){render();toast(tx('Check the highlighted values first.'));return} @@
+js/history.js @@ const okSetW=s=>num(s.w)!==null&&num(s.a)!==null,okSetR=s=>s.r.trim()!==''&&!!reps(s.r); @@ const okSetW=s=>num(s.w)!==null,okSetR=s=>s.r.trim()!=='';
+js/history.js @@ S.saved=S.saved.filter(x=>x!==d.hid) @@
+js/history.js @@ e.sets=d.sets.map(s=>({w:num(s.w),a:ty?num(s.a):'',r:reps(s.r)})) @@ e.sets=d.sets.map(s=>({w:s.w,a:s.a,r:s.r}))
+js/history.js @@ else if(a==='rem'){if(d.sets.length>1)d.sets.pop()} @@ else if(a==='rem')d.sets.pop();
+js/history.js @@ if(ok)hedit=null;render(); @@ hedit=null;render();
+js/history.js @@ const isEdit=(hid,ex)=>!!hedit&&hedit.hid===hid&&hedit.ex===ex; @@ const isEdit=(hid,ex)=>!!hedit&&hedit.hid===hid;
+js/history.js @@ hedit={hid,ex,sets:e.sets.map(s=>({w:s.w,a:s.a,r:s.r}))} @@ hedit={hid,ex,sets:e.sets}
+js/history.js @@ value="${esc(s.w)}" @@ value="${s.w}"
+js/app.js @@ if(el.dataset.hk){histInput(el);return} @@
