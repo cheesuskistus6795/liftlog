@@ -107,3 +107,15 @@ js/stretch.js @@ if(stp.phase==='run'||stp.phase==='switch'){stp.side=0;stp.phas
 js/stretch.js @@ const STRETCH_S=30,SWITCH_S=5; @@ const STRETCH_S=30,SWITCH_S=10;
 js/stretch.js @@ for(let i=S.hist.length-1;i>=0;i--)if(!S.hist[i].seed)return S.hist[i];return null @@ return S.hist[0]||null
 js/stretch.js @@ <p class="how">${esc(L10(s.h))}</p> @@
+
+# stretch figures and library (v30)
+js/scenes.js @@ for(const k of['head','neck','nose'])J[k]=side(J[k]) @@ for(const k of['head','nose'])J[k]=side(J[k])
+js/scenes.js @@ d[1]*s+d[2]*c @@ d[2]*c
+js/figures.js @@ {hs:-32,HR:[.04,.9,.25]} @@ {HR:[.04,.86,.25]}
+js/figures.js @@ F:[-.84,.12,.1],K:[0,-1,0],fp:50, @@ F:[-.86,.1,.1],K:[0,-1,0],fp:60,
+js/figures.js @@ G:[.72,.46,.1] @@ G:[.92,.46,.1]
+js/stretch.js @@ Glutes:'sGlute',Quads:'sQuad' @@ Glutes:'sGlute',Quads:'sHam'
+js/stretch.js @@ <div class="top"><div><h2>${esc(L10(s.n))}</h2><p class="meta">${tx(list[stp.i])} · ${s.two?tx('30 s per side'):tx('30 s')}</p></div>${stretchFig(list[stp.i])}</div> @@ <h2>${esc(L10(s.n))}</h2><p class="meta">${tx(list[stp.i])} · ${s.two?tx('30 s per side'):tx('30 s')}</p>
+js/stretch.js @@ MUSCLES.filter(m=>has(STRETCHES,m)) @@ MUSCLES.filter(m=>has(STRETCHES,m)&&STRETCHES[m].two)
+js/devices.js @@ [libraryHTML,devicesHTML,stretchLibHTML][S.sec-1] @@ [libraryHTML,devicesHTML,libraryHTML][S.sec-1]
+js/store.js @@ if(![1,2,3].includes(S.sec))S.sec=1; @@ if(![1,2].includes(S.sec))S.sec=1;

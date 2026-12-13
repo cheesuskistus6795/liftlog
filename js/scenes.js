@@ -2,7 +2,7 @@
 /* 3D movement animations, carried over unchanged from the prototype. */
 // A small 3D mannequin. Each pose gives the pelvis position, torso lean and hand/foot targets; the arms and legs
 // are solved with 2-bone IK, then an orbiting camera draws the figure together with the machine around it.
-// Pose keys: p pelvis [x,y] · t torso lean in degrees (0 upright, + forward) · h head tilt · w torso twist
+// Pose keys: p pelvis [x,y] · t torso lean in degrees (0 upright, + forward) · h head tilt · hs head tilt to the side (+ right) · w torso twist
 //   H hand target [x,y,half-width] (a 4th item 'c' measures from the chest) · E elbow direction
 //   F/G left/right foot target [x,y,half-width] · K/KG knee direction · fp toes-down angle
 // World axes: x = the way the person faces, y = up, z = sideways (+z is the person's right).
@@ -24,6 +24,7 @@ function rig(P){
   const J={pel,sh,u,n,err:0};
   J.head=vadd(sh,[Math.sin(hr)*.25,Math.cos(hr)*.25,0]);J.neck=vadd(sh,[Math.sin(hr)*.07,Math.cos(hr)*.07,0]);
   J.nose=vadd(J.head,[Math.cos(hr)*.115,-Math.sin(hr)*.115,0]);
+  if(P.hs){const a=P.hs*D2R,c=Math.cos(a),s=Math.sin(a),side=v=>{const d=vsub(v,sh);return vadd(sh,[d[0],d[1]*c-d[2]*s,d[1]*s+d[2]*c])};for(const k of['head','neck','nose'])J[k]=side(J[k])}
   J.ch=vadd(vadd(sh,vmul(n,.17)),vmul(u,-.1));
   for(const[s,N]of[[1,'R'],[-1,'L']]){
     J['s'+N]=vadd(sh,vmul(e,SW*s));J['i'+N]=[pel[0],pel[1],HW*s];

@@ -91,9 +91,9 @@ function unlinkEx(id,ex){const d=devOf(id);d.exs=d.exs.filter(e=>e!==ex)}
 /* ---------- user interface: every device with its exercises, 3D figure, muscle, and sessions ---------- */
 let devOpen='',devAdd=false;const unfolded=new Set();   // devices start closed
 const nEx=n=>`${n} ${tx(n===1?'exercise':'exercises')}`;
-const SECS=['Overview','Devices'];
+const SECS=['Overview','Devices','Stretching'];
 const secs=()=>`<div class="steps" role="group" aria-label="${tx('Exercises')}">${SECS.map((s,i)=>`<button data-sec="${i+1}" aria-pressed="${S.sec===i+1}"><small>${i+1}</small>${tx(s)}</button>`).join('')}</div>`;
-const exHTML=()=>secs()+(draft?mkHTML:[libraryHTML,devicesHTML][S.sec-1])();
+const exHTML=()=>secs()+(draft?mkHTML:[libraryHTML,devicesHTML,stretchLibHTML][S.sec-1])();
 const db=(a,id,label,sign,x)=>`<button class="mini" data-d="${a}" data-id="${id}"${x?` data-x="${x}"`:''} aria-label="${esc(label)}">${sign}</button>`;
 const muscleSel=(attr,m,label)=>`<select ${attr} aria-label="${esc(label)}">${MUSCLES.map(x=>`<option value="${x}"${x===m?' selected':''}>${tx(x)}</option>`).join('')}</select>`;
 /* machines in the order of the muscles they train */

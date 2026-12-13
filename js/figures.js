@@ -209,3 +209,25 @@ for(const[sc,ids]of Object.entries({dbpress:'dumbbell-bench-press',dbpressI:'inc
  kncable:'kneeling-cable-row',strarm:'straight-arm-pulldown',onepull:'one-arm-pulldown',rope:'rope-pushdown',facepull:'cable-face-pull',cabcrunch:'cable-crunch',ccurl:'cbic',crcurl:'cable-reverse-curl',chammer:'cable-hammer-curl',clat:'cable-lateral-raise',cfront:'cable-front-raise',coh:'cable-overhead-extension',onerow:'one-arm-cable-row',ckick:'cable-kickback',cpull:'cable-pull-through',cabd:'cable-abduction',cadd:'cable-adduction',cuprow:'neck',cfly:'cable-fly',cflyU:'cable-fly-up',cflyD:'cable-fly-down',cchest:'cable-chest-press',crear:'cable-rear-delt-fly',cdual:'dual-cable-curl',
  puInc:'incline-push-ups',puDec:'decline-push-ups',puKnee:'knee-push-ups',puClose:'close-grip-push-ups',puDia:'diamond-push-ups',plank:'plank',copen:'copenhagen-plank',sideleg:'side-lying-leg-raise',superman:'superman-hold',ballcurl:'stability-ball-leg-curl',nordic:'nordic-curl',sissy:'sissy-squat',bandwalk:'band-lateral-walk',lieraise:'lying-leg-raise',hangknee:'hanging-knee-raise',benchdip:'bench-dips',adip:'assisted-dip-machine',apull:'assisted-pull-up-machine',bpull:'band-assisted-pull-up',invrow:'inverted-row',bandapart:'band-pull-apart',bandlat:'band-lateral-raise',gbridge:'glute-bridge',hipbw:'hip-thrust',donkey:'bodyweight-donkey-kick',calf1:'single-leg-calf-raise',seatcalf:'seated-calf-raise',presscalf:'leg-press-calf-raise',hack:'hack-squat-machine',mcrunch:'machine-crunch',bicycle:'bicycle-crunch',mback:'back-extension-machine',trxrow:'trx-row',
  mshould:'machine-shoulder-press',smsquat:'smith-squat',smpress:'smith-bench-press',smpressI:'smith-incline-press',smshould:'smith-shoulder-press',smrow:'smith-row',smlunge:'smith-lunges',smcalf:'smith-calf-raise',tbar:'t-bar-row',mpreach:'machine-preacher-curl',mtri:'machine-triceps-extension',mpull:'machine-pullover',lyingcurl:'lying-leg-curl',chinup:'chin-up',kbswing:'kettlebell-swing',kbsquat:'kettlebell-squat',kbpress:'kettlebell-press',kbrow:'kettlebell-row',kbdead:'kettlebell-deadlift',d4:'d4',d8:'d8',ethrust:'thrust'}))for(const id of ids.split(' '))EX[id].scene=sc;
+/* ---------- v30: stretches. Start pose a, the stretch itself b; held positions, so the move is small. ---------- */
+const POST=(x,z)=>[R([x,0,z],[x,2.1,z],.05)],WALL=x=>[QD([[x,0,-.7],[x,0,.7],[x,2,.7],[x,2,-.7]],'frame')];
+const STAND={...UP,H:[.08,.86,.24],E:[-.3,-1,.3]};
+const SUP={p:[0,.12],t:-90,h:0,F:[.42,.06,.14],K:[0,1,.1],fp:0,H:[.02,.05,.28],E:[0,0,1]};
+const SIT={p:[0,.14],t:5,h:0,F:[.75,.06,.12],K:[0,1,0],fp:-10,H:[-.2,.1,.26],E:[-1,0,.4]};
+Object.assign(SC,{
+ sChest:fig([.05,1.15,0],2.8,['ch'],{...STAND,HR:[.02,1.7,.5],ER:[0,-1,1]},{p:[.14,.94],t:4,HR:[.02,1.7,.5]},POST(-.03,.56),-50),
+ sShould:fig(C0,2.8,['sd','ch'],{...STAND,H:[-.18,.9,.07],E:[1,0,.2]},{t:4,h:-6,H:[-.26,1.0,.07]},[],8),
+ sRear:fig([.1,1.2,0],2.4,['sd'],{...STAND,HR:[.3,1.38,-.04],ER:[1,0,.2],H:[.26,1.34,-.05],E:[-.2,-1,-.6]},{HR:[.2,1.38,-.3],H:[.24,1.36,-.1]},[],-20),
+ sTri:fig([.05,1.3,0],2.4,['ua'],{...STAND,HR:[-.04,1.7,.1],ER:[0,1,.3],H:[.02,1.76,-.1],E:[0,-.3,-1]},{HR:[-.14,1.56,.03],H:[.02,1.8,-.14]},[],-20),
+ sBack:fig([.25,.9,0],2.8,['ch'],{p:[-.1,.9],t:48,h:-20,F:[.16,.08,.12],K:[1,.4,.1],fp:0,H:[.72,.98,.12],E:[0,-1,.3]},{p:[-.3,.8],t:72,h:-35},POST(.75,0)),
+ sTraps:fig([0,1.25,0],2.4,['sd'],{...STAND,HR:[.04,.92,.24]},{hs:-32,HR:[.04,.9,.25]},[],-85),
+ sBi:fig([.0,1.15,0],2.8,['ua'],{...STAND,HR:[-.38,1.42,.55],ER:[0,-1,0]},{w:-24,HR:[-.38,1.42,.55]},WALL(-.42),-60),
+ sLow:fig([-.1,.35,0],2.6,['lw'],SUP,{F:[-.02,.52,.1],K:[-1,1,0],H:[-.22,.52,.12],E:[0,-1,1]},MAT,-8),
+ sGlute:fig([-.05,.35,0],2.6,['gl'],{...SUP,K:[0,1,0],G:[.22,.52,-.04],KG:[0,1,1],H:[-.04,.32,.1],E:[0,-1,1]},{F:[.14,.56,.14],K:[-1,1,0],G:[.0,.6,-.04],H:[-.06,.44,.12]},MAT,-14),
+ sQuad:fig(C0,2.8,['th'],{...STAND,F:[.02,.08,.1],G:[-.2,.84,.1],KG:[0,-1,0],fpG:-80,HR:[-.2,.88,.16],ER:[-1,.2,.3],H:[.12,1.02,.34]},{p:[.05,.94],G:[-.26,.95,.1],HR:[-.26,.99,.16]},[]),
+ sHam:fig([.2,1,0],2.9,['th'],{...STAND,F:[.0,.08,.12],G:[.72,.46,.1],KG:[0,1,0],fpG:-60,H:[.22,.95,.15]},{t:36,h:-15,H:[.36,.78,.15]},[BX([.5,0,-.05],[.86,.42,.25])],-18),
+ sAdd:fig([.15,.35,0],2.3,['th'],{...SIT,t:12,F:[.42,.08,.03],K:[0,.6,1],fp:0,H:[.37,.13,.08],E:[-.5,-.5,.6]},{t:22,h:-12,K:[0,.05,1],H:[.42,.12,.08]},MAT),
+ sAbd:fig([.15,.4,0],2.4,['gl'],{...SIT,F:[.75,.06,.1],G:[.34,.08,-.16],KG:[0,1,.2],HR:[-.22,.16,.24],ER:[-1,0,.3],H:[.26,.4,.02],E:[0,-1,-.4]},{w:26,H:[.28,.44,-.02]},MAT),
+ sCalf:fig([.15,1,0],2.9,['sn'],{...UP,p:[.06,.86],F:[.2,.08,.12],K:[1,.3,.1],G:[-.3,.08,.12],H:[.55,1.3,.2],E:[0,-1,.5]},{p:[.12,.8],t:14,K:[1,.6,.1]},WALL(.6),-8),
+ sAbs:fig([.1,.35,0],2.6,['lw'],{p:[0,.12],t:84,h:0,F:[-.84,.12,.1],K:[0,-1,0],fp:50,H:[.42,.05,.2],E:[-1,1,.3]},{t:38,h:-18,H:[.3,.05,.2],E:[-1,0,.2]},MAT),
+});
