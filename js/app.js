@@ -1,16 +1,22 @@
 "use strict";
 /* Page shell, navigation and events. Add a plane by adding a line to VIEWS. */
-const VIEWS={plan:['Plan',planHTML],ex:['Exercises',exHTML],train:['Workout',trainHTML],more:['Menu',moreHTML]};
+const VIEWS={plan:['Plan',planHTML],ex:['Exercises',exHTML],train:['Workout',trainHTML],stretch:['Stretching',stretchHTML],more:['Menu',moreHTML]};
+/* v29: two areas on top. Planning holds planes 1 and 2, Train holds the workout and stretching (later cardio). */
+const AREAS=[['plan','plan','Planning'],['work','train','Train']],AREA={plan:'plan',ex:'plan',train:'work',stretch:'work'};
+function subHTML(area){
+  if(area==='plan')return ['plan','ex'].map((v,i)=>{const ok=[planReady,exReady][i]();return `<button data-view="${v}" aria-pressed="${S.view===v}"><i aria-hidden="true">${ok?'✓':i+1}</i><b>${tx(VIEWS[v][0])}</b>${ok?`<span class="vh">, ${tx('Done')}</span>`:''}</button>`}).join('<span class="go" aria-hidden="true">›</span>');
+  if(area==='work')return ['train','stretch'].map(v=>`<button data-view="${v}" aria-pressed="${S.view===v}"><b>${tx(VIEWS[v][0])}</b></button>`).join('');
+  return''}
 const SHELL=`<div id="toast" role="status"></div>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zt"><div class="zin"><div class="zh"><h2 id="zt"></h2><button id="zx" data-zclose></button></div><canvas id="zc" class="fig" width="760" height="760"></canvas></div></div>
 <div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askt"><div class="zin"><p id="askt"></p><div id="askb"></div></div></div>
-<div id="page"><main><header><h1>Lift Log</h1><div class="hr"><button id="gear" data-view="more">⚙</button><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header><nav class="views" id="views"></nav>
+<div id="page"><main><header><h1>Lift Log</h1><div class="hr"><button id="gear" data-view="more">⚙</button><select id="lang"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></div></header><nav class="views" id="views"></nav><nav class="sub" id="sub" hidden></nav>
 <div id="warn" role="alert" hidden></div><div id="remind" hidden></div><div id="app"></div></main>
 <div id="timer"><div id="next" role="status"></div><div class="in"><div id="tm">0:00</div><div class="lbl" id="tl"></div><button data-t="-15">−15</button><button data-t="15">+15</button><button data-t="0"></button></div></div></div>`;
 const WARN={corrupt:'Saved data could not be read. The original was kept; the app started fresh.',newer:'This data comes from a newer app version. Nothing will be saved here.',blocked:'This browser blocks storage. Nothing will be saved.',full:'Saving failed. Your latest changes are not stored.',move:'There was no room to copy your data before the update. Nothing will be saved, so nothing is lost.'};
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',2600)}
 /* a button's identity across re-renders, so keyboard focus survives them */
-const focusSel=el=>el&&el.closest&&el.closest('#app,#views,#remind,.hr')&&Object.keys(el.dataset).length?el.tagName.toLowerCase()+Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):'';
+const focusSel=el=>el&&el.closest&&el.closest('#app,#views,#sub,#remind,.hr')&&Object.keys(el.dataset).length?el.tagName.toLowerCase()+Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):'';
 function showWarn(){
   const p=Store.problem,w=$('#warn');let m=p?tx(WARN[p]):'';
   if(p==='corrupt'&&Store.locked)m=tx('Saved data could not be read or backed up. Nothing will be saved, so it is not overwritten.');
@@ -20,7 +26,9 @@ function render(){
   const tl=$('#tline'),sx0=tl?tl.scrollLeft:0;
   const sel=focusSel(document.activeElement);
   $('#views').setAttribute('aria-label',tx('Menu'));
-  $('#views').innerHTML=Object.keys(VIEWS).filter(v=>v!=='more').map((v,i)=>{const ok=[planReady,exReady,()=>false][i]();return `<button data-view="${v}" aria-pressed="${S.view===v}"><i aria-hidden="true">${ok?'✓':i+1}</i><b>${tx(VIEWS[v][0])}</b>${ok?`<span class="vh">, ${tx('Done')}</span>`:''}</button>`}).join('<span class="go" aria-hidden="true">›</span>');
+  const area=AREA[S.view]||'',sub=subHTML(area);if(S.view!=='stretch')stretchLeave();
+  $('#views').innerHTML=AREAS.map(([a,v,l])=>`<button data-view="${v}" aria-pressed="${area===a}"><b>${tx(l)}</b></button>`).join('');
+  const sb=$('#sub');sb.innerHTML=sub;sb.hidden=!sub;sb.setAttribute('aria-label',tx(area==='plan'?'Planning':'Train'));
   $('#app').innerHTML=VIEWS[S.view][1]();
   $('#gear').setAttribute('aria-label',tx('Menu'));$('#gear').setAttribute('aria-pressed',S.view==='more');
   $('#zx').textContent=tx('Close');document.documentElement.lang=S.lang;
@@ -43,7 +51,10 @@ function ask(text,options,cb){modal('#ask',true);askCb=cb;$('#askt').textContent
 function answer(k){const cb=askCb;askCb=null;modal('#ask',false);if(cb)cb(k)}
 function doFinish(withLoose){
   const r=finishWorkout(withLoose);
-  if(r==='ok'){opened.clear();foldShut.clear();stopTimer();render();scrollTo(0,0);toast(tx('Workout saved.'));return}
+  if(r==='ok'){opened.clear();foldShut.clear();stopTimer();
+    // v29: straight on to stretching the muscles just trained
+    const h=lastWorkout();if(h&&stretchList(h).length){stretchStart(h.id);S.view='stretch';save()}
+    render();scrollTo(0,0);toast(tx('Workout saved.'));return}
   render();toast(tx({empty:'Mark at least one set done first.',bad:'Check the highlighted values first.',unsaved:'Saving failed. Your workout is still open.'}[r]))}
 function finish(){
   const r=review();
@@ -80,6 +91,7 @@ function onClick(e){
   if('arr'in d){arrange=!arrange;tools='';render();scrollTo(0,0);const f=$('[data-arr]');if(f)f.focus({preventScroll:true});return}
   if(d.l){libClick(d.l,d.id);return}
   if(d.cs){coachClick(d.cs,d.id,d.x);return}
+  if(d.st){stretchClick(d.st);return}
   if(d.he){histOpen(d.he,d.x);return}
   if(d.hx){histAct(d.hx);return}
   if(d.roll){rollDice(d.roll);return}

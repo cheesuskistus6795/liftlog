@@ -214,3 +214,14 @@ header{margin-bottom:8px;align-items:center}#views{display:flex;flex-wrap:nowrap
 .hed{margin-top:6px}.hset{display:grid;grid-template-columns:18px 1fr 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px}.hset.na{grid-template-columns:18px 1fr 1fr}.hset span{color:var(--mute);text-align:center}
 .hed .txt{min-height:40px;padding:0 6px;text-align:center}.hed .chips{margin-top:6px}.hed .go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .xb .tbl.ed{max-height:none;overflow:visible}.xb:has(.tbl.ed){max-height:none}
+/* v29: two areas on top, the planes of the area below */
+#views{gap:8px}#views b{font-size:21px}
+#sub{display:flex;align-items:center;gap:4px;margin:-2px 0 12px}#sub button{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--mute);font:600 16px/1.1 var(--body)}
+#sub b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sub i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font:700 12px/1 var(--body);font-style:normal}
+#sub button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}#sub .go{color:var(--mute)}
+/* v29: stretching */
+.stl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.stl li{display:flex;gap:10px;align-items:center;color:var(--mute)}.stl li span{min-width:0}.stl b{display:block;font-weight:600}.stl small{display:block;font-size:13px}
+.stl i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font:700 13px/1 var(--body);font-style:normal}
+.stl li.on{color:var(--ink)}.stl li.on i{border-color:var(--accent);color:var(--accent)}.stl li.d i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.stc .how{margin:8px 0 4px;line-height:1.45}.stt{display:flex;flex-direction:column;align-items:center;margin:14px 0}.stt span{font:700 64px/1 var(--disp);color:var(--ink)}.stt small{margin-top:6px;color:var(--mute);font-size:15px}.stt.sw span{color:var(--accent)}
+.stc .finish,.stc .wide{margin-top:8px}
