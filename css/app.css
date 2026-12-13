@@ -227,3 +227,5 @@ header{margin-bottom:8px;align-items:center}#views{display:flex;flex-wrap:nowrap
 .stc .finish,.stc .wide{margin-top:8px}
 /* v30: stretch library and figures */
 .stlib .how{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}.stc .top{display:flex;gap:10px;align-items:flex-start}.stc .top>div{flex:1;min-width:0}
+/* v31: stretches as cards that fold */
+.stf{margin-bottom:8px}.stf.todo .foldbtn span{color:var(--ink)}.stc{margin-bottom:8px}.stc h2 .ok{color:var(--accent);font-style:normal}
