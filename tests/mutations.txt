@@ -119,3 +119,14 @@ js/stretch.js @@ <div class="top"><div><h2>${esc(L10(s.n))}</h2><p class="meta">
 js/stretch.js @@ MUSCLES.filter(m=>has(STRETCHES,m)) @@ MUSCLES.filter(m=>has(STRETCHES,m)&&STRETCHES[m].two)
 js/devices.js @@ [libraryHTML,devicesHTML,stretchLibHTML][S.sec-1] @@ [libraryHTML,devicesHTML,libraryHTML][S.sec-1]
 js/store.js @@ if(![1,2,3].includes(S.sec))S.sec=1; @@ if(![1,2].includes(S.sec))S.sec=1;
+
+# animation fix, stretch cards (v31)
+js/scenes.js @@   for(const key in B)if(!(key in A)&&typeof B[key]==='number')o[key]=lerp(0,B[key],k);return o}; @@   return o};
+js/stretch.js @@ function stretchFold(k){stretchStop(); @@ function stretchFold(k){
+js/stretch.js @@ stp.open=stp.open===k?-1:k; @@ stp.open=k;
+js/stretch.js @@ if(!stp.done.includes(k))stp.done.push(k); @@ stp.done.push(k);
+js/stretch.js @@ .find(i=>!stp.done.includes(i));stp.open=next===undefined?-1:next} @@ .find(i=>!stp.done.includes(i));stp.open=-1}
+js/stretch.js @@ const stretchLeave=()=>{if(stp.phase!=='ready')stretchStop()}; @@ const stretchLeave=()=>{};
+js/stretch.js @@ else if(a==='stop')stretchStop(); @@
+js/stretch.js @@ ${tx(done?'Again':'Start')} @@ ${tx('Start')}
+js/stretch.js @@ if(s&&s.two&&stp.side===0){stp.side=1;stretchRun(SWITCH_S,'switch')}else stretchDone()} @@ stretchDone()}

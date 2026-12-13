@@ -1,7 +1,7 @@
 "use strict";
 /* Plane: stretching after the workout. One stretch per muscle trained, in the order of the workout, 30 s;
-   one-sided stretches 30 s per side. Between the sides the app goes on by itself after 5 s, to the next stretch
-   only on a tap (wish of the PO). Nothing is stored: which workout and how far are only for the moment. */
+   one-sided stretches 30 s per side, the second side starts by itself after 5 s. v31: every stretch is a card
+   that folds open and shut like in training; one is open at a time, because one timer runs. Nothing is stored. */
 const STRETCH_S=30,SWITCH_S=5;
 /* n = name, h = how to do it, two = one side at a time */
 const STRETCHES={
@@ -45,42 +45,49 @@ function stretchFig(m){const n=esc(L10(STRETCHES[m].n)),sc=STRETCH_SC[m];
 function stretchLibHTML(){
   return `<p class="meta">${tx('One stretch per muscle. After the workout they come by themselves.')}</p>`+MUSCLES.filter(m=>has(STRETCHES,m)).map(m=>{const s=STRETCHES[m];
     return `<div class="exrow stlib"><div class="rowtop">${stretchFig(m)}<div class="grow"><h3>${esc(L10(s.n))}</h3><p class="meta">${tx(m)} · ${s.two?tx('30 s per side'):tx('30 s')}</p></div></div><p class="how">${esc(L10(s.h))}</p></div>`}).join('')}
-/* where we are: hid = the workout, i = the stretch, side 0/1, phase ready | run | switch | next | done; end = when the countdown ends */
-let stp={hid:'',i:0,side:0,phase:'ready',end:0},sTick=null;
+/* where we are: hid = the workout, open = the card that is open (-1 none), done = finished cards,
+   side 0/1, phase ready | run | switch, end = when the countdown ends */
+let stp={hid:'',open:0,done:[],side:0,phase:'ready',end:0},sTick=null;
 const lastWorkout=()=>{for(let i=S.hist.length-1;i>=0;i--)if(!S.hist[i].seed)return S.hist[i];return null};
 /* the muscles of a workout that have a stretch, each once, in the order of the workout */
 function stretchList(h){const a=[];for(const e of h.ex){const m=muscleOf(e.id);if(has(STRETCHES,m)&&!a.includes(m))a.push(m)}return a}
 const stretchOf=()=>S.hist.find(h=>h.id===stp.hid)||null;
-function stretchStart(hid){clearInterval(sTick);sTick=null;stp={hid,i:0,side:0,phase:'ready',end:0}}
-/* leaving the plane pauses: a running stretch starts again from its beginning */
-function stretchLeave(){clearInterval(sTick);sTick=null;if(stp.phase==='run'||stp.phase==='switch'){stp.side=0;stp.phase='ready'}}
+function stretchStart(hid){clearInterval(sTick);sTick=null;stp={hid,open:0,done:[],side:0,phase:'ready',end:0}}
+/* a running stretch stops and starts again from its beginning next time */
+function stretchStop(){clearInterval(sTick);sTick=null;stp.side=0;stp.phase='ready'}
+const stretchLeave=()=>{if(stp.phase!=='ready')stretchStop()};
 function stretchRun(sec,phase){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
   stp.phase=phase;stp.end=Date.now()+sec*1000;clearInterval(sTick);sTick=setInterval(stretchTick,250)}
+/* a finished stretch folds shut with a tick; the next one not done opens, it starts on Start */
+function stretchDone(){const n=stretchList(stretchOf()).length,k=stp.open;stretchStop();if(!stp.done.includes(k))stp.done.push(k);
+  const next=[...Array(n).keys()].map(i=>(k+1+i)%n).find(i=>!stp.done.includes(i));stp.open=next===undefined?-1:next}
 function stretchTick(){
   const left=Math.ceil((stp.end-Date.now())/1000),t=$('#stt');
   if(left>0){if(t)t.textContent=fmt(left);return}
-  clearInterval(sTick);sTick=null;const s=STRETCHES[stretchList(stretchOf())[stp.i]];
+  clearInterval(sTick);sTick=null;const s=STRETCHES[stretchList(stretchOf())[stp.open]];
   if(stp.phase==='run'){beep();if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}
-    if(s.two&&stp.side===0){stp.side=1;stretchRun(SWITCH_S,'switch')}else stp.phase='next'}
+    if(s&&s.two&&stp.side===0){stp.side=1;stretchRun(SWITCH_S,'switch')}else stretchDone()}
   else if(stp.phase==='switch')stretchRun(STRETCH_S,'run');
   if(S.view==='stretch')render()}
 function stretchClick(a){
-  const n=stretchOf()?stretchList(stretchOf()).length:0;
-  if(a==='start')stretchRun(STRETCH_S,'run');
-  else if(a==='skip'||a==='next'){clearInterval(sTick);sTick=null;stp.side=0;if(stp.i+1<n){stp.i++;if(a==='next')stretchRun(STRETCH_S,'run');else stp.phase='ready'}else stp.phase='done'}
+  if(a==='start'&&stp.open>=0)stretchRun(STRETCH_S,'run');
+  else if(a==='stop')stretchStop();
   render()}
+/* tapping a card opens it, tapping the open one folds it; either way a running timer stops */
+function stretchFold(k){stretchStop();stp.open=stp.open===k?-1:k;render();const f=$(`[data-so="${k}"]`);if(f)f.focus({preventScroll:true})}
 const sideTxt=s=>!s.two?tx('Both sides'):stp.side?tx('Right side'):tx('Left side');
+function stretchCard(m,k){
+  const s=STRETCHES[m],n=esc(L10(s.n)),done=stp.done.includes(k);
+  if(stp.open!==k)return `<div class="xf folded stf${done?'':' todo'}"><h2><button class="foldbtn" data-so="${k}" aria-expanded="false">${done?'<i aria-hidden="true">✓</i>':''}<span>${n}</span><small>${tx(m)}</small><i aria-hidden="true">▾</i></button></h2></div>`;
+  const run=stp.phase!=='ready',left=run?Math.max(0,Math.ceil((stp.end-Date.now())/1000)):STRETCH_S;
+  return `<section class="ex stc" aria-live="polite"><div class="top"><div><h2>${n}${done?' <i class="ok" aria-hidden="true">✓</i>':''}</h2><p class="meta">${tx(m)} · ${s.two?tx('30 s per side'):tx('30 s')}</p></div>${stretchFig(m)}</div><p class="how">${esc(L10(s.h))}</p>
+   <div class="stt${stp.phase==='switch'?' sw':''}"><span id="stt">${fmt(left)}</span><small>${stp.phase==='switch'?tx('Switch sides'):sideTxt(s)}</small></div>
+   ${run?`<button class="wide" data-st="stop">${tx('Stop')}</button>`:`<button class="finish" data-st="start">${tx(done?'Again':'Start')}</button>`}
+   <div class="acts"><button class="link" data-so="${k}" aria-expanded="true" aria-label="${tx('Collapse')}: ${n}">▴ ${tx('Collapse')}</button></div></section>`}
 function stretchHTML(){
   let h=stretchOf();if(!h){h=lastWorkout();if(h)stretchStart(h.id)}
   if(!h)return `<p class="empty">${tx('Nothing to stretch yet. Finish a workout first.')}</p><button class="finish" data-view="train">${tx('Go to the workout')}</button>`;
-  const list=stretchList(h),when=new Date(h.date).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
-  const top=`<h2 class="hd">${tx('Stretching')}</h2><p class="meta">${esc(sessName(h.session,h.name))} · ${esc(when)}</p>`;
+  const list=stretchList(h),when=new Date(h.date).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'}),all=list.length&&stp.done.length>=list.length;
+  const top=`<h2 class="hd">${tx('Stretching')}</h2><p class="meta">${esc(sessName(h.session,h.name))} · ${esc(when)} · ${stp.done.length}/${list.length} ${tx('done')}</p>`;
   if(!list.length)return top+`<p class="empty">${tx('No stretch for the muscles of this workout.')}</p>`;
-  const steps=`<ol class="stl">${list.map((m,k)=>{const done=k<stp.i||stp.phase==='done',on=k===stp.i&&stp.phase!=='done';
-    return `<li class="${done?'d':on?'on':''}"><i aria-hidden="true">${done?'✓':k+1}</i><span><b>${esc(L10(STRETCHES[m].n))}</b><small>${tx(m)}</small></span></li>`}).join('')}</ol>`;
-  if(stp.phase==='done')return top+steps+`<p class="empty">${tx('Stretching done. Well done!')}</p><button class="finish" data-view="train">${tx('Go to the workout')}</button>`;
-  const s=STRETCHES[list[stp.i]],last=stp.i===list.length-1,left=stp.phase==='run'||stp.phase==='switch'?Math.max(0,Math.ceil((stp.end-Date.now())/1000)):STRETCH_S;
-  const btn=(a,l,go)=>`<button class="${go?'finish':'wide'}" data-st="${a}">${tx(l)}</button>`;
-  const acts=stp.phase==='ready'?btn('start','Start',1)+btn('skip','Skip stretch'):stp.phase==='next'?(last?btn('skip','Finish stretching',1):btn('next','Next stretch',1)):btn('skip','Skip stretch');
-  return top+steps+`<section class="ex stc" aria-live="polite"><div class="top"><div><h2>${esc(L10(s.n))}</h2><p class="meta">${tx(list[stp.i])} · ${s.two?tx('30 s per side'):tx('30 s')}</p></div>${stretchFig(list[stp.i])}</div><p class="how">${esc(L10(s.h))}</p>
-   <div class="stt${stp.phase==='switch'?' sw':''}"><span id="stt">${stp.phase==='next'?'✓':fmt(left)}</span><small>${stp.phase==='switch'?tx('Switch sides'):stp.phase==='next'?tx('Done'):sideTxt(s)}</small></div>${acts}</section>`}
+  return top+list.map(stretchCard).join('')+(all?`<p class="empty">${tx('Stretching done. Well done!')}</p>`:'')+`<button class="finish" data-view="train">${tx(all?'Go to the workout':'Finish stretching')}</button>`}
