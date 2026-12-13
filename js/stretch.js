@@ -36,6 +36,15 @@ const STRETCHES={
  Abs:{n:{en:'Cobra',de:'Kobra',fr:'Cobra'},two:false,
   h:{en:'Lie on your stomach, hands under the shoulders. Push your upper body up, hips stay on the floor.',de:'Auf den Bauch legen, Hände unter die Schultern. Oberkörper hochdrücken, die Hüfte bleibt am Boden.',fr:'Allonge-toi sur le ventre, mains sous les épaules. Pousse le buste vers le haut, les hanches restent au sol.'}},
 };
+/* v30: the 3D figure of each stretch (figures.js) */
+const STRETCH_SC={Chest:'sChest',Shoulders:'sShould','Rear delts':'sRear',Triceps:'sTri',Back:'sBack',Traps:'sTraps',Biceps:'sBi','Lower back':'sLow',
+  Glutes:'sGlute',Quads:'sQuad',Hamstrings:'sHam',Adductors:'sAdd',Abductors:'sAbd',Calves:'sCalf',Abs:'sAbs'};
+function stretchFig(m){const n=esc(L10(STRETCHES[m].n)),sc=STRETCH_SC[m];
+  return SC[sc]?`<button class="figbtn" data-zoom="${sc}" data-title="${n}" aria-label="${tx('Enlarge')}: ${n}"><canvas class="fig" width="320" height="320" data-m="${sc}"></canvas></button>`:''}
+/* plane 2, section 3: every stretch, by muscle in the order of the overview; to look at only */
+function stretchLibHTML(){
+  return `<p class="meta">${tx('One stretch per muscle. After the workout they come by themselves.')}</p>`+MUSCLES.filter(m=>has(STRETCHES,m)).map(m=>{const s=STRETCHES[m];
+    return `<div class="exrow stlib"><div class="rowtop">${stretchFig(m)}<div class="grow"><h3>${esc(L10(s.n))}</h3><p class="meta">${tx(m)} · ${s.two?tx('30 s per side'):tx('30 s')}</p></div></div><p class="how">${esc(L10(s.h))}</p></div>`}).join('')}
 /* where we are: hid = the workout, i = the stretch, side 0/1, phase ready | run | switch | next | done; end = when the countdown ends */
 let stp={hid:'',i:0,side:0,phase:'ready',end:0},sTick=null;
 const lastWorkout=()=>{for(let i=S.hist.length-1;i>=0;i--)if(!S.hist[i].seed)return S.hist[i];return null};
@@ -73,5 +82,5 @@ function stretchHTML(){
   const s=STRETCHES[list[stp.i]],last=stp.i===list.length-1,left=stp.phase==='run'||stp.phase==='switch'?Math.max(0,Math.ceil((stp.end-Date.now())/1000)):STRETCH_S;
   const btn=(a,l,go)=>`<button class="${go?'finish':'wide'}" data-st="${a}">${tx(l)}</button>`;
   const acts=stp.phase==='ready'?btn('start','Start',1)+btn('skip','Skip stretch'):stp.phase==='next'?(last?btn('skip','Finish stretching',1):btn('next','Next stretch',1)):btn('skip','Skip stretch');
-  return top+steps+`<section class="ex stc" aria-live="polite"><h2>${esc(L10(s.n))}</h2><p class="meta">${tx(list[stp.i])} · ${s.two?tx('30 s per side'):tx('30 s')}</p><p class="how">${esc(L10(s.h))}</p>
+  return top+steps+`<section class="ex stc" aria-live="polite"><div class="top"><div><h2>${esc(L10(s.n))}</h2><p class="meta">${tx(list[stp.i])} · ${s.two?tx('30 s per side'):tx('30 s')}</p></div>${stretchFig(list[stp.i])}</div><p class="how">${esc(L10(s.h))}</p>
    <div class="stt${stp.phase==='switch'?' sw':''}"><span id="stt">${stp.phase==='next'?'✓':fmt(left)}</span><small>${stp.phase==='switch'?tx('Switch sides'):stp.phase==='next'?tx('Done'):sideTxt(s)}</small></div>${acts}</section>`}

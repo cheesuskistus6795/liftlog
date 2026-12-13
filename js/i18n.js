@@ -264,6 +264,7 @@ const TXT={
  "Planning":["Planen","Planifier"],
  "Train":["Workout","S'entraîner"],
  "Stretching":["Stretching","Étirements"],
+ "One stretch per muscle. After the workout they come by themselves.":["Eine Dehnung pro Muskel. Nach dem Training kommen sie von selbst.","Un étirement par muscle. Après la séance, ils viennent d'eux-mêmes."],
  "Both sides":["Beide Seiten","Les deux côtés"],
  "Left side":["Linke Seite","Côté gauche"],
  "Right side":["Rechte Seite","Côté droit"],
