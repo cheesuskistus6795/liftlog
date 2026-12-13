@@ -130,4 +130,3 @@ js/stretch.js @@ const stretchLeave=()=>{if(stp.phase!=='ready')stretchStop()}; 
 js/stretch.js @@ else if(a==='stop')stretchStop(); @@
 js/stretch.js @@ ${tx(done?'Again':'Start')} @@ ${tx('Start')}
 js/stretch.js @@ if(s&&s.two&&stp.side===0){stp.side=1;stretchRun(SWITCH_S,'switch')}else stretchDone()} @@ stretchDone()}
-js/figures.js @@ {...STAND,hs:0,HR:[.04,.92,.24],H:[.06,1.7,.0],E:[0,.6,1]} @@ {...STAND,HR:[.04,.92,.24],H:[.06,1.7,.0],E:[0,.6,1]}
