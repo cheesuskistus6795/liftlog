@@ -17,7 +17,9 @@ function ik(r,t,l1,l2,pole){
   pv=vnorm(pv);const end=vadd(r,vmul(dir,Lc));
   return[vadd(vadd(r,vmul(dir,a)),vmul(pv,h)),end,vlen(vsub(t,end))]}
 const lerp=(a,b,k)=>typeof a==='number'?a+(b-a)*k:Array.isArray(a)?a.map((v,i)=>typeof v==='string'?v:lerp(v,b[i],k)):a;
-const mix=(A,B,k)=>{const o={};for(const key in A)o[key]=lerp(A[key],B[key]===undefined?A[key]:B[key],k);return o};
+/* a number that only the end pose has (a head tilt, a twist) starts from 0, so it moves too */
+const mix=(A,B,k)=>{const o={};for(const key in A)o[key]=lerp(A[key],B[key]===undefined?A[key]:B[key],k);
+  for(const key in B)if(!(key in A)&&typeof B[key]==='number')o[key]=lerp(0,B[key],k);return o};
 function rig(P){
   const tr=P.t*D2R,su=Math.sin(tr),cu=Math.cos(tr),u=[su,cu,0],n=[cu,-su,0],pel=[P.p[0],P.p[1],0],sh=vadd(pel,vmul(u,TO));
   const tw=(P.w||0)*D2R,e=[u[1]*Math.sin(tw),-u[0]*Math.sin(tw),Math.cos(tw)],hr=(P.t+(P.h||0))*D2R;
