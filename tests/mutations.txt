@@ -130,3 +130,41 @@ js/stretch.js @@ const stretchLeave=()=>{if(stp.phase!=='ready')stretchStop()}; 
 js/stretch.js @@ else if(a==='stop')stretchStop(); @@
 js/stretch.js @@ ${tx(done?'Again':'Start')} @@ ${tx('Start')}
 js/stretch.js @@ if(s&&s.two&&stp.side===0){stp.side=1;stretchRun(SWITCH_S,'switch')}else stretchDone()} @@ stretchDone()}
+js/muscles.js @@ const startSets=ex=>isWarm(ex)?2: @@ const startSets=ex=>
+js/muscles.js @@ S.own[ex].warm===true @@ S.own[ex].warm!==undefined
+js/coach.js @@ if(isWarm(slot.ex))return{sets:2,reps:slot.reps,why:'Warm-up'}; @@
+js/coach.js @@ if(isWarm(id))return{w:p.w,a:ty?p.a:'',r:p.r}; @@
+js/coach.js @@ c.slots.filter(s=>!isWarm(s.ex)).map( @@ c.slots.map(
+js/coach.js @@ VBASE[c]===c)&&!isWarm(c)&& @@ VBASE[c]===c)&&
+js/coach.js @@ if(isWarm(s.ex))continue; @@
+js/coach.js @@ !taken.has(c)&&!isWarm(c)&&muscleOf(c)===m @@ !taken.has(c)&&muscleOf(c)===m
+js/store.js @@ &&(e.warm===undefined||typeof e.warm==='boolean') @@
+js/store.js @@ ,...(e.warm?{warm:true}:{})}]) @@ }])
+js/store.js @@ &&(e.skip===undefined||typeof e.skip==='boolean') @@
+js/store.js @@ VERSION=13 @@ VERSION=12
+js/planner.js @@ gone:false,...(warm?{warm:true}:{})}; @@ gone:false};
+js/create.js @@ e=addOwn(n,d?kindFor(dev):2,muscle,warm); @@ e=addOwn(n,d?kindFor(dev):2,muscle);
+js/create.js @@ else if(a==='warm'){draft.warm=!draft.warm;render();$('[data-n=warm]').focus()} @@ else if(a==='warm'){draft.warm=!draft.warm;render()}
+js/library.js @@ const on=!isWarm(id); @@ const on=true;
+js/core.js @@ en.mod||en.skip|| @@ en.mod||
+js/core.js @@ curSession().slots){const en=c[slot.id];if(!en||en.skip)continue; @@ curSession().slots){const en=c[slot.id];if(!en)continue;
+js/core.js @@ split.slots){const en=c[slot.id];if(!en||en.skip)continue; @@ split.slots){const en=c[slot.id];if(!en)continue;
+js/training.js @@ return !complete(en)&&!en.skip @@ return !complete(en)
+js/training.js @@ if(en.skip)return false;if(badIn @@ if(badIn
+js/training.js @@ if(en.skip)return `<div class="xf folded skipd" @@ if(0)return `<div class="xf folded skipd"
+js/training.js @@ if(on)opened.delete(k);else opened.add(k); @@ if(on)opened.delete(k);
+js/training.js @@ change(()=>{const en=entry(slot);if(on)en.skip=true;else delete en.skip} @@ change(()=>{const en=entry(slot);en.skip=true}
+js/history.js @@ isoDay(d.getTime())<=isoDay(Date.now()) @@ true
+js/history.js @@ d.getMonth()===m[2]-1&& @@
+js/history.js @@ +m[1]>=2000&& @@
+js/history.js @@ ||(!d.hid&&dayMs(d.date)===null) @@
+js/history.js @@ if(i<0)S.hist.push(h);else S.hist.splice(i,0,h) @@ S.hist.push(h)
+js/history.js @@ prev?prev.map(s=>({w:s.w,a:s.a,r:s.r})): @@
+js/history.js @@ if(slotId){turned[S.pos+':'+slotId]='t';lastMode='t'} @@
+js/history.js @@ if(!w.ex.length)S.hist=S.hist.filter(x=>x!==w); @@
+js/history.js @@ w.ex=w.ex.filter(e=>e.id!==d.ex); @@ w.ex=[];
+js/history.js @@ S.saved=S.saved.filter(x=>x!==d.hid)}); @@ });
+js/history.js @@ k=>{if(k!=='yes')return; @@ k=>{
+js/history.js @@ if(ok)hedit=null;render();toast(tx(ok?'Entry deleted.' @@ hedit=null;render();toast(tx(ok?'Entry deleted.'
+js/history.js @@ if(ok)hedit=null;render();toast(tx(ok?'Entry added.' @@ hedit=null;render();toast(tx(ok?'Entry added.'
+js/history.js @@ {hedit.date=el.value;el.toggleAttribute('aria-invalid',dayMs(el.value)===null);return} @@ {hedit.date=el.value;return}

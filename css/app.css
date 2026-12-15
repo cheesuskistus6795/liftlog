@@ -232,7 +232,7 @@ header{margin-bottom:8px;align-items:center}#views{display:flex;flex-wrap:nowrap
 /* v32: skipped exercises, history entries by hand, warm-up switch */
 .xf.skipd .foldbtn span,.xf.skipd .foldbtn small{color:var(--mute)}.xf.skipd .foldbtn span{text-decoration:line-through}
 .skipnote{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px}
-.hadd{display:block;min-height:44px;margin:0 0 6px}
+.hadd{display:block;min-height:44px;margin:0 0 6px}.hnew{flex:none;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}.xb:has(.hnew){max-height:none}
 .hdate{display:flex;gap:8px;align-items:center;margin:0 0 8px;color:var(--mute);font-size:14px}.hdate .txt{flex:1;min-width:0}
 .chip.del{color:#ff6b6b;border-color:#5a2a2a}
-.chip.warm{min-height:40px}
+.chip.warm{min-height:40px;white-space:nowrap;flex:none}
