@@ -27,7 +27,7 @@ function basicFix(){if(!isBasic())return;if(S.view==='stretch')S.view='train';if
 /* the whole app turns once and comes back in the other mode */
 function switchMode(){
   const to=isBasic()?'adv':'basic';
-  change(()=>{S.mode=to;basicFix()},tx(to==='basic'?'Basic: only the essentials.':'Advanced: all functions.'));
+  change(()=>{S.mode=to},tx(to==='basic'?'Basic: only the essentials.':'Advanced: all functions.'));
   const p=$('#page');p.classList.remove('flip');void p.offsetWidth;p.classList.add('flip');$('#ab').focus({preventScroll:true})}
 function render(){
   basicFix();

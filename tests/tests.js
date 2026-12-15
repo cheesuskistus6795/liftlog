@@ -769,7 +769,7 @@ test('history add and delete: a failed save changes nothing and keeps the draft'
 // ---------- v33: Basic / Advanced ----------
 const basic=(b)=>{go(b);S.mode='basic';render()};
 test('store v14: new installations start in Basic, older data stays Advanced with a copy; mode must be known; not in backups',()=>{asNew(()=>{load(mem());eq(S.mode,'basic')});
-  fresh();const raw=JSON.stringify({...clone(S),v:13,mode:undefined}),b=chk(raw);eq(Store.problem,'');eq(S.mode,'adv');eq(b.m.get(KEY+'.before-v14'),raw);
+  asNew(()=>{load(mem());const raw=JSON.stringify({...clone(S),v:13,mode:undefined}),b=chk(raw);eq(Store.problem,'');eq(S.mode,'adv');eq(b.m.get(KEY+'.before-v14'),raw)});
   fresh();S.mode='x';ok(!validState(S));S.mode='basic';ok(validState(S));delete S.mode;ok(!validState(S));S.mode='basic';
   ok(!('mode'in JSON.parse(backupText())));const t=backupText();S.mode='adv';importText(t);if(!$('#ask').hidden)click('[data-ans=yes]');eq(S.mode,'adv')});
 test('UI mode: the button shows the mode, switches, saves, flips the page once and keeps focus',()=>{const b=mem();basic(b);eq($('#ab').textContent,'Basic');ok($('#ab').getAttribute('aria-label').includes('Switch to Advanced'));
@@ -781,7 +781,7 @@ test('UI Basic: plan shows Split and Cycle as 1 and 2, no goal; exercises only O
   S.view='ex';S.sec=3;render();eq(S.sec,1);eq([...document.querySelectorAll('.steps [data-sec]')].map(x=>x.dataset.sec),['1','2']);
   S.view='stretch';render();eq(S.view,'train');ok($('#sub').hidden);
   S.mode='adv';render();ok(!$('#sub').hidden);ok($('[data-view=stretch]'));S.view='plan';S.step=1;render();eq(S.step,1);ok($('[data-g]'));eq(document.querySelectorAll('.steps [data-step]').length,3)});
-test('UI Basic: finishing a workout stays in training, no stretching',()=>{basic();S.cycle=S.cycle.filter(c=>c.id==='push');render();const n=S.hist.length;fin3('d8');click('[data-finish]');eq(S.hist.length,n+1);eq(S.view,'train');stopTimer()});
+test('UI Basic: finishing a workout stays in training, no stretching',()=>{basic();S.cycle=S.cycle.filter(c=>c.id==='push');render();const n=S.hist.length;stp.hid='none';fin3('d8');click('[data-finish]');eq(S.hist.length,n+1);eq(S.view,'train');eq(stp.hid,'none');stopTimer()});
 test('UI Basic: no dice, no versions, no coach suggestions, no weight step, no warm-up switch; Advanced has them',()=>{
   const look=()=>{render();return[!!$('[data-roll]'),!!$('.vers')]};basic();eq(look(),[false,false]);S.mode='adv';eq(look(),[true,true]);
   twin();S.view='ex';S.sec=1;fSplit='push';fNo=2;fOrder=false;render();ok($('.sugg'));S.mode='basic';render();ok(!$('.sugg'));
