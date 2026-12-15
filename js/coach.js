@@ -23,6 +23,7 @@ const goalOf=()=>GOAL_IDS.includes(S.goal)?GOALS[S.goal]:null;
    because their weight cannot be chosen. */
 function advise(slot){
   const g=goalOf(),bw=exOf(slot.ex).bw;
+  if(isWarm(slot.ex))return{sets:2,reps:slot.reps,why:'Warm-up'};
   if(!g)return{sets:startSets(slot.ex),reps:slot.reps,why:''};
   return{sets:g.sets,reps:bw?slot.reps:g.reps,why:g.name}}
 const setsOf=slot=>advise(slot).sets;
@@ -50,11 +51,12 @@ function ladder(w,a,ty,step,dir){
 /* For set i of exercise id in slot: {w,a,r} as strings, or null without a goal or without history.
    Every set of the last time at the top of the range: one step heavier, reps from the bottom.
    Below the bottom in each of the last two times: about 10 % lighter, reps from the bottom.
-   Otherwise: the same weight, one rep more, up to the top. Bodyweight: reps only. */
+   Otherwise: the same weight, one rep more, up to the top. Bodyweight: reps only. A warm-up: as last time. */
 function propose(slot,id,i){
   if(!goalOf())return null;
   const two=lastTimes(id);if(!two.length)return null;
   const last=two[0],p=last[Math.min(i,last.length-1)],x=exOf(id),ty=x.type,[lo,hi]=lowHigh(advise({...slot,ex:id}).reps);
+  if(isWarm(id))return{w:p.w,a:ty?p.a:'',r:p.r};      // a warm-up stays light: the same as last time
   const keep={w:p.w,a:ty?p.a:'',r:String(Math.max(lo,Math.min(+p.r+1,hi)))};
   if(x.bw||!(+p.w>0))return keep;
   const up=last.every(s=>+s.r>=hi),down=!up&&two.length===2&&two.every(t=>t.some(s=>+s.r<lo));
@@ -71,7 +73,7 @@ const movesOf=ex=>{const x=exOf(ex).name,n=(typeof x==='string'?x:x.en).toLowerC
 /* For exercise ex, a different one for the same muscle, not in `taken`: first another version of the same movement,
    then the same kind of movement, then exercises done before, then the same kind of equipment (machine, cable, free). */
 function altFor(ex,taken,bases){
-  const m=muscleOf(ex),fam=famOf(ex),ty=exOf(ex).type,ok=c=>c!==ex&&!taken.has(c)&&muscleOf(c)===m&&canDo(c)&&!(has(S.own,c)&&S.own[c].gone);
+  const m=muscleOf(ex),fam=famOf(ex),ty=exOf(ex).type,ok=c=>c!==ex&&!taken.has(c)&&!isWarm(c)&&muscleOf(c)===m&&canDo(c)&&!(has(S.own,c)&&S.own[c].gone);
   const v=fam.filter(ok);if(v.length)return v[0];
   const pool=[...Object.keys(EX),...Object.keys(S.own)].filter(c=>(!has(VBASE,c)||VBASE[c]===c)&&!fam.includes(c)&&!bases.has(baseOf(c))&&ok(c));
   const mv=movesOf(ex),miss=c=>{const o=movesOf(c);return mv.filter(m=>!o.includes(m)).length},rank=c=>miss(c)*4+(lastSets(c)?0:2)+(exOf(c).type===ty?0:1);
@@ -100,11 +102,11 @@ const slugOf=m=>m.toLowerCase().replace(/ /g,'-');
 const presetIdOf=split=>{const p=sessionOf(split),q=p&&PRESETS.find(x=>presetOf(x)===p);return q?q.id:''};
 function gapsOf(c){
   const id=presetIdOf(c.split);if(!id)return[];
-  const have=new Set(c.slots.map(s=>{const m=muscleOf(s.ex);return COUNTS_AS[m]||m}));
+  const have=new Set(c.slots.filter(s=>!isWarm(s.ex)).map(s=>{const m=muscleOf(s.ex);return COUNTS_AS[m]||m}));
   return NEEDS[id].filter(m=>!have.has(m)&&!skipped(c.id,'gap',slugOf(m)))}
 /* an exercise for a muscle that is missing: one that can be done, done before first, then by name */
 function firstFor(m,taken,bases){
-  const pool=[...Object.keys(EX),...Object.keys(S.own)].filter(c=>(!has(VBASE,c)||VBASE[c]===c)&&muscleOf(c)===m&&!taken.has(c)&&!bases.has(baseOf(c))&&canDo(c)&&!(has(S.own,c)&&S.own[c].gone));
+  const pool=[...Object.keys(EX),...Object.keys(S.own)].filter(c=>(!has(VBASE,c)||VBASE[c]===c)&&!isWarm(c)&&muscleOf(c)===m&&!taken.has(c)&&!bases.has(baseOf(c))&&canDo(c)&&!(has(S.own,c)&&S.own[c].gone));
   return pool.sort((a,b)=>(lastSets(a)?0:1)-(lastSets(b)?0:1)||exName(a).localeCompare(exName(b),LOC()))[0]||''}
 /* The suggestions for one session (a day of the cycle): first the blind spots (gap: add an exercise), then at most 5 swaps:
    twin = the same exercise is in an earlier session of the same split (Push 1, Push 2); time = see staleOf. */
@@ -116,6 +118,7 @@ function suggestions(c){
   const earlier=S.cycle.slice(0,S.cycle.indexOf(c)).filter(x=>x.split&&x.split===c.split);
   for(const s of c.slots){
     if(out.length-gaps>=5)break;
+    if(isWarm(s.ex))continue;                          // a warm-up is meant to stay the same
     const twin=earlier.find(x=>x.slots.some(t=>t.ex===s.ex)),why=[];
     if(twin&&!skipped(c.id,'twin',s.ex))why.push({k:'twin',day:twin.id});
     const t=!skipped(c.id,'time',s.ex)&&staleOf(s.ex);if(t)why.push({k:'time',...t});

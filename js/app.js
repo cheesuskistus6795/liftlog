@@ -94,7 +94,7 @@ function onClick(e){
   if(d.st){stretchClick(d.st);return}
   if('so'in d){stretchFold(+d.so);return}
   if(d.he){histOpen(d.he,d.x);return}
-  if(d.hx){histAct(d.hx);return}
+  if(d.hx){histAct(d.hx,d);return}
   if(d.roll){rollDice(d.roll);return}
   if('finish'in d){finish();return}
   if(d.bk){backupClick(d.bk);return}
