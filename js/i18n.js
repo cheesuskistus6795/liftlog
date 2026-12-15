@@ -311,5 +311,11 @@ const TXT={
  "Delete entry":["Eintrag löschen","Supprimer l'entrée"],
  "This cannot be undone.":["Das lässt sich nicht rückgängig machen.","Impossible d'annuler."],
  "Entry deleted.":["Eintrag gelöscht.","Entrée supprimée."],
- "Entry added.":["Eintrag hinzugefügt.","Entrée ajoutée."]
+ "Entry added.":["Eintrag hinzugefügt.","Entrée ajoutée."],
+ "Basic":["Basic","Basique"],
+ "Advanced":["Advanced","Avancé"],
+ "Switch to Advanced":["Zu Advanced wechseln","Passer à Avancé"],
+ "Switch to Basic":["Zu Basic wechseln","Passer à Basique"],
+ "Basic: only the essentials.":["Basic: nur das Wichtigste.","Basique : l'essentiel seulement."],
+ "Advanced: all functions.":["Advanced: alle Funktionen.","Avancé : toutes les fonctions."]
 };

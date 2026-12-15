@@ -236,3 +236,9 @@ header{margin-bottom:8px;align-items:center}#views{display:flex;flex-wrap:nowrap
 .hdate{display:flex;gap:8px;align-items:center;margin:0 0 8px;color:var(--mute);font-size:14px}.hdate .txt{flex:1;min-width:0}
 .chip.del{color:#ff6b6b;border-color:#5a2a2a}
 .chip.warm{min-height:40px;white-space:nowrap;flex:none}
+/* v33: Basic / Advanced */
+#ab{min-height:40px;border:1.5px solid var(--accent);background:none;color:var(--accent);border-radius:8px;padding:0 10px;font:600 14px var(--body)}
+#ab::after{content:" ⇄";font-weight:400}
+#page.flip{animation:flip .7s cubic-bezier(.4,.1,.2,1)}
+@keyframes flip{from{transform:perspective(1600px) rotateY(0)}to{transform:perspective(1600px) rotateY(360deg)}}
+@media (prefers-reduced-motion:reduce){#page.flip{animation:none}}
