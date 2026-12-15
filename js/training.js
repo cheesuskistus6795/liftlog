@@ -98,7 +98,7 @@ function toolClick(a,id){
   const day=S.pos,slot=slotOf(id),show=x=>{const el=$(`.xf[data-slot="${x}"]`);if(el)el.scrollIntoView({block:'nearest'})};
   if(a==='up'||a==='down'){change(()=>move(dayOf(day).slots,id,a==='up'?-1:1));show(id)}
   else if(a==='skip'||a==='unskip'){const k=tkey(slot),on=a==='skip';tools='';delete turned[k];foldShut.delete(k);
-    if(on)opened.delete(k);else opened.add(k);
+    if(on)opened.delete(k);
     change(()=>{const en=entry(slot);if(on)en.skip=true;else delete en.skip},tx(on?'Skipped for today.':'Back in the workout.'));
     const f=$(`[data-fold="${id}"]`);
     const nx=firstTodo();if(on&&nx&&nx!==id){const el=$(`.xf[data-slot="${nx}"]`);if(el)el.scrollIntoView({block:'nearest'})}

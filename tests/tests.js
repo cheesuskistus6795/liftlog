@@ -717,7 +717,7 @@ test('UI stretching: the open stretch shows its figure; folded ones show name an
 const warmEx=(muscle='Shoulders',warm=true)=>{let e='';commit(()=>{e=addOwn('Rotator',2,muscle,warm)});return e};
 test('warm-up: 2 sets whatever the goal, its own reps; without the switch the goal decides',()=>{fresh();const e=warmEx(),s={...newSlot(e),reps:'15'};
   for(const g of['','strength','muscle','endure']){S.goal=g;eq(setsOf(s),2);eq(repsOf(s),'15')}eq(startSets(e),2);
-  delete S.own[e].warm;S.goal='strength';eq(setsOf(s),4);eq(repsOf(s),'3–6');S.goal='';eq(startSets(e),3)});
+  S.own[e].warm=false;S.goal='strength';eq(setsOf(s),4);delete S.own[e].warm;eq(setsOf(s),4);eq(repsOf(s),'3–6');S.goal='';eq(startSets(e),3)});
 test('warm-up: a new workout opens it with 2 sets',()=>{go();const e=warmEx();S.cycle[0].slots.unshift({...newSlot(e),id:'wu'});S.goal='strength';render();eq(entry(slotOf('wu')).sets.length,2);ok($('[data-done="wu:1"]'));ok(!$('[data-done="wu:2"]'))});
 test('warm-up: the coach proposes the same as last time, never heavier',()=>{fresh();S.goal='muscle';const e=warmEx(),s={...newSlot(e),reps:'10'};S.hist=[{id:'h1',date:Date.now(),session:'push',ex:[{id:e,sets:[{w:'5',a:'',r:'10'},{w:'5',a:'',r:'10'}]}]}];
   eq(propose(s,e,0),{w:'5',a:'',r:'10'});delete S.own[e].warm;eq(propose(s,e,0),{w:'5',a:'',r:'11'})});
@@ -738,11 +738,11 @@ test('store v13: warm and skip must be true or false; v12 data moves up with a c
   const raw=JSON.stringify({...clone(S),v:12}),b=chk(raw);eq(Store.problem,'');eq(S.v,13);eq(S.own[e].warm,true);eq(b.m.get(KEY+'.before-v13'),raw);
   ok(okOwn({'own-a':{name:'A',type:'',bw:false}}));ok(!okOwn({'own-a':{name:'A',type:'',bw:false,warm:0}}))});
 test('UI skip: tools skip folds the card as skipped and opens the next; undo opens it again',()=>{F0();const n2=curSession().slots[1].id;ok(isF(n2));
-  tool('d8','skip');eq(S.cur.push.d8.skip,true);ok(isF('d8'));ok($('.xf.skipd[data-slot=d8]'));ok($('[data-fold=d8]').textContent.includes('Skipped'));ok(!isF(n2));eq($('#toast').textContent,'Skipped for today.');ok(document.activeElement.matches('[data-fold=d8]'));
+  type(inp('d8',0,'w'),'40');tool('d8','skip');eq(S.cur.push.d8.skip,true);ok(isF('d8'));ok($('.xf.skipd[data-slot=d8]'));ok($('[data-fold=d8]').textContent.includes('Skipped'));ok(!isF(n2));eq($('#toast').textContent,'Skipped for today.');ok(document.activeElement.matches('[data-fold=d8]'));
   click('[data-fold=d8]');ok(!isF('d8'));ok($('.xf[data-slot=d8] .skipnote'));click('.skipnote [data-w=unskip]');ok(!('skip'in S.cur.push.d8));ok(!isF('d8'));ok(!$('.skipnote'));eq($('#toast').textContent,'Back in the workout.');
   tool('d8','skip');click('[data-fold=d8]');tool('d8','unskip');ok(!S.cur.push.d8.skip)});
 test('UI skip: an untouched skipped card stays skipped after a reload',()=>{const b=mem();load(b);Object.assign(S,{lang:'en',view:'train',pos:'push'});allOpen=false;opened.clear();foldShut.clear();render();const id=curSession().slots[0].id;
-  tool(id,'skip');load(b);opened.clear();foldShut.clear();render();ok(isF(id));ok($(`.xf.skipd[data-slot="${id}"]`))});
+  tool(id,'skip');dropUntouched();ok(S.cur.push[id].skip);load(b);opened.clear();foldShut.clear();render();ok(isF(id));ok($(`.xf.skipd[data-slot="${id}"]`))});
 test('UI skip: nothing of a skipped exercise is saved, ticked or not, and nothing is asked',()=>{F0();S.cycle=S.cycle.filter(c=>c.id==='push');render();const n2=curSession().slots[1].id;
   click('[data-done="d8:0"]');type(inp('d8',1,'w'),'40');tool('d8','skip');fin3(n2);const n=S.hist.length;click('[data-finish]');ok($('#ask').hidden);eq(S.hist.length,n+1);
   const h=S.hist[S.hist.length-1];ok(!h.ex.some(x=>x.id==='d8'));ok(h.ex.some(x=>x.id===activeEx(slotOf(n2),{alt:null})||x.sets.length))});
@@ -752,11 +752,12 @@ test('history add: opens with today and the last sets; saved in date order; coun
   eq(S.hist.map(h=>h.id).filter(x=>x!=='a'&&x!=='b').length,1);const h=S.hist[1];eq(h.date,new Date(2005,2,10,12).getTime());eq(h.ex,[{id:'d8',sets:[{w:'44',a:'1.5',r:'12'}]}]);eq(h.session,'push');ok(!S.saved.includes(h.id));eq(S.saved,['a','b']);
   load(b);eq(S.hist[1].ex[0].sets[0].r,'12')});
 test('history add: today goes last; a wrong or future date and wrong values are refused',()=>{histGo();S.hist=[W('a',1e12)];commit(()=>{});render();tbl();const j=JSON.stringify(S.hist);click('.xf[data-slot=d8] [data-hx=new]');
-  for(const d of['2999-01-01','','2005-02-30','1999-12-31']){type('[data-hk=date]',d);ok($('[data-hk=date]').hasAttribute('aria-invalid'),d);click('[data-hx=save]');eq($('#toast').textContent,'Check the highlighted values first.');eq(JSON.stringify(S.hist),j)}
+  for(const d of['2999-01-01','','2005-02-30','2005-13-01','1999-12-31']){type('[data-hk=date]',d);ok($('[data-hk=date]').hasAttribute('aria-invalid'),d);click('[data-hx=save]');eq($('#toast').textContent,'Check the highlighted values first.');eq(JSON.stringify(S.hist),j)}
   type('[data-hk=date]',isoDay(Date.now()));ok(!$('[data-hk=date]').hasAttribute('aria-invalid'));type('[data-hk=w][data-hi="0"]','x');click('[data-hx=save]');eq(JSON.stringify(S.hist),j);
   type('[data-hk=w][data-hi="0"]','30');click('[data-hx=save]');eq(S.hist.length,2);eq(S.hist[1].ex[0].sets[0].w,'30');eq(isoDay(S.hist[1].date),isoDay(Date.now()))});
+test('history add: only real days count',()=>{eq(dayMs('2005-13-01'),null);eq(dayMs('2005-02-30'),null);eq(dayMs('2005-1-5'),null);eq(dayMs('1999-12-31'),null);eq(dayMs('2005-03-10'),new Date(2005,2,10,12).getTime())});
 test('history add: cancel keeps all; works without any history, from the graph side',()=>{histGo();const j=JSON.stringify(S.hist);click('.xf[data-slot=d8] [data-hx=new]');click('[data-hx=cancel]');eq(JSON.stringify(S.hist),j);ok(!$('.hed'));
-  go();S.hist=[];render();click('[data-turn=d8]');ok($('.xf[data-slot=d8] .empty'));click('.xf[data-slot=d8] [data-hx=new]');eq(turned['push:d8'],'t');eq([...document.querySelectorAll('[data-hk=w]')].length,3);
+  go();S.hist=[];lastMode='g';render();click('[data-turn=d8]');eq(turned['push:d8'],'g');ok($('.xf[data-slot=d8] .empty'));click('.xf[data-slot=d8] [data-hx=new]');eq(turned['push:d8'],'t');eq([...document.querySelectorAll('[data-hk=w]')].length,3);
   for(const i of[0,1,2]){type(`[data-hk=w][data-hi="${i}"]`,'20');type(`[data-hk=r][data-hi="${i}"]`,'10')}click('[data-hx=save]');eq(S.hist.length,1);eq(S.hist[0].ex[0].sets.length,3)});
 test('history delete: asks; removes only this exercise; an empty workout goes; it counts as not backed up',()=>{const b=mem();histGo(b);commit(()=>{S.hist[1].ex.push({id:'d4',sets:[{w:'30',a:'',r:'9'}]})});render();
   ok(!$('[data-hx=del]'));click('[data-he=b][data-x=d8]');click('[data-hx=del]');ok(!$('#ask').hidden);click('[data-ans=no]');eq(S.hist[1].ex.length,2);ok($('.hed'));
