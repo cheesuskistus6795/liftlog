@@ -28,7 +28,11 @@ function basicFix(){if(!isBasic())return;if(S.view==='stretch')S.view='train';if
 function switchMode(){
   const to=isBasic()?'adv':'basic';
   change(()=>{S.mode=to},tx(to==='basic'?'Basic: only the essentials.':'Advanced: all functions.'));
-  const p=$('#page');p.classList.remove('flip');void p.offsetWidth;p.classList.add('flip');$('#ab').focus({preventScroll:true})}
+  const p=$('#page');p.classList.remove('flip');void p.offsetWidth;p.classList.add('flip');$('#ab').focus({preventScroll:true});
+  // v34: the turned page must be dropped at once afterwards; otherwise phones paint only part of the screen
+  clearTimeout(flipT);flipT=setTimeout(endFlip,900);p.addEventListener('animationend',endFlip,{once:true})}
+let flipT=0;
+function endFlip(){clearTimeout(flipT);$('#page').classList.remove('flip')}
 function render(){
   basicFix();
   const tl=$('#tline'),sx0=tl?tl.scrollLeft:0;
