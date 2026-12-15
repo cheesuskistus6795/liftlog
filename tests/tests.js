@@ -25,7 +25,7 @@ test('every plan and seed ID exists; every scene exists',()=>{for(const p of DEF
   for(const i in EX)ok(!EX[i].scene||SC[EX[i].scene],i)});
 test('no slot appears twice within a session',()=>DEFAULT_PLAN.forEach(p=>eq(new Set(p.slots.map(s=>s.ex)).size,p.slots.length)));
 test('names exist in all 3 languages',()=>{for(const i in EX)for(const l of['en','de','fr'])ok(EX[i].name[l],i+l)});
-test('every literal UI text is translated',()=>{const src=[...VIEWS.train,...VIEWS.more,trainHTML,cardHTML,pauseHTML,foldedHTML,rowHTML,figHTML,render,finish,doFinish,wipe,upd,onClick,startTimer,setsTxt,moreHTML,backHTML,backBody,boxesHTML,findHTML,mkBtn,formHTML,galleryHTML,mkSave,mkClick,arrangeHTML,orderBtn,hint,home,splitsHTML,subHTML,stretchHTML,stretchLibHTML,stretchFig,stretchClick,histEditHTML,histAct,histNew,histDelete,warmBtn,foldedHTML,goalHTML,setGoal,goalLine,copyHTML,editHTML,deviceChange,suggestHTML,whyHTML,coachClick,libraryHTML,groups,devicesHTML,deviceClick,exHTML,secs,doCopy,next,steps,turn,showWarn,dLbl,backupBar,showReminder,exportBackup,importText,cardHTML,timelineHTML,cycleHTML,cycleClick,cycleChange,nameField,guard,change,addSplit,planHTML,planClick,planChange,plusBtn,plusHTML,takeOut,plusClick,toolsHTML,versHTML,pickVersion,toolClick,versText,daysText,exRow,listHTML,devicesHTML,editHTML,groupHTML,orderHTML,muscleSel].join('\n');
+test('every literal UI text is translated',()=>{const src=[...VIEWS.train,...VIEWS.more,trainHTML,cardHTML,pauseHTML,foldedHTML,rowHTML,figHTML,render,finish,doFinish,wipe,upd,onClick,startTimer,setsTxt,moreHTML,backHTML,backBody,boxesHTML,findHTML,mkBtn,formHTML,galleryHTML,mkSave,mkClick,arrangeHTML,orderBtn,hint,home,splitsHTML,subHTML,stretchHTML,stretchLibHTML,stretchFig,stretchClick,histEditHTML,histAct,histNew,histDelete,warmBtn,foldedHTML,switchMode,steps,secs,goalHTML,setGoal,goalLine,copyHTML,editHTML,deviceChange,suggestHTML,whyHTML,coachClick,libraryHTML,groups,devicesHTML,deviceClick,exHTML,secs,doCopy,next,steps,turn,showWarn,dLbl,backupBar,showReminder,exportBackup,importText,cardHTML,timelineHTML,cycleHTML,cycleClick,cycleChange,nameField,guard,change,addSplit,planHTML,planClick,planChange,plusBtn,plusHTML,takeOut,plusClick,toolsHTML,versHTML,pickVersion,toolClick,versText,daysText,exRow,listHTML,devicesHTML,editHTML,groupHTML,orderHTML,muscleSel].join('\n');
   const keys=[...src.matchAll(/tx\((['"])(.+?)\1\)/g)].map(m=>m[2]).concat(Object.values(WARN));keys.push(...KINDS.map(k=>k[1]),'How do you want to divide your training?','Tap + on an exercise to assign it to a session.','Nothing found.',...STEPS,...SECS,...Object.values(VLABELS),...MUSCLES,'Volume','Reps','Ø per set','Top weight','Volume (kg)','Volume per set (kg)','Reps per set','Total reps',SAVE_FAILED,LOSS,...Object.values(VIEWS).map(v=>v[0]),'Workouts and plan','Workouts only','Remove anyway','Delete','Missed','Done','Backup noted.','Saving failed. Nothing was restored.','This backup comes from a newer app version.','This is not a valid backup. Nothing was changed.','Yes, saved','No','Later','Restore','Cancel');ok(keys.length>30);for(const k of keys)ok(TXT[k]&&TXT[k][0]&&TXT[k][1],k)});
 // numbers
 test('comma and point weights are equal',()=>{eq(num('47,5'),'47.5');eq(num(' 47.5 '),'47.5');eq(num(''),'')});
@@ -766,6 +766,32 @@ test('history delete: asks; removes only this exercise; an empty workout goes; i
   click('[data-he=a][data-x=d8]');click('[data-hx=del]');click('[data-ans=yes]');eq(S.hist.map(h=>h.id),['b']);load(b);eq(S.hist.map(h=>h.id),['b'])});
 test('history add and delete: a failed save changes nothing and keeps the draft',()=>{const b=mem();histGo(b);const j=JSON.stringify(S.hist);click('.xf[data-slot=d8] [data-hx=new]');b.fail=true;click('[data-hx=save]');b.fail=false;eq(JSON.stringify(S.hist),j);ok($('.hed'));ok(!$('#warn').hidden);click('[data-hx=cancel]');
   click('[data-he=b][data-x=d8]');b.fail=true;click('[data-hx=del]');click('[data-ans=yes]');b.fail=false;eq(JSON.stringify(S.hist),j);ok($('.hed'))});
+// ---------- v33: Basic / Advanced ----------
+const basic=(b)=>{go(b);S.mode='basic';render()};
+test('store v14: new installations start in Basic, older data stays Advanced with a copy; mode must be known; not in backups',()=>{asNew(()=>{load(mem());eq(S.mode,'basic')});
+  fresh();const raw=JSON.stringify({...clone(S),v:13,mode:undefined}),b=chk(raw);eq(Store.problem,'');eq(S.mode,'adv');eq(b.m.get(KEY+'.before-v14'),raw);
+  fresh();S.mode='x';ok(!validState(S));S.mode='basic';ok(validState(S));delete S.mode;ok(!validState(S));S.mode='basic';
+  ok(!('mode'in JSON.parse(backupText())));const t=backupText();S.mode='adv';importText(t);if(!$('#ask').hidden)click('[data-ans=yes]');eq(S.mode,'adv')});
+test('UI mode: the button shows the mode, switches, saves, flips the page once and keeps focus',()=>{const b=mem();basic(b);eq($('#ab').textContent,'Basic');ok($('#ab').getAttribute('aria-label').includes('Switch to Advanced'));
+  click('#ab');eq(S.mode,'adv');eq($('#ab').textContent,'Advanced');ok($('#page').classList.contains('flip'));eq($('#toast').textContent,'Advanced: all functions.');ok(document.activeElement===$('#ab'));
+  load(b);eq(S.mode,'adv');S.lang='en';render();click('#ab');eq(S.mode,'basic');eq($('#toast').textContent,'Basic: only the essentials.');load(b);eq(S.mode,'basic');
+  for(const l of['de','fr']){S.lang=l;render();ok($('#ab').textContent.length>3)}S.lang='en'});
+test('UI Basic: plan shows Split and Cycle as 1 and 2, no goal; exercises only Overview and Devices; workout without stretching',()=>{basic();S.view='plan';S.step=1;render();eq(S.step,2);
+  eq([...document.querySelectorAll('.steps [data-step]')].map(x=>x.dataset.step+x.querySelector('small').textContent),['21','32']);ok(!$('[data-g]'));
+  S.view='ex';S.sec=3;render();eq(S.sec,1);eq([...document.querySelectorAll('.steps [data-sec]')].map(x=>x.dataset.sec),['1','2']);
+  S.view='stretch';render();eq(S.view,'train');ok($('#sub').hidden);
+  S.mode='adv';render();ok(!$('#sub').hidden);ok($('[data-view=stretch]'));S.view='plan';S.step=1;render();eq(S.step,1);ok($('[data-g]'));eq(document.querySelectorAll('.steps [data-step]').length,3)});
+test('UI Basic: finishing a workout stays in training, no stretching',()=>{basic();S.cycle=S.cycle.filter(c=>c.id==='push');render();const n=S.hist.length;fin3('d8');click('[data-finish]');eq(S.hist.length,n+1);eq(S.view,'train');stopTimer()});
+test('UI Basic: no dice, no versions, no coach suggestions, no weight step, no warm-up switch; Advanced has them',()=>{
+  const look=()=>{render();return[!!$('[data-roll]'),!!$('.vers')]};basic();eq(look(),[false,false]);S.mode='adv';eq(look(),[true,true]);
+  twin();S.view='ex';S.sec=1;fSplit='push';fNo=2;fOrder=false;render();ok($('.sugg'));S.mode='basic';render();ok(!$('.sugg'));
+  S.sec=2;unfolded.add('g-fly');devOpen='g-fly';render();ok(!$('[data-df=step]'));S.mode='adv';render();ok($('[data-df=step]'));
+  const e=warmEx('Shoulders',false);devOpen='free';unfolded.add('free');render();ok($(`[data-l=warm][data-id="${e}"]`));S.mode='basic';render();ok(!$(`[data-l=warm][data-id="${e}"]`));
+  click('[data-n=open]');ok(!$('[data-n=warm]'));S.mode='adv';render();ok($('[data-n=warm]'));draft=null});
+test('Basic: a goal from Advanced does not count; the 8–12 rule does',()=>{fresh();S.goal='strength';did(DB,'20','',[12,12,12]);eq(setsOf(sl10),4);S.mode='basic';eq(setsOf(sl10),3);eq(goalOf(),null);eq(propose(sl10,DB,0),{w:'22',a:'',r:'8'});S.mode='adv';eq(goalOf(),GOALS.strength)});
+test('UI Basic: last weight and reps +1 in light grey; ticking takes them',()=>{const b=mem();basic(b);S.hist=[];did('d8','40','',[10,11,12]);S.cur={};commit(()=>{});render();
+  const w=$(inp('d8',0,'w')),r=$(inp('d8',0,'r'));eq([w.value,w.placeholder,r.value,r.placeholder],['','40','','11']);eq($(inp('d8',2,'r')).placeholder,'12');
+  click('[data-done="d8:0"]');eq([entry(slotOf('d8')).sets[0].w,entry(slotOf('d8')).sets[0].r],['40','11']);stopTimer()});
 let fails=0;
 const log=T.map(([n,f])=>{try{f();return'ok    '+n}catch(e){fails++;return'FAIL  '+n+'\n      '+e.message}});
 $('#root').remove();$('#out').textContent=log.join('\n')+`\n\nRESULT ${T.length-fails}/${T.length} passed`;
