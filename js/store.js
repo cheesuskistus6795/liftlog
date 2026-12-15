@@ -1,8 +1,8 @@
 "use strict";
 /* The one shared, versioned data store. Every plane reads and writes through S and save()/commit().
    Rules: never overwrite data we could not read; never report success when a write failed.
-   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. v10: own weight step per device. v11: declined suggestions of the coach (skip; not in backups). v12: no more rest days in the cycle; the coach also names missing muscles. */
-const KEY='fithack.v1',VERSION=12;
+   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. v10: own weight step per device. v11: declined suggestions of the coach (skip; not in backups). v12: no more rest days in the cycle; the coach also names missing muscles. v13: own exercise can be a warm-up; an open exercise can be skipped for today. */
+const KEY='fithack.v1',VERSION=13;
 let S=null;
 const Store={
   backend:null,        // localStorage, or a stand-in during tests
@@ -65,7 +65,7 @@ function planFrom2(d){
 /* any older plan as a current plan: the machines its exercises need are already chosen */
 const planOk=(v,d)=>(v===2?okPlan2:v===3?okPlan3:okPlan)(d)&&(v<9||okGoal(d.goal));
 function planUp(v,d){const p=v===2?planFrom2(d):d;const q={...p,devices:v<4?gearFor(exsOfPlan(aliPlan({...p,devices:[]}))):v<6?devicesUp(p.devices):p.devices};const r=v<7?aliPlan(q):q;return v<8?{...r,devices:numberUp(r.devices)}:r}
-const okOwn=o=>isObj(o)&&Object.entries(o).every(([k,e])=>/^own-/.test(k)&&isKey(k)&&isObj(e)&&okText(e.name)&&['','m','c'].includes(e.type)&&typeof e.bw==='boolean');
+const okOwn=o=>isObj(o)&&Object.entries(o).every(([k,e])=>/^own-/.test(k)&&isKey(k)&&isObj(e)&&okText(e.name)&&['','m','c'].includes(e.type)&&typeof e.bw==='boolean'&&(e.warm===undefined||typeof e.warm==='boolean'));
 /* copy only known fields */
 const cleanName=n=>isObj(n)?{en:n.en,de:n.de,fr:n.fr}:n;
 const cleanSlots=a=>a.map(s=>({id:s.id,ex:s.ex,sets:s.sets,reps:s.reps,rest:s.rest,...(s.pause?{pause:s.pause}:{}),alts:[...s.alts]}));
@@ -74,13 +74,13 @@ const cleanPlan=d=>({splits:d.splits.map(p=>({id:p.id,name:cleanName(p.name)})),
   cycle:d.cycle.filter(c=>c.split).map(c=>({id:c.id,split:c.split,slots:cleanSlots(c.slots)})),pos:d.cycle.some(c=>c.split&&c.id===d.pos)?d.pos:'',
   ...(d.goal===undefined?{}:{goal:okGoal(d.goal)?d.goal:''}),
   devices:d.devices.map(x=>({id:x.id,name:cleanName(x.name),type:x.type,...(x.nr?{nr:x.nr}:{}),...(x.step?{step:x.step}:{}),exs:[...x.exs]}))});
-const cleanOwn=o=>Object.fromEntries(Object.entries(o).map(([k,e])=>[k,{name:e.name,type:e.type,bw:e.bw,gone:!!e.gone}]));
+const cleanOwn=o=>Object.fromEntries(Object.entries(o).map(([k,e])=>[k,{name:e.name,type:e.type,bw:e.bw,gone:!!e.gone,...(e.warm?{warm:true}:{})}]));
 const validSet=s=>isObj(s)&&['w','a','r'].every(k=>typeof s[k]==='string');
 function validState(d){
   return isObj(d)&&typeof d.v==='number'&&isObj(d.cur)&&Array.isArray(d.hist)
     &&d.hist.every(h=>isObj(h)&&typeof h.session==='string'&&typeof h.date==='number'&&(h.name===undefined||okName(h.name))&&Array.isArray(h.ex)
       &&h.ex.every(e=>isObj(e)&&typeof e.id==='string'&&Array.isArray(e.sets)&&e.sets.every(validSet)))
-    &&Object.values(d.cur).every(c=>isObj(c)&&Object.values(c).every(e=>isObj(e)&&Array.isArray(e.sets)&&e.sets.every(validSet)))
+    &&Object.values(d.cur).every(c=>isObj(c)&&Object.values(c).every(e=>isObj(e)&&Array.isArray(e.sets)&&e.sets.every(validSet)&&(e.skip===undefined||typeof e.skip==='boolean')))
     &&(d.v<2||(planOk(d.v,d)&&okOwn(d.own)&&(d.v<5||okMuscle(d.muscle))))&&(d.v<11||okSkip(d.skip))}
 /* Puts raw under its own key and proves it arrived. */
 function keepCopy(k,raw){try{Store.backend.setItem(k,raw);return Store.backend.getItem(k)===raw}catch(e){return false}}
@@ -92,7 +92,7 @@ const aliHist=h=>h.map(w=>{const m=new Map();for(const e of w.ex){const id=ali(e
 const aliPlan=p=>({...p,spare:Object.fromEntries(Object.entries(p.spare).map(([k,a])=>[k,aliSlots(a)])),cycle:p.cycle.map(c=>({...c,slots:aliSlots(c.slots)})),devices:p.devices.map(d=>({...d,exs:aliList(d.exs)}))});
 const aliMuscle=m=>{const o={};for(const[k,v]of Object.entries(m))if(!has(ALIAS,k))o[k]=v;for(const[k,v]of Object.entries(m))if(has(ALIAS,k)&&!has(o,ALIAS[k]))o[ALIAS[k]]=v;return o};
 const aliCur=c=>Object.fromEntries(Object.entries(c).map(([d,m])=>[d,Object.fromEntries(Object.entries(m).map(([k,e])=>[k,e.alt?{...e,alt:ali(e.alt)}:e]))]));
-/* Older data -> v12. History, open workouts, own exercises and saved marks are taken over as they are. */
+/* Older data -> v13. History, open workouts, own exercises and saved marks are taken over as they are. */
 function migrate(d){
   const n={...freshState(),...d,...(d.v===1?(p=>({...p,devices:numberUp(p.devices)}))(defaultPlan()):planUp(d.v,d)),v:VERSION,muscle:d.v<5?{}:d.muscle};
   n.hist=aliHist(n.hist);n.muscle=aliMuscle(n.muscle);n.cur=aliCur(n.cur);

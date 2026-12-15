@@ -63,7 +63,7 @@ const complete=en=>en.sets.every(s=>s.d&&num(s.w)!==null&&!!reps(s.r));
 const defReps=slot=>repsOf(slot).split('–')[0];
 const filled=s=>s.d||s.w.trim()!==''||s.r.trim()!=='';
 /* anything the person did to an open exercise; untouched ones may be rebuilt at any time */
-const touched=en=>!!(en.alt||en.dice||en.mod||en.sets.some(filled));
+const touched=en=>!!(en.alt||en.dice||en.mod||en.skip||en.sets.some(filled));
 function dropUntouched(){for(const d of Object.keys(S.cur)){
   for(const k of Object.keys(S.cur[d]))if(!touched(S.cur[d][k]))delete S.cur[d][k];
   if(!Object.keys(S.cur[d]).length)delete S.cur[d]}}
@@ -98,7 +98,7 @@ function applyDice(slot,n,day){
 /* What finishing would save. loose = sets with typed values that were not ticked. */
 function review(){
   const c=S.cur[S.pos]||{},r={done:0,loose:0,bad:0};
-  for(const slot of curSession().slots){const en=c[slot.id];if(!en)continue;
+  for(const slot of curSession().slots){const en=c[slot.id];if(!en||en.skip)continue;
     for(const s of en.sets){
       if(s.d){r.done++;if(num(s.w)===null||!reps(s.r))r.bad++}
       else if(filled(s))r.loose++}}
@@ -107,7 +107,7 @@ function review(){
    'ok' | 'empty' | 'bad' | 'unsaved'. If storage fails, the workout stays open and the cycle does not move. */
 function finishWorkout(withLoose){
   const day=S.pos,split=curSession(),c=S.cur[day]||{},by=new Map();let bad=false;
-  for(const slot of split.slots){const en=c[slot.id];if(!en)continue;const id=activeEx(slot,en);
+  for(const slot of split.slots){const en=c[slot.id];if(!en||en.skip)continue;const id=activeEx(slot,en);
     en.sets.forEach((s,i)=>{
       if(!s.d&&!(withLoose&&filled(s)))return;
       let w=num(s.w),r=reps(s.r);

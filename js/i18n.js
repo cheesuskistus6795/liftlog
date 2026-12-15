@@ -297,5 +297,19 @@ const TXT={
  "A different exercise for the same muscle ({0}) makes the two sessions different and gives a new stimulus.":["Eine andere Übung für denselben Muskel ({0}) macht die beiden Sessions verschieden und gibt einen neuen Reiz.","Un autre exercice pour le même muscle ({0}) rend les deux séances différentes et donne un nouveau stimulus."],
  "You have been doing {0} for {1} weeks.":["Du machst {0} seit {1} Wochen.","Tu fais {0} depuis {1} semaines."],
  "No progress in {0} over the last 3 workouts.":["Kein Fortschritt bei {0} in den letzten 3 Trainings.","Pas de progrès sur {0} lors des 3 dernières séances."],
- "Another exercise loads the muscle ({0}) in a different way. A new stimulus helps when progress stalls.":["Eine andere Übung belastet den Muskel ({0}) auf andere Weise. Ein neuer Reiz hilft, wenn der Fortschritt stockt.","Un autre exercice sollicite le muscle ({0}) autrement. Un nouveau stimulus aide quand la progression stagne."]
+ "Another exercise loads the muscle ({0}) in a different way. A new stimulus helps when progress stalls.":["Eine andere Übung belastet den Muskel ({0}) auf andere Weise. Ein neuer Reiz hilft, wenn der Fortschritt stockt.","Un autre exercice sollicite le muscle ({0}) autrement. Un nouveau stimulus aide quand la progression stagne."],
+ "Warm-up":["Aufwärmen","Échauffement"],
+ "Always 2 sets, stays light":["Immer 2 Sätze, bleibt leicht","Toujours 2 séries, reste léger"],
+ "Skipped":["Übersprungen","Passé"],
+ "Skip for today":["Heute überspringen","Passer aujourd'hui"],
+ "Do it after all":["Doch machen","Le faire quand même"],
+ "Skipped today. It is not saved.":["Heute übersprungen. Wird nicht gespeichert.","Passé aujourd'hui. Rien n'est enregistré."],
+ "Skipped for today.":["Für heute übersprungen.","Passé pour aujourd'hui."],
+ "Back in the workout.":["Wieder im Training.","De retour dans la séance."],
+ "New entry":["Neuer Eintrag","Nouvelle entrée"],
+ "Add entry":["Eintrag hinzufügen","Ajouter une entrée"],
+ "Delete entry":["Eintrag löschen","Supprimer l'entrée"],
+ "This cannot be undone.":["Das lässt sich nicht rückgängig machen.","Impossible d'annuler."],
+ "Entry deleted.":["Eintrag gelöscht.","Entrée supprimée."],
+ "Entry added.":["Eintrag hinzugefügt.","Entrée ajoutée."]
 };

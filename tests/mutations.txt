@@ -34,15 +34,15 @@ css/app.css @@ .row input.sug::placeholder{color:var(--ink);opacity:1} @@
 
 # variety (v25)
 js/coach.js @@ const v=fam.filter(ok);if(v.length)return v[0]; @@
-js/coach.js @@ ok=c=>c!==ex&&!taken.has(c)&&muscleOf(c)===m&&canDo(c) @@ ok=c=>c!==ex&&!taken.has(c)&&muscleOf(c)===m
+js/coach.js @@ !isWarm(c)&&muscleOf(c)===m&&canDo(c)&&!(has(S.own,c) @@ !isWarm(c)&&muscleOf(c)===m&&!(has(S.own,c)
 js/coach.js @@ rank=c=>miss(c)*4+ @@ rank=c=>
 js/coach.js @@ if(now-start>14*DAY_MS)return null; @@
 js/coach.js @@ start-ds[i].date<=14*DAY_MS @@ start-ds[i].date<=30*DAY_MS
 js/coach.js @@ return weeks>=FRESH_WEEKS||flat @@ return weeks>=FRESH_WEEKS
 js/coach.js @@ !last.slice(0,FLAT_RUNS).some( @@ !last.slice(0,FLAT_RUNS).every(
-js/coach.js @@ return has(S.skip,key)&&(k==='twin'||S.skip[key]>Date.now()) @@ return has(S.skip,key)
+js/coach.js @@ return has(S.skip,key)&&(k!=='time'||S.skip[key]>Date.now()) @@ return has(S.skip,key)
 js/coach.js @@ const twin=earlier.find(x=>x.slots.some(t=>t.ex===s.ex)) @@ const twin=earlier.find(x=>x.slots.some(t=>baseOf(t.ex)===baseOf(s.ex)))
-js/coach.js @@ if(out.length>=5)break; @@
+js/coach.js @@ if(out.length-gaps>=5)break; @@
 js/coach.js @@ bb:{db:.35,sm:.95} @@ bb:{db:.4,sm:.95}
 js/coach.js @@ incline:{flat:1.2, @@ incline:{flat:1.25,
 js/coach.js @@ r=Math.floor(v/st+1e-9)*st @@ r=Math.round(v/st)*st
@@ -51,7 +51,7 @@ js/core.js @@ e=!p&&startWeight(id); @@ e=null;
 js/planner.js @@ s.alts=[old,...s.alts.filter(a=>a!==old&&a!==v)];if(S.cur[day])delete S.cur[day][id]} @@ s.alts=[old,...s.alts.filter(a=>a!==old&&a!==v)];}
 js/planner.js @@ s.alts=[old,...s.alts.filter(a=>a!==old&&a!==v)]; @@
 js/library.js @@ guard(hasValues([c.id],id),tx(LOST), @@ guard(false,tx(LOST),
-js/library.js @@ w.k==='twin'?0:Date.now()+FRESH_WEEKS*7*DAY_MS @@ 0
+js/library.js @@ w.k==='time'?Date.now()+FRESH_WEEKS*7*DAY_MS:0 @@ 0
 js/library.js @@ ${tx('instead of')} ${esc(exName(s.from))} @@ ${tx('instead of')} ${exName(s.from)}
 js/store.js @@ &&(d.v<11||okSkip(d.skip)) @@
 js/backup.js @@ muscle:S.muscle,plan:cleanPlan(S)} @@ muscle:S.muscle,skip:S.skip,plan:cleanPlan(S)}
@@ -83,12 +83,12 @@ js/library.js @@ else if(a==='add'&&!s.from)change(()=>{dayOf(c.id).slots.push(n
 # the proposed weight is only a suggestion (v28)
 css/app.css @@ .row input.sug:focus::placeholder{color:var(--mute)} @@
 # correcting the history (v28)
-js/history.js @@ if(!d.sets.every(s=>okSetW(s)&&okSetR(s))){render();toast(tx('Check the highlighted values first.'));return} @@
+js/history.js @@ if(!d.sets.every(s=>okSetW(s)&&okSetR(s))||(!d.hid @@ if(false||(!d.hid
 js/history.js @@ const okSetW=s=>num(s.w)!==null&&num(s.a)!==null,okSetR=s=>s.r.trim()!==''&&!!reps(s.r); @@ const okSetW=s=>num(s.w)!==null,okSetR=s=>s.r.trim()!=='';
-js/history.js @@ S.saved=S.saved.filter(x=>x!==d.hid) @@
-js/history.js @@ e.sets=d.sets.map(s=>({w:num(s.w),a:ty?num(s.a):'',r:reps(s.r)})) @@ e.sets=d.sets.map(s=>({w:s.w,a:s.a,r:s.r}))
+js/history.js @@ e.sets=clean();S.saved=S.saved.filter(x=>x!==d.hid) @@ e.sets=clean()
+js/history.js @@ e.sets=clean(); @@ e.sets=d.sets.map(s=>({w:s.w,a:s.a,r:s.r}));
 js/history.js @@ else if(a==='rem'){if(d.sets.length>1)d.sets.pop()} @@ else if(a==='rem')d.sets.pop();
-js/history.js @@ if(ok)hedit=null;render(); @@ hedit=null;render();
+js/history.js @@ if(ok)hedit=null;render();toast(tx(ok?'Changes saved.' @@ hedit=null;render();toast(tx(ok?'Changes saved.'
 js/history.js @@ const isEdit=(hid,ex)=>!!hedit&&hedit.hid===hid&&hedit.ex===ex; @@ const isEdit=(hid,ex)=>!!hedit&&hedit.hid===hid;
 js/history.js @@ hedit={hid,ex,sets:e.sets.map(s=>({w:s.w,a:s.a,r:s.r}))} @@ hedit={hid,ex,sets:e.sets}
 js/history.js @@ value="${esc(s.w)}" @@ value="${s.w}"
@@ -100,22 +100,17 @@ js/app.js @@ const h=lastWorkout();if(h&&stretchList(h).length){stretchStart(h.i
 js/app.js @@ if(S.view!=='stretch')stretchLeave(); @@
 js/app.js @@ if(area==='work')return ['train','stretch'] @@ if(area==='work')return ['train']
 js/stretch.js @@ if(has(STRETCHES,m)&&!a.includes(m))a.push(m) @@ if(has(STRETCHES,m))a.push(m)
-js/stretch.js @@ if(s.two&&stp.side===0){stp.side=1;stretchRun(SWITCH_S,'switch')}else stp.phase='next' @@ stp.phase='next'
 js/stretch.js @@ else if(stp.phase==='switch')stretchRun(STRETCH_S,'run'); @@ else if(stp.phase==='switch')stp.phase='next';
-js/stretch.js @@ if(a==='next')stretchRun(STRETCH_S,'run');else stp.phase='ready' @@ stretchRun(STRETCH_S,'run')
-js/stretch.js @@ if(stp.phase==='run'||stp.phase==='switch'){stp.side=0;stp.phase='ready'} @@
 js/stretch.js @@ const STRETCH_S=30,SWITCH_S=5; @@ const STRETCH_S=30,SWITCH_S=10;
 js/stretch.js @@ for(let i=S.hist.length-1;i>=0;i--)if(!S.hist[i].seed)return S.hist[i];return null @@ return S.hist[0]||null
-js/stretch.js @@ <p class="how">${esc(L10(s.h))}</p> @@
 
 # stretch figures and library (v30)
 js/scenes.js @@ for(const k of['head','neck','nose'])J[k]=side(J[k]) @@ for(const k of['head','nose'])J[k]=side(J[k])
 js/scenes.js @@ d[1]*s+d[2]*c @@ d[2]*c
-js/figures.js @@ {hs:-32,HR:[.04,.9,.25]} @@ {HR:[.04,.86,.25]}
+js/figures.js @@ {hs:-30,HR:[.04,.88,.25] @@ {HR:[.04,.88,.25]
 js/figures.js @@ F:[-.84,.12,.1],K:[0,-1,0],fp:50, @@ F:[-.86,.1,.1],K:[0,-1,0],fp:60,
 js/figures.js @@ G:[.72,.46,.1] @@ G:[.92,.46,.1]
 js/stretch.js @@ Glutes:'sGlute',Quads:'sQuad' @@ Glutes:'sGlute',Quads:'sHam'
-js/stretch.js @@ <div class="top"><div><h2>${esc(L10(s.n))}</h2><p class="meta">${tx(list[stp.i])} · ${s.two?tx('30 s per side'):tx('30 s')}</p></div>${stretchFig(list[stp.i])}</div> @@ <h2>${esc(L10(s.n))}</h2><p class="meta">${tx(list[stp.i])} · ${s.two?tx('30 s per side'):tx('30 s')}</p>
 js/stretch.js @@ MUSCLES.filter(m=>has(STRETCHES,m)) @@ MUSCLES.filter(m=>has(STRETCHES,m)&&STRETCHES[m].two)
 js/devices.js @@ [libraryHTML,devicesHTML,stretchLibHTML][S.sec-1] @@ [libraryHTML,devicesHTML,libraryHTML][S.sec-1]
 js/store.js @@ if(![1,2,3].includes(S.sec))S.sec=1; @@ if(![1,2].includes(S.sec))S.sec=1;
@@ -130,3 +125,40 @@ js/stretch.js @@ const stretchLeave=()=>{if(stp.phase!=='ready')stretchStop()}; 
 js/stretch.js @@ else if(a==='stop')stretchStop(); @@
 js/stretch.js @@ ${tx(done?'Again':'Start')} @@ ${tx('Start')}
 js/stretch.js @@ if(s&&s.two&&stp.side===0){stp.side=1;stretchRun(SWITCH_S,'switch')}else stretchDone()} @@ stretchDone()}
+js/muscles.js @@ const startSets=ex=>isWarm(ex)?2: @@ const startSets=ex=>
+js/muscles.js @@ S.own[ex].warm===true @@ S.own[ex].warm!==undefined
+js/coach.js @@ if(isWarm(slot.ex))return{sets:2,reps:slot.reps,why:'Warm-up'}; @@
+js/coach.js @@ if(isWarm(id))return{w:p.w,a:ty?p.a:'',r:p.r}; @@
+js/coach.js @@ c.slots.filter(s=>!isWarm(s.ex)).map( @@ c.slots.map(
+js/coach.js @@ VBASE[c]===c)&&!isWarm(c)&& @@ VBASE[c]===c)&&
+js/coach.js @@ if(isWarm(s.ex))continue; @@
+js/coach.js @@ !taken.has(c)&&!isWarm(c)&&muscleOf(c)===m @@ !taken.has(c)&&muscleOf(c)===m
+js/store.js @@ &&(e.warm===undefined||typeof e.warm==='boolean') @@
+js/store.js @@ ,...(e.warm?{warm:true}:{})}]) @@ }])
+js/store.js @@ &&(e.skip===undefined||typeof e.skip==='boolean') @@
+js/store.js @@ VERSION=13 @@ VERSION=12
+js/planner.js @@ gone:false,...(warm?{warm:true}:{})}; @@ gone:false};
+js/create.js @@ e=addOwn(n,d?kindFor(dev):2,muscle,warm); @@ e=addOwn(n,d?kindFor(dev):2,muscle);
+js/create.js @@ else if(a==='warm'){draft.warm=!draft.warm;render();$('[data-n=warm]').focus()} @@ else if(a==='warm'){draft.warm=!draft.warm;render()}
+js/library.js @@ const on=!isWarm(id); @@ const on=true;
+js/core.js @@ en.mod||en.skip|| @@ en.mod||
+js/core.js @@ curSession().slots){const en=c[slot.id];if(!en||en.skip)continue; @@ curSession().slots){const en=c[slot.id];if(!en)continue;
+js/core.js @@ split.slots){const en=c[slot.id];if(!en||en.skip)continue; @@ split.slots){const en=c[slot.id];if(!en)continue;
+js/training.js @@ return !complete(en)&&!en.skip @@ return !complete(en)
+js/training.js @@ if(en.skip)return false;if(badIn @@ if(badIn
+js/training.js @@ if(en.skip)return `<div class="xf folded skipd" @@ if(0)return `<div class="xf folded skipd"
+js/training.js @@ change(()=>{const en=entry(slot);if(on)en.skip=true;else delete en.skip} @@ change(()=>{const en=entry(slot);en.skip=true}
+js/history.js @@ isoDay(d.getTime())<=isoDay(Date.now()) @@ true
+js/history.js @@ d.getMonth()===m[2]-1&& @@
+js/history.js @@ +m[1]>=2000&& @@
+js/history.js @@ ||(!d.hid&&dayMs(d.date)===null) @@
+js/history.js @@ if(i<0)S.hist.push(h);else S.hist.splice(i,0,h) @@ S.hist.push(h)
+js/history.js @@ prev?prev.map(s=>({w:s.w,a:s.a,r:s.r})): @@
+js/history.js @@ if(slotId){turned[S.pos+':'+slotId]='t';lastMode='t'} @@
+js/history.js @@ if(!w.ex.length)S.hist=S.hist.filter(x=>x!==w); @@
+js/history.js @@ w.ex=w.ex.filter(e=>e.id!==d.ex); @@ w.ex=[];
+js/history.js @@ if(!w.ex.length)S.hist=S.hist.filter(x=>x!==w);S.saved=S.saved.filter(x=>x!==d.hid)}); @@ if(!w.ex.length)S.hist=S.hist.filter(x=>x!==w)});
+js/history.js @@ k=>{if(k!=='yes')return; @@ k=>{
+js/history.js @@ if(ok)hedit=null;render();toast(tx(ok?'Entry deleted.' @@ hedit=null;render();toast(tx(ok?'Entry deleted.'
+js/history.js @@ if(ok)hedit=null;render();toast(tx(ok?'Entry added.' @@ hedit=null;render();toast(tx(ok?'Entry added.'
+js/history.js @@ {hedit.date=el.value;el.toggleAttribute('aria-invalid',dayMs(el.value)===null);return} @@ {hedit.date=el.value;return}
