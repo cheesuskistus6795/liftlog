@@ -41,9 +41,10 @@ function libraryHTML(){
    +(top>1?`<div class="chips nos" role="group" aria-label="${tx('Session')}"><span>${tx('Session')}</span>${no(0)}${Array.from({length:top},(_,i)=>no(i+1)).join('')}</div>`:'');
   const day=theDay();
   if(fPick){const a=orderable();if(a.length)return `<h2 class="hd">${tx('Which session?')}</h2><div class="picks">${a.map(c=>`<button class="wide" data-pick="${c.id}">${esc(dayLabel(c))}</button>`).join('')}</div><button class="link" data-orderdone>‹ ${tx('Go back')}</button>`;fPick=false}
-  if(day&&(fNo||fOrder)){S.edit=day.id;return bar+suggestHTML(day)+orderHTML(day)}
+  const sug=d=>isBasic()?'':suggestHTML(d);                 // v33: no coach suggestions in Basic
+  if(day&&(fNo||fOrder)){S.edit=day.id;return bar+sug(day)+orderHTML(day)}
   return (planReady()?hint('Tap + on an exercise to assign it to a session.'):`<p class="meta">${tx('Your cycle has no training day yet.')}</p><button class="wide" data-step="3">${tx('Set up cycle')}</button>`)
-   +findHTML()+bar+(day?suggestHTML(day):'')+mkBtn()+(orderable().length||day?orderBtn('data-order'):'')+`<div id="devlist">${boxesHTML()}</div>`
+   +findHTML()+bar+(day?sug(day):'')+mkBtn()+(orderable().length||day?orderBtn('data-order'):'')+`<div id="devlist">${boxesHTML()}</div>`
    +(exReady()?`<button class="finish" data-view="train">${tx('Next:')} ${tx('Workout')}</button>`:'')}
 /* v25: the coach's suggestions for one session, each with the reasons on an info panel */
 const kgTxt=e=>e.per?`2 × ${fmtKg(e.w)} kg`:`${fmtKg(e.w)} kg`;

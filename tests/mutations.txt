@@ -17,10 +17,10 @@ js/store.js @@ const PAUSES=[45,60,90,120,150,180]; @@ const PAUSES=[45,60,90,12
 # coach adjusts weight and reps (v24)
 js/coach.js @@ const up=last.every(s=>+s.r>=hi) @@ const up=last.some(s=>+s.r>=hi)
 js/coach.js @@ two.length===2&&two.every( @@ two.every(
-js/coach.js @@ r:String(Math.max(lo,Math.min(+p.r+1,hi))) @@ r:String(+p.r+1)
+js/coach.js @@ :Math.max(lo,+p.r+1),hi) @@ :+p.r+1,hi)
 js/coach.js @@ if(x.bw||!(+p.w>0))return keep; @@
 js/coach.js @@ return d?d.step||defStep(d): @@ return d?defStep(d):
-js/coach.js @@ if(!goalOf())return null; @@
+js/coach.js @@ const two=lastTimes(id);if(!two.length)return null; @@ const two=lastTimes(id);
 js/coach.js @@ o.t<=cur*.9+e @@ o.t<cur-e
 js/core.js @@ s.w=w===''?g.w:w; @@ s.w=w===''?(prev(activeEx(slot,en),i)||{w:''}).w:w;
 js/core.js @@ newSet(startAddOn(slot,slot.ex,i)) @@ newSet(addOnOf(slot.ex,i))
@@ -96,9 +96,9 @@ js/app.js @@ if(el.dataset.hk){histInput(el);return} @@
 css/app.css @@ .xb .tbl.ed{max-height:none;overflow:visible}.xb:has(.tbl.ed){max-height:none} @@
 
 # two areas, stretching (v29)
-js/app.js @@ const h=lastWorkout();if(h&&stretchList(h).length){stretchStart(h.id);S.view='stretch';save()} @@
+js/app.js @@ const h=lastWorkout();if(!isBasic()&&h&&stretchList(h).length){stretchStart(h.id);S.view='stretch';save()} @@
 js/app.js @@ if(S.view!=='stretch')stretchLeave(); @@
-js/app.js @@ if(area==='work')return ['train','stretch'] @@ if(area==='work')return ['train']
+js/app.js @@ if(area==='work')return isBasic()?'':['train','stretch'] @@ if(area==='work')return isBasic()?'':['train']
 js/stretch.js @@ if(has(STRETCHES,m)&&!a.includes(m))a.push(m) @@ if(has(STRETCHES,m))a.push(m)
 js/stretch.js @@ else if(stp.phase==='switch')stretchRun(STRETCH_S,'run'); @@ else if(stp.phase==='switch')stp.phase='next';
 js/stretch.js @@ const STRETCH_S=30,SWITCH_S=5; @@ const STRETCH_S=30,SWITCH_S=10;
@@ -136,7 +136,7 @@ js/coach.js @@ !taken.has(c)&&!isWarm(c)&&muscleOf(c)===m @@ !taken.has(c)&&musc
 js/store.js @@ &&(e.warm===undefined||typeof e.warm==='boolean') @@
 js/store.js @@ ,...(e.warm?{warm:true}:{})}]) @@ }])
 js/store.js @@ &&(e.skip===undefined||typeof e.skip==='boolean') @@
-js/store.js @@ VERSION=13 @@ VERSION=12
+js/store.js @@ VERSION=14 @@ VERSION=13
 js/planner.js @@ gone:false,...(warm?{warm:true}:{})}; @@ gone:false};
 js/create.js @@ e=addOwn(n,d?kindFor(dev):2,muscle,warm); @@ e=addOwn(n,d?kindFor(dev):2,muscle);
 js/create.js @@ else if(a==='warm'){draft.warm=!draft.warm;render();$('[data-n=warm]').focus()} @@ else if(a==='warm'){draft.warm=!draft.warm;render()}
@@ -162,3 +162,31 @@ js/history.js @@ k=>{if(k!=='yes')return; @@ k=>{
 js/history.js @@ if(ok)hedit=null;render();toast(tx(ok?'Entry deleted.' @@ hedit=null;render();toast(tx(ok?'Entry deleted.'
 js/history.js @@ if(ok)hedit=null;render();toast(tx(ok?'Entry added.' @@ hedit=null;render();toast(tx(ok?'Entry added.'
 js/history.js @@ {hedit.date=el.value;el.toggleAttribute('aria-invalid',dayMs(el.value)===null);return} @@ {hedit.date=el.value;return}
+js/store.js @@ mode:'basic',view:'plan' @@ mode:'adv',view:'plan'
+js/store.js @@ if(d.v<14)n.mode='adv'; @@
+js/store.js @@ &&(d.v<14||MODES.includes(d.mode)) @@
+js/coach.js @@ const goalOf=()=>!isBasic()&& @@ const goalOf=()=>
+js/coach.js @@ goalOf()||x.bw?advise({...slot,ex:id}).reps:NO_GOAL_REPS @@ advise({...slot,ex:id}).reps
+js/coach.js @@ const NO_GOAL_REPS='8–12'; @@ const NO_GOAL_REPS='8–10';
+js/coach.js @@ free?+p.r+1:Math.max(lo,+p.r+1) @@ Math.max(lo,+p.r+1)
+js/coach.js @@ down=!free&&!up&& @@ down=!up&&
+js/app.js @@ if(area==='work')return isBasic()?'': @@ if(area==='work')return
+js/app.js @@ if(S.view==='stretch')S.view='train';if(S.step===1)S.step=2;if(S.sec===3)S.sec=1 @@ if(S.step===1)S.step=2;if(S.sec===3)S.sec=1
+js/app.js @@ if(S.step===1)S.step=2;if(S.sec===3)S.sec=1} @@ if(S.sec===3)S.sec=1}
+js/app.js @@ if(S.sec===3)S.sec=1} @@ }
+js/app.js @@ const to=isBasic()?'adv':'basic'; @@ const to='adv';
+js/app.js @@ p.classList.remove('flip');void p.offsetWidth;p.classList.add('flip'); @@
+js/app.js @@ $('#ab').focus({preventScroll:true})} @@ }
+js/app.js @@ if('ab'in d){switchMode();return} @@
+js/app.js @@ ab.textContent=tx(isBasic()?'Basic':'Advanced'); @@ ab.textContent=tx('Basic');
+js/app.js @@ if(!isBasic()&&h&&stretchList(h).length) @@ if(h&&stretchList(h).length)
+js/app.js @@ basicFix(); @@ 
+js/cycle.js @@ .filter(([,n])=>!isBasic()||n>1) @@
+js/cycle.js @@ <small>${k+1}</small> @@ <small>${n}</small>
+js/devices.js @@ SECS.slice(0,isBasic()?2:3) @@ SECS
+js/devices.js @@ ${isBasic()?'':`<label class="line stepl"> @@ ${0?'':`<label class="line stepl">
+js/devices.js @@ ${has(S.own,e)&&!isBasic()?`<div class="line">${warmBtn( @@ ${has(S.own,e)?`<div class="line">${warmBtn(
+js/create.js @@ ${isBasic()?'':`<div class="line">${warmBtn( @@ ${0?'':`<div class="line">${warmBtn(
+js/training.js @@ ${isBasic()?'':`<button class="dbtn" @@ ${0?'':`<button class="dbtn"
+js/training.js @@ ${isBasic()?'':versHTML(slot,en)} @@ ${versHTML(slot,en)}
+js/library.js @@ const sug=d=>isBasic()?'':suggestHTML(d); @@ const sug=d=>suggestHTML(d);

@@ -1,8 +1,8 @@
 "use strict";
 /* The one shared, versioned data store. Every plane reads and writes through S and save()/commit().
    Rules: never overwrite data we could not read; never report success when a write failed.
-   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. v10: own weight step per device. v11: declined suggestions of the coach (skip; not in backups). v12: no more rest days in the cycle; the coach also names missing muscles. v13: own exercise can be a warm-up; an open exercise can be skipped for today. */
-const KEY='fithack.v1',VERSION=13;
+   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. v10: own weight step per device. v11: declined suggestions of the coach (skip; not in backups). v12: no more rest days in the cycle; the coach also names missing muscles. v13: own exercise can be a warm-up; an open exercise can be skipped for today. v14: Basic or Advanced (mode); new installations start in Basic, older data stays Advanced. */
+const KEY='fithack.v1',VERSION=14;
 let S=null;
 const Store={
   backend:null,        // localStorage, or a stand-in during tests
@@ -30,7 +30,7 @@ const FULL='fullbody';
 const fullSplit=()=>({id:FULL,name:{...PRESETS[0].name}});
 const emptyPlan=()=>({splits:[fullSplit()],spare:{},cycle:[],pos:'',goal:'',devices:clone(GEAR)});
 function freshState(){
-  return{v:VERSION,lang:'',view:'plan',step:1,sec:1,edit:'',...emptyPlan(),own:{},muscle:{},done:{},cur:{},saved:[],later:0,skip:{},
+  return{v:VERSION,lang:'',mode:'basic',view:'plan',step:1,sec:1,edit:'',...emptyPlan(),own:{},muscle:{},done:{},cur:{},saved:[],later:0,skip:{},
     hist:SEED.map((h,i)=>({id:'seed-'+i,date:0,seed:true,session:h.session,
       ex:h.ex.map(e=>({id:e.id,sets:e.sets.map(s=>({...s}))}))}))}}
 
@@ -65,6 +65,9 @@ function planFrom2(d){
 /* any older plan as a current plan: the machines its exercises need are already chosen */
 const planOk=(v,d)=>(v===2?okPlan2:v===3?okPlan3:okPlan)(d)&&(v<9||okGoal(d.goal));
 function planUp(v,d){const p=v===2?planFrom2(d):d;const q={...p,devices:v<4?gearFor(exsOfPlan(aliPlan({...p,devices:[]}))):v<6?devicesUp(p.devices):p.devices};const r=v<7?aliPlan(q):q;return v<8?{...r,devices:numberUp(r.devices)}:r}
+/* v14: two ways to see the app. Basic shows the essentials only; Advanced everything. Not part of backups, like the language. */
+const MODES=['basic','adv'];
+const isBasic=()=>S.mode==='basic';
 const okOwn=o=>isObj(o)&&Object.entries(o).every(([k,e])=>/^own-/.test(k)&&isKey(k)&&isObj(e)&&okText(e.name)&&['','m','c'].includes(e.type)&&typeof e.bw==='boolean'&&(e.warm===undefined||typeof e.warm==='boolean'));
 /* copy only known fields */
 const cleanName=n=>isObj(n)?{en:n.en,de:n.de,fr:n.fr}:n;
@@ -81,7 +84,7 @@ function validState(d){
     &&d.hist.every(h=>isObj(h)&&typeof h.session==='string'&&typeof h.date==='number'&&(h.name===undefined||okName(h.name))&&Array.isArray(h.ex)
       &&h.ex.every(e=>isObj(e)&&typeof e.id==='string'&&Array.isArray(e.sets)&&e.sets.every(validSet)))
     &&Object.values(d.cur).every(c=>isObj(c)&&Object.values(c).every(e=>isObj(e)&&Array.isArray(e.sets)&&e.sets.every(validSet)&&(e.skip===undefined||typeof e.skip==='boolean')))
-    &&(d.v<2||(planOk(d.v,d)&&okOwn(d.own)&&(d.v<5||okMuscle(d.muscle))))&&(d.v<11||okSkip(d.skip))}
+    &&(d.v<2||(planOk(d.v,d)&&okOwn(d.own)&&(d.v<5||okMuscle(d.muscle))))&&(d.v<11||okSkip(d.skip))&&(d.v<14||MODES.includes(d.mode))}
 /* Puts raw under its own key and proves it arrived. */
 function keepCopy(k,raw){try{Store.backend.setItem(k,raw);return Store.backend.getItem(k)===raw}catch(e){return false}}
 /* v7: an exercise that existed under two names becomes one. Nothing is dropped: sets of both are kept, in order. */
@@ -92,7 +95,7 @@ const aliHist=h=>h.map(w=>{const m=new Map();for(const e of w.ex){const id=ali(e
 const aliPlan=p=>({...p,spare:Object.fromEntries(Object.entries(p.spare).map(([k,a])=>[k,aliSlots(a)])),cycle:p.cycle.map(c=>({...c,slots:aliSlots(c.slots)})),devices:p.devices.map(d=>({...d,exs:aliList(d.exs)}))});
 const aliMuscle=m=>{const o={};for(const[k,v]of Object.entries(m))if(!has(ALIAS,k))o[k]=v;for(const[k,v]of Object.entries(m))if(has(ALIAS,k)&&!has(o,ALIAS[k]))o[ALIAS[k]]=v;return o};
 const aliCur=c=>Object.fromEntries(Object.entries(c).map(([d,m])=>[d,Object.fromEntries(Object.entries(m).map(([k,e])=>[k,e.alt?{...e,alt:ali(e.alt)}:e]))]));
-/* Older data -> v13. History, open workouts, own exercises and saved marks are taken over as they are. */
+/* Older data -> v14. History, open workouts, own exercises and saved marks are taken over as they are. */
 function migrate(d){
   const n={...freshState(),...d,...(d.v===1?(p=>({...p,devices:numberUp(p.devices)}))(defaultPlan()):planUp(d.v,d)),v:VERSION,muscle:d.v<5?{}:d.muscle};
   n.hist=aliHist(n.hist);n.muscle=aliMuscle(n.muscle);n.cur=aliCur(n.cur);
@@ -100,6 +103,7 @@ function migrate(d){
   delete n.session;delete n.hv;
   if(d.v<5){n.edit='';if(n.step===3&&n.view==='plan')n.view='ex';n.step=n.sec=1}
   if(d.v<9){if(n.step===1||n.step===2)n.step++;n.goal=''}   // v9: the goal became step 1, split and cycle moved one on
+  if(d.v<14)n.mode='adv';                                  // v14: whoever used the app before keeps everything (Advanced)
   if(d.v<12){const rest=n.cycle.filter(c=>!c.split).map(c=>c.id);n.cycle=n.cycle.filter(c=>c.split);for(const k of rest){delete n.cur[k];delete n.done[k]}}   // v12: rest days go
   return n}
 function fixPos(){

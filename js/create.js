@@ -11,7 +11,7 @@ function formHTML(){
    <label>${tx('Name')}<input class="txt" id="mkname" maxlength="60" autocomplete="off" value="${esc(draft.name)}"></label>
    <label>${tx('Muscle')}<select class="txt" id="mkmus"><option value="">${tx('Please choose')}</option>${MUSCLES.map(m=>`<option value="${m}"${m===draft.muscle?' selected':''}>${tx(m)}</option>`).join('')}</select></label>
    <button class="mkdev" data-n="gal">${d?tileIn(d):`<span class="grow"><b>${tx('Machine (optional)')}</b></span>`}<i aria-hidden="true">›</i></button>
-   <div class="line">${warmBtn(draft.warm,'data-n="warm"')}<small class="meta">${tx('Always 2 sets, stays light')}</small></div>
+   ${isBasic()?'':`<div class="line">${warmBtn(draft.warm,'data-n="warm"')}<small class="meta">${tx('Always 2 sets, stays light')}</small></div>`}
    ${nb('save',tx('Create'),'','finish')}</div>`}
 const tileIn=d=>{const l=groups().find(g=>g.id===d.id).exs;return `${l.length?mini3D([...l].sort(byMuscle)[0]):'<span class="g3" aria-hidden="true"></span>'}<span class="grow"><b>${esc(L10(d.name))}</b><small>${nrText(d.id)}${nEx(l.length)}</small></span>`};
 const galleryHTML=()=>nb('form','‹ '+tx('Go back'),'','link')+`<h2 class="hd">${tx('Which machine?')}</h2><div class="gal">`

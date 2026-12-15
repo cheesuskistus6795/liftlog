@@ -47,7 +47,8 @@ function nameField(el,old,set){
   showWarn()}
 
 const STEPS=['Goal','Split','Cycle'];
-const steps=()=>`<div class="steps" role="group" aria-label="${tx('Plan')}">${STEPS.map((s,i)=>`<button data-step="${i+1}" aria-pressed="${S.step===i+1}"><small>${i+1}</small>${tx(s)}</button>`).join('')}</div>`;
+/* v33: Basic has no goal; split and cycle are then numbered 1 and 2 */
+const steps=()=>`<div class="steps" role="group" aria-label="${tx('Plan')}">${STEPS.map((s,i)=>[s,i+1]).filter(([,n])=>!isBasic()||n>1).map(([s,n],k)=>`<button data-step="${n}" aria-pressed="${S.step===n}"><small>${k+1}</small>${tx(s)}</button>`).join('')}</div>`;
 const next=n=>`<button class="finish" data-step="${n}">${tx('Next:')} ${tx(STEPS[n-1])}</button>`;
 const btn=(a,id,label,sign,off)=>`<button class="mini" data-c="${a}" data-id="${id}" aria-label="${esc(label)}"${off?' disabled':''}>${sign}</button>`;
 const planHTML=()=>steps()+[goalHTML,splitsHTML,cycleHTML][S.step-1]();

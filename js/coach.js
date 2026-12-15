@@ -18,7 +18,9 @@ const GOAL_IDS=Object.keys(GOALS);
 const okGoal=g=>g===''||GOAL_IDS.includes(g);
 /* without a goal everything is as before v23: rests by muscle, three sets, the reps of the exercise */
 const NO_GOAL={rest:{big:90,small:60,last:135}};
-const goalOf=()=>GOAL_IDS.includes(S.goal)?GOALS[S.goal]:null;
+const goalOf=()=>!isBasic()&&GOAL_IDS.includes(S.goal)?GOALS[S.goal]:null;   // v33: Basic has no goal
+/* v33: without a goal (always in Basic) the weight goes up after 3 sets of 12, then on with 8 */
+const NO_GOAL_REPS='8–12';
 /* What the coach advises for one exercise of the plan: {sets, reps, why}. Bodyweight exercises keep their own reps,
    because their weight cannot be chosen. */
 function advise(slot){
@@ -51,15 +53,16 @@ function ladder(w,a,ty,step,dir){
 /* For set i of exercise id in slot: {w,a,r} as strings, or null without a goal or without history.
    Every set of the last time at the top of the range: one step heavier, reps from the bottom.
    Below the bottom in each of the last two times: about 10 % lighter, reps from the bottom.
-   Otherwise: the same weight, one rep more, up to the top. Bodyweight: reps only. A warm-up: as last time. */
+   Otherwise: the same weight, one rep more, up to the top. Bodyweight: reps only. A warm-up: as last time.
+   v33: without a goal the range is 8–12 (bodyweight: the exercise's own reps). */
 function propose(slot,id,i){
-  if(!goalOf())return null;
   const two=lastTimes(id);if(!two.length)return null;
-  const last=two[0],p=last[Math.min(i,last.length-1)],x=exOf(id),ty=x.type,[lo,hi]=lowHigh(advise({...slot,ex:id}).reps);
+  const last=two[0],p=last[Math.min(i,last.length-1)],x=exOf(id),ty=x.type,[lo,hi]=lowHigh(goalOf()||x.bw?advise({...slot,ex:id}).reps:NO_GOAL_REPS);
   if(isWarm(id))return{w:p.w,a:ty?p.a:'',r:p.r};      // a warm-up stays light: the same as last time
-  const keep={w:p.w,a:ty?p.a:'',r:String(Math.max(lo,Math.min(+p.r+1,hi)))};
+  const free=!goalOf()&&!x.bw;                        // v33 rule without a goal: reps +1 up to 12, never lighter
+  const keep={w:p.w,a:ty?p.a:'',r:String(Math.min(free?+p.r+1:Math.max(lo,+p.r+1),hi))};
   if(x.bw||!(+p.w>0))return keep;
-  const up=last.every(s=>+s.r>=hi),down=!up&&two.length===2&&two.every(t=>t.some(s=>+s.r<lo));
+  const up=last.every(s=>+s.r>=hi),down=!free&&!up&&two.length===2&&two.every(t=>t.some(s=>+s.r<lo));
   const n=up||down?ladder(+p.w,+p.a||0,ty,stepOf(id),up?1:-1):null;
   return n?{w:fmtKg(n.w),a:ty&&n.a?fmtKg(n.a):'',r:String(lo)}:keep}
 
