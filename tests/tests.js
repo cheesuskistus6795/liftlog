@@ -776,6 +776,7 @@ test('UI mode: the button shows the mode, switches, saves, flips the page once a
   click('#ab');eq(S.mode,'adv');eq($('#ab').textContent,'Advanced');ok($('#page').classList.contains('flip'));eq($('#toast').textContent,'Advanced: all functions.');ok(document.activeElement===$('#ab'));
   load(b);eq(S.mode,'adv');S.lang='en';render();click('#ab');eq(S.mode,'basic');eq($('#toast').textContent,'Basic: only the essentials.');load(b);eq(S.mode,'basic');
   for(const l of['de','fr']){S.lang=l;render();ok($('#ab').textContent.length>3)}S.lang='en'});
+test('UI mode: the turn is removed when it ends, or after 0.9 s at the latest, so the whole screen is painted',()=>{basic();click('#ab');ok($('#page').classList.contains('flip'));$('#page').dispatchEvent(new Event('animationend'));ok(!$('#page').classList.contains('flip'));click('#ab');ok($('#page').classList.contains('flip'));ok(flipT);endFlip();ok(!$('#page').classList.contains('flip'))});
 test('UI Basic: plan shows Split and Cycle as 1 and 2, no goal; exercises only Overview and Devices; workout without stretching',()=>{basic();S.view='plan';S.step=1;render();eq(S.step,2);
   eq([...document.querySelectorAll('.steps [data-step]')].map(x=>x.dataset.step+x.querySelector('small').textContent),['21','32']);ok(!$('[data-g]'));
   S.view='ex';S.sec=3;render();eq(S.sec,1);eq([...document.querySelectorAll('.steps [data-sec]')].map(x=>x.dataset.sec),['1','2']);

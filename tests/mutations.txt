@@ -190,3 +190,6 @@ js/create.js @@ ${isBasic()?'':`<div class="line">${warmBtn( @@ ${0?'':`<div cla
 js/training.js @@ ${isBasic()?'':`<button class="dbtn" @@ ${0?'':`<button class="dbtn"
 js/training.js @@ ${isBasic()?'':versHTML(slot,en)} @@ ${versHTML(slot,en)}
 js/library.js @@ const sug=d=>isBasic()?'':suggestHTML(d); @@ const sug=d=>suggestHTML(d);
+js/app.js @@ p.addEventListener('animationend',endFlip,{once:true}) @@ 0
+js/app.js @@ flipT=setTimeout(endFlip,900); @@
+js/app.js @@ function endFlip(){clearTimeout(flipT);$('#page').classList.remove('flip')} @@ function endFlip(){}
