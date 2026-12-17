@@ -52,12 +52,11 @@ const steps=()=>`<div class="steps" role="group" aria-label="${tx('Plan')}">${ST
 const next=n=>`<button class="finish" data-step="${n}">${tx('Next:')} ${tx(STEPS[n-1])}</button>`;
 const btn=(a,id,label,sign,off)=>`<button class="mini" data-c="${a}" data-id="${id}" aria-label="${esc(label)}"${off?' disabled':''}>${sign}</button>`;
 const planHTML=()=>steps()+[goalHTML,splitsHTML,cycleHTML][S.step-1]();
-/* step 1: the goal. One for the whole app; the coach (coach.js) turns it into sets, reps and rests. */
-const restTxt=r=>r.small===r.big?`${r.big}`:`${r.small}–${r.big}`;
-const goalLine=g=>[`${g.reps} ${tx('reps')}`,`${g.sets} ${tx('sets')}`,`${tx('rest')} ${restTxt(g.rest)} s`].map(t=>`<span>${t}</span>`).join(' · ');
+/* step 1: the goal. One for the whole app; the coach (coach.js) turns it into sets and reps. */
+const goalLine=g=>[`${g.reps} ${tx('reps')}`,`${g.sets} ${tx('sets')}`].map(t=>`<span>${t}</span>`).join(' · ');
 function goalHTML(){
   const opt=(id,name,line,note)=>{const on=S.goal===id;return `<button class="full goal" data-g="${id}" aria-pressed="${on}"><i aria-hidden="true">${on?'✓':''}</i><span><b>${tx(name)}</b><small>${line}</small>${note?`<small>${tx(note)}</small>`:''}</span></button>`};
-  return `<p class="meta">${tx('What do you want to achieve? Sets, reps and rests follow your goal. Rests you chose yourself stay.')}</p><div role="group" aria-label="${tx('Goal')}">`
+  return `<p class="meta">${tx('What do you want to achieve? Sets and reps follow your goal.')}</p><div role="group" aria-label="${tx('Goal')}">`
    +opt('','No goal',tx('Every exercise keeps its own values.'))+GOAL_IDS.map(id=>{const g=GOALS[id];return opt(id,g.name,goalLine(g),g.note)}).join('')+`</div>${next(2)}`}
 /* untouched open exercises are rebuilt, so they start with the sets of the new goal; entered values stay */
 function setGoal(g){if(!okGoal(g)||g===S.goal)return;change(()=>{S.goal=g;dropUntouched()},tx(g?'Goal set.':'No goal set.'))}

@@ -19,7 +19,7 @@ const tkey=slot=>S.pos+':'+slot.id;
 const backBody=(slot,id,n,mode)=>`<div class="fh"><h3>${n}</h3><button class="flipbtn" data-turn="${slot.id}" aria-label="${tx('Back to workout')}: ${n}">↺ ${tx('Workout')}</button></div>
    <div class="seg2" role="group" aria-label="${tx('History')}: ${n}">${[['g','Graph'],['t','Table']].map(([m,l])=>`<button data-mode="${m}" data-id="${slot.id}" aria-pressed="${m===mode}">${tx(l)}</button>`).join('')}</div>${backHTML(id,mode,slot.id)}`;
 /* looks like plain text; the real select lies invisibly on top of it */
-const pauseHTML=(slot,n)=>`<span class="psel"><span aria-hidden="true">${tx('rest')} ${restOf(slot)}s ▾</span><select data-rest="${slot.id}" aria-label="${n}: ${tx('rest')}"><option value=""${slot.pause?'':' selected'}>${tx('Automatic')} (${autoRest(slot)}s)</option>${PAUSES.map(p=>`<option value="${p}"${slot.pause===p?' selected':''}>${p}s</option>`).join('')}</select></span>`;
+const pauseHTML=(slot,n)=>`<span class="psel"><span aria-hidden="true">${tx('rest')} ${restOf(slot)}s ▾</span><select data-rest="${slot.id}" aria-label="${n}: ${tx('rest')}"><option value=""${slot.pause?'':' selected'}>${tx('Standard')} (${REST}s)</option>${PAUSES.map(p=>`<option value="${p}"${slot.pause===p?' selected':''}>${p}s</option>`).join('')}</select></span>`;
 function pauseChange(el){const id=el.dataset.rest,day=S.pos,v=+el.value;change(()=>setPause(day,id,v))}
 /* which card has its tools open; only for the moment */
 let tools='';
@@ -36,6 +36,12 @@ const badIn=en=>en.sets.some(s=>num(s.w)===null||reps(s.r)===null);
 function cardOpen(slot){
   const en=entry(slot),k=tkey(slot);if(opened.has(k))return true;if(en.skip)return false;if(badIn(en))return true;if(foldShut.has(k))return false;
   return !complete(en)&&(en.sets.some(filled)||slot.id===firstTodo())}
+/* v35: when a card is finished it folds, finished cards opened to look fold again, and the next unfinished card
+   after it opens (from the top if none is left below), also when it was folded by hand */
+function foldDone(slot){const a=curSession().slots,i=a.findIndex(s=>s.id===slot.id),todo=s=>{const en=entry(s);return !complete(en)&&!en.skip};
+  for(const s of a)if(complete(entry(s))){opened.delete(tkey(s));foldShut.delete(tkey(s))}
+  const nx=[...a.slice(i+1),...a.slice(0,i)].find(todo);
+  if(nx){foldShut.delete(tkey(nx));if(!cardOpen(nx))opened.add(tkey(nx))}}
 const foldedHTML=(slot,en,n)=>{const all=en.sets.length,done=en.sets.filter(s=>s.d).length,full=complete(en);
   if(en.skip)return `<div class="xf folded skipd" data-slot="${slot.id}"><h2><button class="foldbtn" data-fold="${slot.id}" aria-expanded="false"><i aria-hidden="true">⤼</i><span>${n}</span><small>${tx('Skipped')}</small><i aria-hidden="true">▾</i></button></h2></div>`;
   return `<div class="xf folded${full?'':' todo'}" data-slot="${slot.id}"><h2><button class="foldbtn" data-fold="${slot.id}" aria-expanded="false">${full?'<i aria-hidden="true">✓</i>':''}<span>${n}</span><small>${!full&&done?done+'/':''}${all} ${all===1?tx('set'):tx('sets')}</small><i aria-hidden="true">▾</i></button></h2></div>`};

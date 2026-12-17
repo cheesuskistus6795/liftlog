@@ -4,20 +4,19 @@
    may give the same kind of answer. Rule: the coach only answers, it never writes to S. Every answer carries its reason.
    Goal IDs are stored and permanent: never rename or reuse them. */
 const GOALS={
-  muscle:{name:'Muscle growth',reps:'8–12',sets:3,rest:{big:90,small:60,last:135}},
-  strength:{name:'Strength',reps:'3–6',sets:4,rest:{big:180,small:120,last:180}},
-  loss:{name:'Weight loss',reps:'10–15',sets:3,rest:{big:60,small:45,last:90},note:'Above all, food decides.'},
-  define:{name:'Definition',reps:'10–15',sets:3,rest:{big:60,small:45,last:90}},
-  endure:{name:'Endurance',reps:'15–20',sets:2,rest:{big:45,small:30,last:60}},
-  fitness:{name:'General fitness',reps:'10–12',sets:2,rest:{big:60,small:60,last:90}},
-  keep:{name:'Stay in shape',reps:'8–12',sets:2,rest:{big:90,small:60,last:90}},
-  restart:{name:'Getting back into it',reps:'12–15',sets:2,rest:{big:90,small:60,last:90},note:'Choose lighter weights than before.'},
-  power:{name:'Power',reps:'3–6',sets:4,rest:{big:180,small:120,last:180},note:'Lift fast and explosively.'},
+  muscle:{name:'Muscle growth',reps:'8–12',sets:3},
+  strength:{name:'Strength',reps:'3–6',sets:4},
+  loss:{name:'Weight loss',reps:'10–15',sets:3,note:'Above all, food decides.'},
+  define:{name:'Definition',reps:'10–15',sets:3},
+  endure:{name:'Endurance',reps:'15–20',sets:2},
+  fitness:{name:'General fitness',reps:'10–12',sets:2},
+  keep:{name:'Stay in shape',reps:'8–12',sets:2},
+  restart:{name:'Getting back into it',reps:'12–15',sets:2,note:'Choose lighter weights than before.'},
+  power:{name:'Power',reps:'3–6',sets:4,note:'Lift fast and explosively.'},
 };
 const GOAL_IDS=Object.keys(GOALS);
 const okGoal=g=>g===''||GOAL_IDS.includes(g);
-/* without a goal everything is as before v23: rests by muscle, three sets, the reps of the exercise */
-const NO_GOAL={rest:{big:90,small:60,last:135}};
+/* without a goal: three sets, the reps of the exercise */
 const goalOf=()=>!isBasic()&&GOAL_IDS.includes(S.goal)?GOALS[S.goal]:null;   // v33: Basic has no goal
 /* v33: without a goal (always in Basic) the weight goes up after 3 sets of 12, then on with 8 */
 const NO_GOAL_REPS='8–12';
@@ -30,7 +29,6 @@ function advise(slot){
   return{sets:g.sets,reps:bw?slot.reps:g.reps,why:g.name}}
 const setsOf=slot=>advise(slot).sets;
 const repsOf=slot=>advise(slot).reps;
-const restTable=()=>(goalOf()||NO_GOAL).rest;
 
 /* ---------- v24: what the coach proposes for the next workout ---------- */
 /* Weight steps: a device may have its own (2.2), otherwise by kind. Dumbbells go up in 2 kg. */
