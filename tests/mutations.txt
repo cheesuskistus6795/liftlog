@@ -5,7 +5,6 @@
 # goal (v23)
 js/coach.js @@ return{sets:g.sets,reps:bw?slot.reps:g.reps,why:g.name} @@ return{sets:startSets(slot.ex),reps:bw?slot.reps:g.reps,why:g.name}
 js/coach.js @@ reps:bw?slot.reps:g.reps @@ reps:g.reps
-js/coach.js @@ const restTable=()=>(goalOf()||NO_GOAL).rest; @@ const restTable=()=>NO_GOAL.rest;
 js/store.js @@ &&(v<9||okGoal(d.goal)) @@
 js/store.js @@ ...(d.goal===undefined?{}:{goal:okGoal(d.goal)?d.goal:''}), @@
 js/store.js @@ if(d.v<9){if(n.step===1||n.step===2)n.step++;n.goal=''} @@ if(n.step===1||n.step===2)n.step++;n.goal='';
@@ -144,7 +143,7 @@ js/library.js @@ const on=!isWarm(id); @@ const on=true;
 js/core.js @@ en.mod||en.skip|| @@ en.mod||
 js/core.js @@ curSession().slots){const en=c[slot.id];if(!en||en.skip)continue; @@ curSession().slots){const en=c[slot.id];if(!en)continue;
 js/core.js @@ split.slots){const en=c[slot.id];if(!en||en.skip)continue; @@ split.slots){const en=c[slot.id];if(!en)continue;
-js/training.js @@ return !complete(en)&&!en.skip @@ return !complete(en)
+js/training.js @@ find(s=>{const en=entry(s);return !complete(en)&&!en.skip}) @@ find(s=>!complete(entry(s)))
 js/training.js @@ if(en.skip)return false;if(badIn @@ if(badIn
 js/training.js @@ if(en.skip)return `<div class="xf folded skipd" @@ if(0)return `<div class="xf folded skipd"
 js/training.js @@ change(()=>{const en=entry(slot);if(on)en.skip=true;else delete en.skip} @@ change(()=>{const en=entry(slot);en.skip=true}
@@ -176,7 +175,7 @@ js/app.js @@ if(S.step===1)S.step=2;if(S.sec===3)S.sec=1} @@ if(S.sec===3)S.sec=
 js/app.js @@ if(S.sec===3)S.sec=1} @@ }
 js/app.js @@ const to=isBasic()?'adv':'basic'; @@ const to='adv';
 js/app.js @@ p.classList.remove('flip');void p.offsetWidth;p.classList.add('flip'); @@
-js/app.js @@ $('#ab').focus({preventScroll:true})} @@ }
+js/app.js @@ $('#ab').focus({preventScroll:true}); @@
 js/app.js @@ if('ab'in d){switchMode();return} @@
 js/app.js @@ ab.textContent=tx(isBasic()?'Basic':'Advanced'); @@ ab.textContent=tx('Basic');
 js/app.js @@ if(!isBasic()&&h&&stretchList(h).length) @@ if(h&&stretchList(h).length)
@@ -193,3 +192,11 @@ js/library.js @@ const sug=d=>isBasic()?'':suggestHTML(d); @@ const sug=d=>sugge
 js/app.js @@ p.addEventListener('animationend',endFlip,{once:true}) @@ 0
 js/app.js @@ flipT=setTimeout(endFlip,900); @@
 js/app.js @@ function endFlip(){clearTimeout(flipT);$('#page').classList.remove('flip')} @@ function endFlip(){}
+js/core.js @@ const REST=75; @@ const REST=90;
+js/core.js @@ const restOf=slot=>slot.pause||REST; @@ const restOf=slot=>REST;
+js/training.js @@ ${tx('Standard')} (${REST}s) @@ ${tx('Standard')} (90s)
+js/app.js @@ if(complete(entry(slot))){foldDone(slot); @@ if(complete(entry(slot))){opened.delete(tkey(slot));
+js/training.js @@ if(nx){foldShut.delete(tkey(nx)); @@ if(nx){
+js/training.js @@ [...a.slice(i+1),...a.slice(0,i)] @@ [...a.slice(i+1)]
+js/training.js @@ for(const s of a)if(complete(entry(s))){opened.delete(tkey(s));foldShut.delete(tkey(s))} @@ opened.delete(tkey(slot));
+js/training.js @@ todo=s=>{const en=entry(s);return !complete(en)&&!en.skip} @@ todo=s=>!complete(entry(s))
