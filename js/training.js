@@ -41,7 +41,7 @@ function cardOpen(slot){
 function foldDone(slot){const a=curSession().slots,i=a.findIndex(s=>s.id===slot.id),todo=s=>{const en=entry(s);return !complete(en)&&!en.skip};
   for(const s of a)if(complete(entry(s))){opened.delete(tkey(s));foldShut.delete(tkey(s))}
   const nx=[...a.slice(i+1),...a.slice(0,i)].find(todo);
-  if(nx){foldShut.delete(tkey(nx));if(!cardOpen(nx))opened.add(tkey(nx))}}
+  if(nx&&!cardOpen(nx))opened.add(tkey(nx))}
 const foldedHTML=(slot,en,n)=>{const all=en.sets.length,done=en.sets.filter(s=>s.d).length,full=complete(en);
   if(en.skip)return `<div class="xf folded skipd" data-slot="${slot.id}"><h2><button class="foldbtn" data-fold="${slot.id}" aria-expanded="false"><i aria-hidden="true">⤼</i><span>${n}</span><small>${tx('Skipped')}</small><i aria-hidden="true">▾</i></button></h2></div>`;
   return `<div class="xf folded${full?'':' todo'}" data-slot="${slot.id}"><h2><button class="foldbtn" data-fold="${slot.id}" aria-expanded="false">${full?'<i aria-hidden="true">✓</i>':''}<span>${n}</span><small>${!full&&done?done+'/':''}${all} ${all===1?tx('set'):tx('sets')}</small><i aria-hidden="true">▾</i></button></h2></div>`};

@@ -196,7 +196,7 @@ js/core.js @@ const REST=75; @@ const REST=90;
 js/core.js @@ const restOf=slot=>slot.pause||REST; @@ const restOf=slot=>REST;
 js/training.js @@ ${tx('Standard')} (${REST}s) @@ ${tx('Standard')} (90s)
 js/app.js @@ if(complete(entry(slot))){foldDone(slot); @@ if(complete(entry(slot))){opened.delete(tkey(slot));
-js/training.js @@ if(nx){foldShut.delete(tkey(nx)); @@ if(nx){
+js/training.js @@ if(nx&&!cardOpen(nx))opened.add(tkey(nx)) @@
 js/training.js @@ [...a.slice(i+1),...a.slice(0,i)] @@ [...a.slice(i+1)]
 js/training.js @@ for(const s of a)if(complete(entry(s))){opened.delete(tkey(s));foldShut.delete(tkey(s))} @@ opened.delete(tkey(slot));
 js/training.js @@ todo=s=>{const en=entry(s);return !complete(en)&&!en.skip} @@ todo=s=>!complete(entry(s))
