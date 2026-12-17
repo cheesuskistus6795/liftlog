@@ -51,13 +51,10 @@ function entry(slot,day){
   day=day||S.pos;const c=S.cur[day]||(S.cur[day]={});
   return c[slot.id]||(c[slot.id]={alt:null,open:false,sets:Array.from({length:setsOf(slot)},(_,i)=>newSet(startAddOn(slot,slot.ex,i)))})}
 const activeEx=(slot,en)=>en.alt||slot.ex;
-/* rest between sets: big muscles longer; the last exercise of a muscle longest, if the session has several for it. The goal sets the times. */
-const BIG=['Chest','Back','Quads','Hamstrings','Glutes'];
-const restOf=slot=>slot.pause||autoRest(slot);
+/* v35: rest between sets is 75 s unless a rest was chosen for the exercise */
+const REST=75;
+const restOf=slot=>slot.pause||REST;
 function setPause(day,id,v){const s=dayOf(day).slots.find(s=>s.id===id);if(PAUSES.includes(v))s.pause=v;else delete s.pause}
-function autoRest(slot){
-  const open=S.cur[S.pos]||{},m=s=>muscleOf(activeEx(s,open[s.id]||{})),k=m(slot),same=curSession().slots.filter(s=>m(s)===k);
-  const r=restTable();return same.length>1&&same[same.length-1].id===slot.id?r.last:BIG.includes(k)?r.big:r.small}
 /* every set ticked and valid; only then may the card fold, so no error is ever hidden */
 const complete=en=>en.sets.every(s=>s.d&&num(s.w)!==null&&!!reps(s.r));
 const defReps=slot=>repsOf(slot).split('–')[0];

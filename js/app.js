@@ -124,7 +124,7 @@ function onClick(e){
   else if(d.done){const[id,i]=d.done.split(':'),slot=slotOf(id),s=entry(slot).sets[+i];
     if(!toggleDone(slot,+i))toast(tx('Check the highlighted values first.'));else if(s.d){
       startTimer(restOf(slot));
-      if(complete(entry(slot))){opened.delete(tkey(slot));foldShut.delete(tkey(slot));if(tools===slot.id)tools='';save();render();const f=$(`[data-fold="${slot.id}"]`);if(f)f.focus({preventScroll:true});return}}}
+      if(complete(entry(slot))){foldDone(slot);if(tools===slot.id)tools='';save();render();const f=$(`[data-fold="${slot.id}"]`);if(f)f.focus({preventScroll:true});return}}}
   else if(d.add)addSet(slotOf(d.add));
   else if(d.rem){if(!removeSet(slotOf(d.rem)))toast(tx('Ticked sets and the last set stay.'))}
   else return;
