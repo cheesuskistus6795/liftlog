@@ -170,6 +170,8 @@ header{row-gap:4px}.hr{flex-wrap:wrap}.views{flex-wrap:wrap}
 .ord{margin:8px 0 0}.box .boxh+.boxb .copy{margin:8px 0}div.boxh{min-height:56px}
 
 /* v14: finished cards fold to one line; pop-up at the end of the rest */
+/* v36: the title of an open card folds it */
+.ttl{display:inline;padding:0;margin:0;background:none;border:0;text-align:left;font:inherit;color:inherit;overflow-wrap:anywhere}.ttl::after{content:"▴";color:var(--accent);font-size:.6em;margin-left:6px;vertical-align:middle}
 .folded h2{margin:0;font:inherit}.foldbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
 .foldbtn span{flex:1;min-width:0;font:700 20px/1.15 var(--disp);overflow-wrap:anywhere}.foldbtn small{font-size:14px;white-space:nowrap;color:var(--mute)}.foldbtn i{font-style:normal;color:var(--accent)}
 #next{position:absolute;bottom:calc(100% + 14px);left:var(--vc,50%);transform:translateX(-50%)}
