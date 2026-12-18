@@ -24,5 +24,5 @@ const byMuscle=(a,b)=>MUSCLES.indexOf(muscleOf(a))-MUSCLES.indexOf(muscleOf(b))|
 /* sets at the start: 3; the inclined leg press 4, because it is progressive */
 const START_SETS={lpress:4};
 /* v13: an own exercise marked as warm-up starts with 2 sets, whatever the goal */
-const isWarm=ex=>has(S.own,ex)&&S.own[ex].warm===true;
+const isWarm=ex=>S.warm.includes(baseOf(ex));
 const startSets=ex=>isWarm(ex)?2:has(START_SETS,ex)?START_SETS[ex]:3;
