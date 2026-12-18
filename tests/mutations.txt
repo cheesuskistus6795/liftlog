@@ -53,7 +53,7 @@ js/library.js @@ guard(hasValues([c.id],id),tx(LOST), @@ guard(false,tx(LOST),
 js/library.js @@ w.k==='time'?Date.now()+FRESH_WEEKS*7*DAY_MS:0 @@ 0
 js/library.js @@ ${tx('instead of')} ${esc(exName(s.from))} @@ ${tx('instead of')} ${exName(s.from)}
 js/store.js @@ &&(d.v<11||okSkip(d.skip)) @@
-js/backup.js @@ muscle:S.muscle,plan:cleanPlan(S)} @@ muscle:S.muscle,skip:S.skip,plan:cleanPlan(S)}
+js/backup.js @@ warm:S.warm,plan:cleanPlan(S)} @@ warm:S.warm,skip:S.skip,plan:cleanPlan(S)}
 
 # usual splits as ticks (v26)
 js/cycle.js @@ const plainName=n=>n.trim().toLowerCase(); @@ const plainName=n=>n;
@@ -125,7 +125,6 @@ js/stretch.js @@ else if(a==='stop')stretchStop(); @@
 js/stretch.js @@ ${tx(done?'Again':'Start')} @@ ${tx('Start')}
 js/stretch.js @@ if(s&&s.two&&stp.side===0){stp.side=1;stretchRun(SWITCH_S,'switch')}else stretchDone()} @@ stretchDone()}
 js/muscles.js @@ const startSets=ex=>isWarm(ex)?2: @@ const startSets=ex=>
-js/muscles.js @@ S.own[ex].warm===true @@ S.own[ex].warm!==undefined
 js/coach.js @@ if(isWarm(slot.ex))return{sets:2,reps:slot.reps,why:'Warm-up'}; @@
 js/coach.js @@ if(isWarm(id))return{w:p.w,a:ty?p.a:'',r:p.r}; @@
 js/coach.js @@ c.slots.filter(s=>!isWarm(s.ex)).map( @@ c.slots.map(
@@ -133,13 +132,11 @@ js/coach.js @@ VBASE[c]===c)&&!isWarm(c)&& @@ VBASE[c]===c)&&
 js/coach.js @@ if(isWarm(s.ex))continue; @@
 js/coach.js @@ !taken.has(c)&&!isWarm(c)&&muscleOf(c)===m @@ !taken.has(c)&&muscleOf(c)===m
 js/store.js @@ &&(e.warm===undefined||typeof e.warm==='boolean') @@
-js/store.js @@ ,...(e.warm?{warm:true}:{})}]) @@ }])
 js/store.js @@ &&(e.skip===undefined||typeof e.skip==='boolean') @@
-js/store.js @@ VERSION=14 @@ VERSION=13
-js/planner.js @@ gone:false,...(warm?{warm:true}:{})}; @@ gone:false};
+js/store.js @@ VERSION=15 @@ VERSION=14
 js/create.js @@ e=addOwn(n,d?kindFor(dev):2,muscle,warm); @@ e=addOwn(n,d?kindFor(dev):2,muscle);
 js/create.js @@ else if(a==='warm'){draft.warm=!draft.warm;render();$('[data-n=warm]').focus()} @@ else if(a==='warm'){draft.warm=!draft.warm;render()}
-js/library.js @@ const on=!isWarm(id); @@ const on=true;
+js/library.js @@ on=!isWarm(k); @@ on=true;
 js/core.js @@ en.mod||en.skip|| @@ en.mod||
 js/core.js @@ curSession().slots){const en=c[slot.id];if(!en||en.skip)continue; @@ curSession().slots){const en=c[slot.id];if(!en)continue;
 js/core.js @@ split.slots){const en=c[slot.id];if(!en||en.skip)continue; @@ split.slots){const en=c[slot.id];if(!en)continue;
@@ -184,7 +181,6 @@ js/cycle.js @@ .filter(([,n])=>!isBasic()||n>1) @@
 js/cycle.js @@ <small>${k+1}</small> @@ <small>${n}</small>
 js/devices.js @@ SECS.slice(0,isBasic()?2:3) @@ SECS
 js/devices.js @@ ${isBasic()?'':`<label class="line stepl"> @@ ${0?'':`<label class="line stepl">
-js/devices.js @@ ${has(S.own,e)&&!isBasic()?`<div class="line">${warmBtn( @@ ${has(S.own,e)?`<div class="line">${warmBtn(
 js/create.js @@ ${isBasic()?'':`<div class="line">${warmBtn( @@ ${0?'':`<div class="line">${warmBtn(
 js/training.js @@ ${isBasic()?'':`<button class="dbtn" @@ ${0?'':`<button class="dbtn"
 js/training.js @@ ${isBasic()?'':versHTML(slot,en)} @@ ${versHTML(slot,en)}
@@ -200,3 +196,21 @@ js/training.js @@ if(nx&&!cardOpen(nx))opened.add(tkey(nx)) @@
 js/training.js @@ [...a.slice(i+1),...a.slice(0,i)] @@ [...a.slice(i+1)]
 js/training.js @@ for(const s of a)if(complete(entry(s))){opened.delete(tkey(s));foldShut.delete(tkey(s))} @@ opened.delete(tkey(slot));
 js/training.js @@ todo=s=>{const en=entry(s);return !complete(en)&&!en.skip} @@ todo=s=>!complete(entry(s))
+js/muscles.js @@ const isWarm=ex=>S.warm.includes(baseOf(ex)); @@ const isWarm=ex=>S.warm.includes(ex);
+js/store.js @@ &&(d.v<15||okWarm(d.warm)) @@
+js/store.js @@ new Set(a).size===a.length; @@ true;
+js/store.js @@ n.warm=warmOfOwn(n.own); @@
+js/store.js @@ n.own=cleanOwn(n.own)} @@ }
+js/store.js @@ gone:!!e.gone} @@ gone:!!e.gone,...(e.warm?{warm:true}:{})}
+js/planner.js @@ if(warm)S.warm.push(id); @@
+js/library.js @@ const k=baseOf(id),on=!isWarm(k); @@ const k=id,on=!isWarm(k);
+js/library.js @@ if(on)S.warm.push(k) @@
+js/devices.js @@ ${isBasic()?'':warmBtn(isWarm(id) @@ ${warmBtn(isWarm(id)
+js/backup.js @@ muscle:S.muscle,warm:S.warm,plan: @@ muscle:S.muscle,plan:
+js/backup.js @@   if(d.warm!==undefined&&!okWarm(d.warm))return{error:'bad'}; @@
+js/backup.js @@ d.v<15?(d.v>1?warmOfOwn(d.own):[]):d.warm||[] @@ d.warm||[]
+js/backup.js @@ for(const k of warm||[])if(!S.warm.includes(k))S.warm.push(k); @@
+js/core.js @@ return l?l.length:setsOf(slot)} @@ return setsOf(slot)}
+js/core.js @@ return l?l.length:setsOf(slot)} @@ return l?l.length:3}
+js/training.js @@ ${badIn(en)?title:`<button class="ttl" @@ ${false?title:`<button class="ttl"
+js/training.js @@ aria-expanded="true" aria-label="${title}: ${tx('Collapse')}">${title}</button> @@ aria-expanded="true">${title}</button>
