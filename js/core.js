@@ -41,6 +41,8 @@ function lastSets(id){
   for(let i=S.hist.length-1;i>=0;i--){const e=S.hist[i].ex.find(x=>x.id===id);if(e&&e.sets.length)return e.sets}
   return null}
 const prev=(id,i)=>{const l=lastSets(id);return l&&l[Math.min(i,l.length-1)]};
+/* v36: an exercise starts with as many sets as last time, whichever split that was; never done: as the coach says */
+const startCount=slot=>{const l=lastSets(slot.ex);return l?l.length:setsOf(slot)};
 const newSet=a=>({w:'',a:a||'',r:'',d:false});
 const addOnOf=(id,i)=>{const p=prev(id,i);return p&&exOf(id).type?p.a:''};
 /* v24: the coach's proposal where there is one, otherwise the last values */
@@ -49,7 +51,7 @@ function guess(slot,id,i){const g=propose(slot,id,i);if(g)return{w:g.w,r:g.r};co
 /* live values belong to a day of the cycle, so the same split twice keeps its values apart */
 function entry(slot,day){
   day=day||S.pos;const c=S.cur[day]||(S.cur[day]={});
-  return c[slot.id]||(c[slot.id]={alt:null,open:false,sets:Array.from({length:setsOf(slot)},(_,i)=>newSet(startAddOn(slot,slot.ex,i)))})}
+  return c[slot.id]||(c[slot.id]={alt:null,open:false,sets:Array.from({length:startCount(slot)},(_,i)=>newSet(startAddOn(slot,slot.ex,i)))})}
 const activeEx=(slot,en)=>en.alt||slot.ex;
 /* v35: rest between sets is 75 s unless a rest was chosen for the exercise */
 const REST=75;

@@ -65,5 +65,5 @@ function coachClick(a,id,to){
   else if(a==='add'&&!s.from)change(()=>{dayOf(c.id).slots.push(newSlot(s.to))},`${exName(s.to)} ✓`);
   else if(a==='no')change(()=>{for(const w of s.why)S.skip[w.k==='gap'?skipKey(c.id,'gap',slugOf(w.muscle)):skipKey(c.id,w.k,s.from)]=w.k==='time'?Date.now()+FRESH_WEEKS*7*DAY_MS:0})}
 function libClick(a,id){
-  if(a==='warm'){if(!has(S.own,id))return;const on=!isWarm(id);change(()=>{if(on)S.own[id].warm=true;else delete S.own[id].warm});const b=$(`[data-l=warm][data-id="${id}"]`);if(b)b.focus({preventScroll:true});return}
+  if(a==='warm'){const k=baseOf(id),on=!isWarm(k);change(()=>{S.warm=S.warm.filter(x=>x!==k);if(on)S.warm.push(k)});const b=$(`[data-l=warm][data-id="${id}"]`);if(b)b.focus({preventScroll:true});return}
   if(a==='del')ask(`${tx('Delete')}: ${exName(id)}? ${tx('Your history stays.')}`,[['yes','Delete'],['no','Cancel']],k=>{if(k==='yes')change(()=>{S.own[id].gone=true;for(const d of S.devices)d.exs=d.exs.filter(e=>e!==id)})})}
