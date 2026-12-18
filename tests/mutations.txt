@@ -1,3 +1,4 @@
+# Last full run: v36 (18.12.2026)
 # Deliberate bugs for tests/mutate.sh. Each one must make the tests fail.
 # Format: file @@ exact text to find (must be unique) @@ replacement (empty = delete the text)
 # When the code changes, a line may become outdated: mutate.sh then reports it as an ERROR.
