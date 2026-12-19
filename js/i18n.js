@@ -193,6 +193,8 @@ const TXT={
  "Nothing found.":["Nichts gefunden.","Rien trouvé."],
  "Search exercise, muscle or device":["Übung, Muskel oder Gerät suchen","Chercher exercice, muscle ou appareil"],
  "middle":["mitte","milieu"],
+ "inner":["innen","intérieur"],
+ "outer":["aussen","extérieur"],
  "upward":["nach oben","vers le haut"],
  "downward":["nach unten","vers le bas"],
  "overhand":["Obergriff","pronation"],

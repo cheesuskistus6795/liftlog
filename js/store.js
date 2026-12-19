@@ -1,8 +1,8 @@
 "use strict";
 /* The one shared, versioned data store. Every plane reads and writes through S and save()/commit().
    Rules: never overwrite data we could not read; never report success when a write failed.
-   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. v10: own weight step per device. v11: declined suggestions of the coach (skip; not in backups). v12: no more rest days in the cycle; the coach also names missing muscles. v13: own exercise can be a warm-up; an open exercise can be skipped for today. v14: Basic or Advanced (mode); new installations start in Basic, older data stays Advanced. v15: any exercise can be a warm-up (warm, a list of exercise ids, part of backups); the mark moved out of own exercises. */
-const KEY='fithack.v1',VERSION=15;
+   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. v10: own weight step per device. v11: declined suggestions of the coach (skip; not in backups). v12: no more rest days in the cycle; the coach also names missing muscles. v13: own exercise can be a warm-up; an open exercise can be skipped for today. v14: Basic or Advanced (mode); new installations start in Basic, older data stays Advanced. v15: any exercise can be a warm-up (warm, a list of exercise ids, part of backups); the mark moved out of own exercises. v16: hip adductor and abductor are one exercise on one machine; the two machines merge. */
+const KEY='fithack.v1',VERSION=16;
 let S=null;
 const Store={
   backend:null,        // localStorage, or a stand-in during tests
@@ -64,7 +64,7 @@ function planFrom2(d){
   return{splits:d.splits.map(p=>({id:p.id,name:p.name})),spare,cycle:d.cycle.map(c=>({id:c.id,split:c.split,slots:c.split?of(c.split):[]})),pos:d.pos}}
 /* any older plan as a current plan: the machines its exercises need are already chosen */
 const planOk=(v,d)=>(v===2?okPlan2:v===3?okPlan3:okPlan)(d)&&(v<9||okGoal(d.goal));
-function planUp(v,d){const p=v===2?planFrom2(d):d;const q={...p,devices:v<4?gearFor(exsOfPlan(aliPlan({...p,devices:[]}))):v<6?devicesUp(p.devices):p.devices};const r=v<7?aliPlan(q):q;return v<8?{...r,devices:numberUp(r.devices)}:r}
+function planUp(v,d){const p=v===2?planFrom2(d):d;const q={...p,devices:v<4?gearFor(exsOfPlan(aliPlan({...p,devices:[]}))):v<6?devicesUp(p.devices):p.devices};const r=v<7?aliPlan(q):q,t=v<8?{...r,devices:numberUp(r.devices)}:r;return v<16?{...t,devices:hipUp(t.devices)}:t}
 /* v14: two ways to see the app. Basic shows the essentials only; Advanced everything. Not part of backups, like the language. */
 const MODES=['basic','adv'];
 const isBasic=()=>S.mode==='basic';
@@ -98,7 +98,7 @@ const aliHist=h=>h.map(w=>{const m=new Map();for(const e of w.ex){const id=ali(e
 const aliPlan=p=>({...p,spare:Object.fromEntries(Object.entries(p.spare).map(([k,a])=>[k,aliSlots(a)])),cycle:p.cycle.map(c=>({...c,slots:aliSlots(c.slots)})),devices:p.devices.map(d=>({...d,exs:aliList(d.exs)}))});
 const aliMuscle=m=>{const o={};for(const[k,v]of Object.entries(m))if(!has(ALIAS,k))o[k]=v;for(const[k,v]of Object.entries(m))if(has(ALIAS,k)&&!has(o,ALIAS[k]))o[ALIAS[k]]=v;return o};
 const aliCur=c=>Object.fromEntries(Object.entries(c).map(([d,m])=>[d,Object.fromEntries(Object.entries(m).map(([k,e])=>[k,e.alt?{...e,alt:ali(e.alt)}:e]))]));
-/* Older data -> v15. History, open workouts, own exercises and saved marks are taken over as they are. */
+/* Older data -> v16. History, open workouts, own exercises and saved marks are taken over as they are. */
 function migrate(d){
   const n={...freshState(),...d,...(d.v===1?(p=>({...p,devices:numberUp(p.devices)}))(defaultPlan()):planUp(d.v,d)),v:VERSION,muscle:d.v<5?{}:d.muscle};
   n.hist=aliHist(n.hist);n.muscle=aliMuscle(n.muscle);n.cur=aliCur(n.cur);
