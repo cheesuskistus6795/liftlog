@@ -13,7 +13,7 @@ const GEAR=[
  ['g-ebic','eGym Biceps Curl','eGym Bizeps','eGym curl biceps','m',['ebic']],
  ['g-back','Back Extension','Rückenstrecker','Banc à lombaires','m',['lowb','back-extension-machine']],
  ['g-cable-up','Upper Cable','Oberer Kabelzug','Poulie haute','c',['kneeling-cable-row','straight-arm-pulldown','one-arm-pulldown','trih','cable-face-pull','cable-crunch']],
- ['g-cable-low','Lower Cable','Unterer Kabelzug','Poulie basse','c',['cbic','neck','cable-lateral-raise','cable-front-raise','cable-overhead-extension','one-arm-cable-row','cable-kickback','cable-pull-through','cable-abduction','cable-adduction']],
+ ['g-cable-low','Lower Cable','Unterer Kabelzug','Poulie basse','c',['cbic','neck','cable-lateral-raise','cable-front-raise','cable-overhead-extension','one-arm-cable-row','cable-kickback','cable-pull-through','cable-adduction']],
  ['g-cable-dual','Dual Cable','Doppelter Kabelzug','Double poulie','c',['cable-fly','cable-chest-press','cable-rear-delt-fly','dual-cable-curl']],
  ['g-latpd','Lat Pulldown','Latzug','Tirage vertical','c',['latpd']],
  ['g-crow','Cable Row','Ruderzug','Rowing poulie','c',['crow']],
@@ -25,8 +25,7 @@ const GEAR=[
  ['g-thrust','eGym Hip Thrust','eGym Hip Thrust','eGym hip thrust','m',['thrust']],
  ['g-calf','Calf Machine','Waden-Maschine','Machine à mollets','m',['calfm']],
  ['g-scalf','Seated Calf Machine','Wadenmaschine sitzend','Mollets assis','m',['seated-calf-raise']],
- ['g-addu','Hip Adductor','Adduktoren-Maschine','Machine adducteurs','m',['addu']],
- ['g-abdu','Hip Abductor','Abduktoren-Maschine','Machine abducteurs','m',['abdu']],
+ ['g-addu','Hip Adductor/Abductor','Adduktoren-/Abduktoren-Maschine','Machine adducteurs/abducteurs','m',['addu']],
  ['g-crunch','Crunch Machine','Crunch-Maschine','Machine à crunchs','m',['machine-crunch']],
  ['g-mshould','Shoulder Press Machine','Schulterpresse','Presse à épaules','m',['machine-shoulder-press']],
  ['g-mpull','Pullover Machine','Pullover-Maschine','Machine pull-over','m',['machine-pullover']],
@@ -52,6 +51,18 @@ const CABLES=['g-cable-up','g-cable-low','g-cable-dual'];
 const gearFor=exs=>{const s=new Set(exs),hit=g=>g.exs.some(e=>family(e).some(v=>s.has(v))),cab=GEAR.some(g=>CABLES.includes(g.id)&&hit(g));return clone(GEAR.filter(g=>FREE.includes(g.id)||(cab&&CABLES.includes(g.id))||hit(g)))};
 /* v4 and v5 had one cable station and no free-weight devices. Exercises the person removed stay removed, own additions go to the upper cable. */
 const OLD_CABLE=['trih','trib','cbic','neck','cable-chest-press','cable-fly','cable-lateral-raise','cable-face-pull','cable-rear-delt-fly','cable-kickback','cable-pull-through','cable-adduction','cable-abduction','cable-crunch'];
+/* v16 (app v37): inner and outer thigh are one exercise with two versions, on one machine (also at the cable).
+   The two machines become one; a gym number or weight step that was entered stays; a name the person chose stays. */
+const HIP_BASE={abdu:'addu','cable-abduction':'cable-adduction'};
+const HIP_OLD=[{en:'Hip Adductor',de:'Adduktoren-Maschine',fr:'Machine adducteurs'},{en:'Hip Abductor',de:'Abduktoren-Maschine',fr:'Machine abducteurs'}].map(n=>JSON.stringify(n));
+function hipUp(list){const out=[];
+  for(const d0 of list){const d=clone(d0);d.exs=[...new Set(d.exs.map(e=>HIP_BASE[e]||e))];
+    if(d.id==='g-addu'||d.id==='g-abdu'){if(HIP_OLD.includes(JSON.stringify(d.name)))d.name=clone(GEAR.find(g=>g.id==='g-addu').name);
+      const a=out.find(x=>x.id==='g-addu');
+      if(a){a.exs=[...new Set([...a.exs,...d.exs])];if(!a.nr&&d.nr)a.nr=d.nr;if(!a.step&&d.step)a.step=d.step;continue}
+      d.id='g-addu'}
+    out.push(d)}
+  return out}
 function devicesUp(list){
   const out=list.flatMap(d=>{if(d.id!=='g-cable')return[clone(d)];
     const three=clone(GEAR.filter(g=>CABLES.includes(g.id))),gone=OLD_CABLE.filter(e=>!famOf(e).some(v=>d.exs.includes(v))),extra=d.exs.filter(e=>!OLD_CABLE.includes(e));

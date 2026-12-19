@@ -179,6 +179,8 @@ const VAR_LIST=[
  {ids:['lraise','hanging-knee-raise','lying-leg-raise'],labels:['on the chair','hanging','lying']},
  {ids:['crunch','bicycle-crunch'],labels:['with twist','bicycle'],title:{en:'Crunches',de:'Crunches',fr:'Crunchs'}},
  {ids:['hip-thrust','glute-bridge'],labels:['on the bench','on the floor'],title:{en:'Hip Thrust (no device)',de:'Hip Thrust (ohne Gerät)',fr:'Hip thrust (sans appareil)'}},
+ {ids:['addu','abdu'],labels:['inner','outer'],title:{en:'Hip Adductor / Abductor',de:'Adduktoren / Abduktoren',fr:'Adducteurs / abducteurs'}},
+ {ids:['cable-adduction','cable-abduction'],labels:['inner','outer'],title:{en:'Cable Adduction / Abduction',de:'Adduktion / Abduktion am Kabel',fr:'Adduction / abduction poulie'}},
  {ids:['trx','trx-row'],labels:['wide (rear delts)','narrow (back)'],title:{en:'TRX Row',de:'TRX-Rudern',fr:'Rowing TRX'}},
 ];
 

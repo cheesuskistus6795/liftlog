@@ -27,7 +27,9 @@ function orderHTML(c){
 function boxesHTML(){
   const w=words(query),all=libraryList(fSplit,fNo),list=w.length?all.filter(e=>hits(w,e,devNames(e))):all;
   if(!list.length)return `<p class="empty">${tx(w.length?'Nothing found.':'Assign exercises to your sessions and they appear here.')}</p>`+(w.length?'':`<button class="finish" data-addex>${tx('Add exercises')}</button>`);
-  return MUSCLES.map(m=>{const l=list.filter(i=>muscleOf(i)===m);return l.length?boxHTML(m,tx(m),l,w.length>0||isOpen(m),()=>l.map(exRow).join(''),w.length>0):''}).join('')}
+  /* v37: browsing all, a card sits under every muscle of its versions (hip machine under adductors and abductors); filtered or searched, once */
+  const many=!fSplit&&!w.length;
+  return MUSCLES.map(m=>{const l=list.filter(i=>many?famOf(i).some(v=>muscleOf(v)===m):muscleOf(i)===m);return l.length?boxHTML(m,tx(m),l,w.length>0||isOpen(m),()=>l.map(exRow).join(''),w.length>0):''}).join('')}
 const devNames=e=>S.devices.filter(d=>d.exs.some(x=>famOf(x).includes(e))).map(d=>L10(d.name)+' '+(d.nr||'')).join(' ');
 /* sessions inside the filter that have something to put in order */
 const orderable=()=>inFilter(fSplit,fNo).filter(c=>c.slots.length);
