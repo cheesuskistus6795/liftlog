@@ -134,7 +134,6 @@ js/coach.js @@ if(isWarm(s.ex))continue; @@
 js/coach.js @@ !taken.has(c)&&!isWarm(c)&&muscleOf(c)===m @@ !taken.has(c)&&muscleOf(c)===m
 js/store.js @@ &&(e.warm===undefined||typeof e.warm==='boolean') @@
 js/store.js @@ &&(e.skip===undefined||typeof e.skip==='boolean') @@
-js/store.js @@ VERSION=15 @@ VERSION=14
 js/create.js @@ e=addOwn(n,d?kindFor(dev):2,muscle,warm); @@ e=addOwn(n,d?kindFor(dev):2,muscle);
 js/create.js @@ else if(a==='warm'){draft.warm=!draft.warm;render();$('[data-n=warm]').focus()} @@ else if(a==='warm'){draft.warm=!draft.warm;render()}
 js/library.js @@ on=!isWarm(k); @@ on=true;

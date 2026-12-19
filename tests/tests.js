@@ -815,6 +815,7 @@ test('store v16: the two hip machines become one, number and step stay, a chosen
   const c=S.devices.find(d=>d.id==='g-cable-low');if(c){ok(!c.exs.includes('cable-abduction'));eq(c.exs.filter(e=>e==='cable-adduction').length,1)}
   eq(JSON.stringify(S.hist),h);eq(JSON.stringify(S.cycle),cy);eq(b.m.get(KEY+'.before-v16'),raw);
   const p=hipOld();p.devices.find(d=>d.id==='g-addu').name='My hip machine';chk(JSON.stringify(p));eq(S.devices.find(d=>d.id==='g-addu').name,'My hip machine');
+  const x=hipOld();x.devices.find(d=>d.id==='g-abdu').exs.push('lext');chk(JSON.stringify(x));eq(S.devices.find(d=>d.id==='g-addu').exs,['addu','lext']);
   const q=hipOld();q.devices=q.devices.filter(d=>d.id!=='g-addu');chk(JSON.stringify(q));ok(!S.devices.some(d=>d.id==='g-abdu'));eq(S.devices.find(d=>d.id==='g-addu').exs,['addu'])});
 test('backup v16: an older backup brings one hip machine',()=>{const o=hipOld();fresh();const t=JSON.stringify({app:'liftlog',v:15,created:'x',hist:[],own:{},muscle:{},warm:[],plan:cleanPlan(o)}),r=parseBackup(t);ok(!r.error,r.error);eq(r.plan.devices.filter(d=>d.id==='g-addu'||d.id==='g-abdu').map(d=>[d.id,d.nr]),[['g-addu','17']])});
 test('UI v37: the overview shows the hip machine once, with both versions',()=>{fresh();S.view='ex';S.sec=2;unfolded.add('g-addu');render();ok(!$('[data-box=g-abdu]'));eq(document.querySelectorAll('[data-box=g-addu] [data-ex]').length,1);ok($('[data-box=g-addu] [data-ex=addu] .vt').textContent.includes('inner · outer'))});
