@@ -215,3 +215,15 @@ js/core.js @@ return l?l.length:setsOf(slot)} @@ return setsOf(slot)}
 js/core.js @@ return l?l.length:setsOf(slot)} @@ return l?l.length:3}
 js/training.js @@ ${badIn(en)?title:`<button class="ttl" @@ ${false?title:`<button class="ttl"
 js/training.js @@ aria-expanded="true" aria-label="${title}: ${tx('Collapse')}">${title}</button> @@ aria-expanded="true">${title}</button>
+js/catalog.js @@  {ids:['addu','abdu'],labels:['inner','outer'], @@  {ids:['addu'],labels:['inner'],
+js/store.js @@ return v<16?{...t,devices:hipUp(t.devices)}:t} @@ return t}
+js/store.js @@ VERSION=16; @@ VERSION=15;
+js/devices.js @@ d.exs=[...new Set(d.exs.map(e=>HIP_BASE[e]||e))]; @@
+js/devices.js @@ if(HIP_OLD.includes(JSON.stringify(d.name)))d.name=clone(GEAR.find(g=>g.id==='g-addu').name); @@
+js/devices.js @@ if(HIP_OLD.includes(JSON.stringify(d.name))) @@ if(true)
+js/devices.js @@ if(!a.nr&&d.nr)a.nr=d.nr; @@
+js/devices.js @@ if(!a.step&&d.step)a.step=d.step; @@
+js/devices.js @@ a.exs=[...new Set([...a.exs,...d.exs])]; @@
+js/devices.js @@ d.id='g-addu'} @@ }
+js/library.js @@ const many=!fSplit&&!w.length; @@ const many=!fSplit;
+js/library.js @@ many?famOf(i).some(v=>muscleOf(v)===m):muscleOf(i)===m @@ muscleOf(i)===m

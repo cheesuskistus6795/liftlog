@@ -819,6 +819,12 @@ test('store v16: the two hip machines become one, number and step stay, a chosen
 test('backup v16: an older backup brings one hip machine',()=>{const o=hipOld();fresh();const t=JSON.stringify({app:'liftlog',v:15,created:'x',hist:[],own:{},muscle:{},warm:[],plan:cleanPlan(o)}),r=parseBackup(t);ok(!r.error,r.error);eq(r.plan.devices.filter(d=>d.id==='g-addu'||d.id==='g-abdu').map(d=>[d.id,d.nr]),[['g-addu','17']])});
 test('UI v37: the overview shows the hip machine once, with both versions',()=>{fresh();S.view='ex';S.sec=2;unfolded.add('g-addu');render();ok(!$('[data-box=g-abdu]'));eq(document.querySelectorAll('[data-box=g-addu] [data-ex]').length,1);ok($('[data-box=g-addu] [data-ex=addu] .vt').textContent.includes('inner · outer'))});
 test('UI v37: browsing all, the hip machine is under adductors and abductors; with a filter or a search once',()=>{PGOPEN=['Adductors','Abductors'];pg(1);ok($('[data-box=Adductors] [data-ex=addu]'));ok($('[data-box=Abductors] [data-ex=addu]'));click('[data-f=legs]');eq(document.querySelectorAll('[data-ex=addu]').length,1);click('[data-f=""]');type('#find','abdu');eq(document.querySelectorAll('[data-ex=addu]').length,1);type('#find','')});
+test('store v16, PO case: after the reload history, plan, open workout, rests and warm-ups are exactly the same; outer keeps its own history',()=>{const o=hipOld();o.pos='legs';
+  o.hist.push({id:'hx1',date:Date.now()-2*864e5,session:'legs',ex:[{id:'addu',sets:fs('30','',['10','10'])},{id:'abdu',sets:fs('35','',['12','11','10'])}]});
+  const lg=o.cycle.find(c=>c.id==='legs'),ab=lg.slots.find(x=>x.ex==='abdu');ab.pause=60;o.warm=['addu'];o.cur={legs:{[ab.id]:{alt:null,open:false,sets:[{w:'35',a:'',r:'12',d:true},{w:'',a:'',r:'',d:false}]}}};
+  const keep=d=>JSON.stringify([d.hist,d.cycle,d.splits,d.spare,d.cur,d.own,d.muscle,d.warm,d.pos]),before=keep(o);chk(JSON.stringify(o));eq(Store.problem,'');eq(keep(S),before);
+  S.lang='en';const sl=slotOf(ab.id);eq(sl.ex,'abdu');eq(restOf(sl),60);eq(lastSets('abdu').length,3);eq(lastSets('addu').length,2);ok(isWarm('abdu'));
+  S.view='train';allOpen=true;render();ok($(`.xf[data-slot="${ab.id}"] h2`).textContent.includes('Adductor / Abductor'));eq($(inp(ab.id,0,'w')).value,'35')});
 let fails=0;
 const log=T.map(([n,f])=>{try{f();return'ok    '+n}catch(e){fails++;return'FAIL  '+n+'\n      '+e.message}});
 $('#root').remove();$('#out').textContent=log.join('\n')+`\n\nRESULT ${T.length-fails}/${T.length} passed`;
