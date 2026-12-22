@@ -1,8 +1,8 @@
 "use strict";
 /* The one shared, versioned data store. Every plane reads and writes through S and save()/commit().
    Rules: never overwrite data we could not read; never report success when a write failed.
-   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. v10: own weight step per device. v11: declined suggestions of the coach (skip; not in backups). v12: no more rest days in the cycle; the coach also names missing muscles. v13: own exercise can be a warm-up; an open exercise can be skipped for today. v14: Basic or Advanced (mode); new installations start in Basic, older data stays Advanced. v15: any exercise can be a warm-up (warm, a list of exercise ids, part of backups); the mark moved out of own exercises. v16: hip adductor and abductor are one exercise on one machine; the two machines merge. */
-const KEY='fithack.v1',VERSION=16;
+   v1: fixed plan. v2: exercises per split. v3: exercises per session (= training day of the cycle). v4: machines. v5: muscles. v6: cable stations and free weights as devices, bench versions. v7: doubled exercises merged. v8: gym number per device, own rest per exercise. v9: goal (part of the plan); plane 1 got the goal as step 1. v10: own weight step per device. v11: declined suggestions of the coach (skip; not in backups). v12: no more rest days in the cycle; the coach also names missing muscles. v13: own exercise can be a warm-up; an open exercise can be skipped for today. v14: Basic or Advanced (mode); new installations start in Basic, older data stays Advanced. v15: any exercise can be a warm-up (warm, a list of exercise ids, part of backups); the mark moved out of own exercises. v16: hip adductor and abductor are one exercise on one machine; the two machines merge. v17: leg curl lying/seated is one card on one machine; the data of the leg curl moves to lying. */
+const KEY='fithack.v1',VERSION=17;
 let S=null;
 const Store={
   backend:null,        // localStorage, or a stand-in during tests
@@ -64,7 +64,7 @@ function planFrom2(d){
   return{splits:d.splits.map(p=>({id:p.id,name:p.name})),spare,cycle:d.cycle.map(c=>({id:c.id,split:c.split,slots:c.split?of(c.split):[]})),pos:d.pos}}
 /* any older plan as a current plan: the machines its exercises need are already chosen */
 const planOk=(v,d)=>(v===2?okPlan2:v===3?okPlan3:okPlan)(d)&&(v<9||okGoal(d.goal));
-function planUp(v,d){const p=v===2?planFrom2(d):d;const q={...p,devices:v<4?gearFor(exsOfPlan(aliPlan({...p,devices:[]}))):v<6?devicesUp(p.devices):p.devices};const r=v<7?aliPlan(q):q,t=v<8?{...r,devices:numberUp(r.devices)}:r;return v<16?{...t,devices:hipUp(t.devices)}:t}
+function planUp(v,d){const p=v===2?planFrom2(d):d;const q={...p,devices:v<4?gearFor(exsOfPlan(aliPlan({...p,devices:[]}))):v<6?devicesUp(p.devices):p.devices};const r=v<7?aliPlan(q):q,t=v<8?{...r,devices:numberUp(r.devices)}:r;const u=v<16?{...t,devices:hipUp(t.devices)}:t;return v<17?{...aliPlan(u,CURL_MOVE),devices:curlUp(u.devices)}:u}
 /* v14: two ways to see the app. Basic shows the essentials only; Advanced everything. Not part of backups, like the language. */
 const MODES=['basic','adv'];
 const isBasic=()=>S.mode==='basic';
@@ -91,14 +91,16 @@ function validState(d){
 /* Puts raw under its own key and proves it arrived. */
 function keepCopy(k,raw){try{Store.backend.setItem(k,raw);return Store.backend.getItem(k)===raw}catch(e){return false}}
 /* v7: an exercise that existed under two names becomes one. Nothing is dropped: sets of both are kept, in order. */
-const ali=ex=>has(ALIAS,ex)?ALIAS[ex]:ex;
-const aliList=a=>[...new Set(a.map(ali))];
-const aliSlots=a=>a.map(s=>({...s,ex:ali(s.ex),alts:aliList(s.alts)}));
-const aliHist=h=>h.map(w=>{const m=new Map();for(const e of w.ex){const id=ali(e.id);m.set(id,[...(m.get(id)||[]),...e.sets])}return{...w,ex:[...m].map(([id,sets])=>({id,sets}))}});
-const aliPlan=p=>({...p,spare:Object.fromEntries(Object.entries(p.spare).map(([k,a])=>[k,aliSlots(a)])),cycle:p.cycle.map(c=>({...c,slots:aliSlots(c.slots)})),devices:p.devices.map(d=>({...d,exs:aliList(d.exs)}))});
-const aliMuscle=m=>{const o={};for(const[k,v]of Object.entries(m))if(!has(ALIAS,k))o[k]=v;for(const[k,v]of Object.entries(m))if(has(ALIAS,k)&&!has(o,ALIAS[k]))o[ALIAS[k]]=v;return o};
-const aliCur=c=>Object.fromEntries(Object.entries(c).map(([d,m])=>[d,Object.fromEntries(Object.entries(m).map(([k,e])=>[k,e.alt?{...e,alt:ali(e.alt)}:e]))]));
-/* Older data -> v16. History, open workouts, own exercises and saved marks are taken over as they are. */
+/* v17 (app v39): the data of the leg curl (drawn seated) moves to the lying leg curl, as the PO always did it lying. The same helpers move it. */
+const CURL_MOVE={lcurl:'lying-leg-curl'};
+const ali=(ex,M=ALIAS)=>has(M,ex)?M[ex]:ex;
+const aliList=(a,M=ALIAS)=>[...new Set(a.map(x=>ali(x,M)))];
+const aliSlots=(a,M=ALIAS)=>a.map(s=>({...s,ex:ali(s.ex,M),alts:aliList(s.alts,M)}));
+const aliHist=(h,M=ALIAS)=>h.map(w=>{const m=new Map();for(const e of w.ex){const id=ali(e.id,M);m.set(id,[...(m.get(id)||[]),...e.sets])}return{...w,ex:[...m].map(([id,sets])=>({id,sets}))}});
+const aliPlan=(p,M=ALIAS)=>({...p,spare:Object.fromEntries(Object.entries(p.spare).map(([k,a])=>[k,aliSlots(a,M)])),cycle:p.cycle.map(c=>({...c,slots:aliSlots(c.slots,M)})),devices:p.devices.map(d=>({...d,exs:aliList(d.exs,M)}))});
+const aliMuscle=(m,M=ALIAS)=>{const o={};for(const[k,v]of Object.entries(m))if(!has(M,k))o[k]=v;for(const[k,v]of Object.entries(m))if(has(M,k)&&!has(o,M[k]))o[M[k]]=v;return o};
+const aliCur=(c,M=ALIAS)=>Object.fromEntries(Object.entries(c).map(([d,m])=>[d,Object.fromEntries(Object.entries(m).map(([k,e])=>[k,e.alt?{...e,alt:ali(e.alt,M)}:e]))]));
+/* Older data -> v17. History, open workouts, own exercises and saved marks are taken over as they are. */
 function migrate(d){
   const n={...freshState(),...d,...(d.v===1?(p=>({...p,devices:numberUp(p.devices)}))(defaultPlan()):planUp(d.v,d)),v:VERSION,muscle:d.v<5?{}:d.muscle};
   n.hist=aliHist(n.hist);n.muscle=aliMuscle(n.muscle);n.cur=aliCur(n.cur);
@@ -107,7 +109,9 @@ function migrate(d){
   if(d.v<5){n.edit='';if(n.step===3&&n.view==='plan')n.view='ex';n.step=n.sec=1}
   if(d.v<9){if(n.step===1||n.step===2)n.step++;n.goal=''}   // v9: the goal became step 1, split and cycle moved one on
   if(d.v<14)n.mode='adv';                                  // v14: whoever used the app before keeps everything (Advanced)
+  if(d.v<17){n.hist=aliHist(n.hist,CURL_MOVE);n.muscle=aliMuscle(n.muscle,CURL_MOVE);n.cur=aliCur(n.cur,CURL_MOVE)}   // v17: leg curl data to lying
   if(d.v<15){n.warm=warmOfOwn(n.own);n.own=cleanOwn(n.own)}   // v15: the warm-up mark leaves the own exercises
+  if(d.v<17)n.warm=aliList(n.warm,CURL_MOVE);
   if(d.v<12){const rest=n.cycle.filter(c=>!c.split).map(c=>c.id);n.cycle=n.cycle.filter(c=>c.split);for(const k of rest){delete n.cur[k];delete n.done[k]}}   // v12: rest days go
   return n}
 function fixPos(){

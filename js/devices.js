@@ -20,7 +20,7 @@ const GEAR=[
  ['g-kick','Glute Kickback Machine','Kickback-Maschine','Machine kickback fessiers','m',['kick']],
  ['g-lpress','Leg Press','Beinpresse','Presse à cuisses','m',['lpress','leg-press-calf-raise']],
  ['g-hack','Hack Squat Machine','Hackenschmidt-Maschine','Hack squat','m',['hack-squat-machine']],
- ['g-lcurl','Leg Curl','Beincurl-Maschine','Machine curl jambes','m',['lcurl']],
+ ['g-lcurl','Leg Curl','Beincurl-Maschine','Machine curl jambes','m',['lying-leg-curl']],
  ['g-lext','Leg Extension','Beinstrecker','Extension des jambes','m',['lext']],
  ['g-thrust','eGym Hip Thrust','eGym Hip Thrust','eGym hip thrust','m',['thrust']],
  ['g-calf','Calf Machine','Waden-Maschine','Machine à mollets','m',['calfm']],
@@ -31,7 +31,6 @@ const GEAR=[
  ['g-mpull','Pullover Machine','Pullover-Maschine','Machine pull-over','m',['machine-pullover']],
  ['g-mbic','Biceps Machine (preacher)','Bizeps-Maschine (Scott)','Machine à biceps (pupitre)','m',['machine-preacher-curl']],
  ['g-mtri','Triceps Machine','Trizeps-Maschine','Machine à triceps','m',['machine-triceps-extension']],
- ['g-lyingcurl','Lying Leg Curl','Beincurl liegend','Leg curl allongé','m',['lying-leg-curl']],
  ['g-stcalf','Standing Calf Machine','Wadenmaschine stehend','Mollets debout','m',['standing-calf-raise']],
  ['g-db','Dumbbells','Kurzhantel','Haltères','f',['dumbbell-bench-press','dumbbell-fly','dumbbell-shoulder-press','dumbbell-lateral-raise','dumbbell-front-raise','dumbbell-rear-delt-raise','one-arm-dumbbell-row','dumbbell-shrug','dumbbell-upright-row','dumbbell-curl','concentration-curl','overhead-dumbbell-extension','dumbbell-kickback','goblet-squat','walking-lunges','bulgarian-split-squat','step-ups','dumbbell-rdl','dumbbell-leg-curl','sumo-squat']],
  ['g-bb','Barbell','Langhantel','Barre','f',['barbell-bench-press','barbell-overhead-press','barbell-upright-row','barbell-shrug','barbell-row','deadlift','romanian-deadlift','barbell-squat','barbell-lunges','good-morning','barbell-hip-thrust','barbell-calf-raise']],
@@ -55,14 +54,17 @@ const OLD_CABLE=['trih','trib','cbic','neck','cable-chest-press','cable-fly','ca
    The two machines become one; a gym number or weight step that was entered stays; a name the person chose stays. */
 const HIP_BASE={abdu:'addu','cable-abduction':'cable-adduction'};
 const HIP_OLD=[{en:'Hip Adductor',de:'Adduktoren-Maschine',fr:'Machine adducteurs'},{en:'Hip Abductor',de:'Abduktoren-Maschine',fr:'Machine abducteurs'}].map(n=>JSON.stringify(n));
-function hipUp(list){const out=[];
-  for(const d0 of list){const d=clone(d0);d.exs=[...new Set(d.exs.map(e=>HIP_BASE[e]||e))];
-    if(d.id==='g-addu'||d.id==='g-abdu'){if(HIP_OLD.includes(JSON.stringify(d.name)))d.name=clone(GEAR.find(g=>g.id==='g-addu').name);
-      const a=out.find(x=>x.id==='g-addu');
+function mergeDev(list,keep,drop,old,base){const out=[];
+  for(const d0 of list){const d=clone(d0);d.exs=[...new Set(d.exs.map(e=>base[e]||e))];
+    if(d.id===keep||d.id===drop){if(old.includes(JSON.stringify(d.name)))d.name=clone(GEAR.find(g=>g.id===keep).name);
+      const a=out.find(x=>x.id===keep);
       if(a){a.exs=[...new Set([...a.exs,...d.exs])];if(!a.nr&&d.nr)a.nr=d.nr;if(!a.step&&d.step)a.step=d.step;continue}
-      d.id='g-addu'}
+      d.id=keep}
     out.push(d)}
   return out}
+const hipUp=list=>mergeDev(list,'g-addu','g-abdu',HIP_OLD,HIP_BASE);
+/* v17 (app v39): leg curl lying and seated are one card on one machine; the old leg curl's data became lying (store.js) */
+const curlUp=list=>mergeDev(list,'g-lcurl','g-lyingcurl',[JSON.stringify({en:'Lying Leg Curl',de:'Beincurl liegend',fr:'Leg curl allongé'})],{lcurl:'lying-leg-curl'});
 function devicesUp(list){
   const out=list.flatMap(d=>{if(d.id!=='g-cable')return[clone(d)];
     const three=clone(GEAR.filter(g=>CABLES.includes(g.id))),gone=OLD_CABLE.filter(e=>!famOf(e).some(v=>d.exs.includes(v))),extra=d.exs.filter(e=>!OLD_CABLE.includes(e));

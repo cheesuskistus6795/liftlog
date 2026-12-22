@@ -93,8 +93,10 @@ function backHTML(id,mode,slotId){
   return `<div class="seg2 sm" role="group" aria-label="${tx('Graph')}: ${n}">${[['v',exOf(id).bw||!any?'Reps':'Volume'],['a','Ø per set'],...(any?[['m','Top weight']]:[])].map(([x,l])=>`<button data-metric="${x}" data-id="${slotId||''}" aria-pressed="${x===m}">${tx(l)}</button>`).join('')}</div>
    <p class="meta">${tx(title)} · ${k} ${k>1?tx('sessions'):tx('session')}</p>${chart(pts,byReps?'reps':'kg',n)}`}
 /* behind the gear: backup, list of workouts, delete */
+/* v39: which version runs, read from the file version in index.html (?v=N), so a phone that still shows an old one can be told */
+const appVersion=()=>{const s=document.querySelector('script[src*="app.js"]'),m=s&&/[?&]v=(\d+)/.exec(s.getAttribute('src'));return m?m[1]:''};
 function moreHTML(){
   return `<h2 class="hd">${tx('Backup')}</h2>${backupBar()}<h2 class="hd">${tx('All workouts')}</h2>`
    +(S.hist.length?S.hist.slice().reverse().map(h=>`<div class="hist"><h3>${sessName(h.session,h.name)}<span>${h.seed?tx('From your notes'):new Date(h.date).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</span></h3>
    ${h.ex.map(e=>`<p><b>${esc(exName(e.id))}</b> ${e.sets.map(sx).join(', ')}</p>`).join('')}</div>`).join(''):`<p class="empty">${tx('No workouts saved yet. Finish a session and it shows up here.')}</p>`)
-   +`<div class="foot">${S.hist.length?`<button class="link" data-wipe>${tx('Delete all data')}</button>`:''}</div>`}
+   +`<div class="foot">${S.hist.length?`<button class="link" data-wipe>${tx('Delete all data')}</button>`:''}${appVersion()?`<p class="meta" id="appv">${tx('App version')} ${appVersion()}</p>`:''}</div>`}

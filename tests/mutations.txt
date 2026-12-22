@@ -212,18 +212,17 @@ js/backup.js @@ d.v<15?(d.v>1?warmOfOwn(d.own):[]):d.warm||[] @@ d.warm||[]
 js/backup.js @@ for(const k of warm||[])if(!S.warm.includes(k))S.warm.push(k); @@
 js/core.js @@ return l?l.length:setsOf(slot)} @@ return setsOf(slot)}
 js/core.js @@ return l?l.length:setsOf(slot)} @@ return l?l.length:3}
-js/training.js @@ ${badIn(en)?title:`<button class="ttl" @@ ${false?title:`<button class="ttl"
-js/training.js @@ aria-expanded="true" aria-label="${title}: ${tx('Collapse')}">${title}</button> @@ aria-expanded="true">${title}</button>
+js/training.js @@ ${badIn(en)?title+vt:`<button class="ttl" @@ ${false?title+vt:`<button class="ttl"
+js/training.js @@ aria-label="${title}${vl?' '+esc(vl):''}: ${tx('Collapse')}" @@
 js/catalog.js @@  {ids:['addu','abdu'],labels:['inner','outer'], @@  {ids:['addu'],labels:['inner'],
-js/store.js @@ return v<16?{...t,devices:hipUp(t.devices)}:t} @@ return t}
-js/store.js @@ VERSION=16; @@ VERSION=15;
-js/devices.js @@ d.exs=[...new Set(d.exs.map(e=>HIP_BASE[e]||e))]; @@
-js/devices.js @@ if(HIP_OLD.includes(JSON.stringify(d.name)))d.name=clone(GEAR.find(g=>g.id==='g-addu').name); @@
-js/devices.js @@ if(HIP_OLD.includes(JSON.stringify(d.name))) @@ if(true)
+js/store.js @@ const u=v<16?{...t,devices:hipUp(t.devices)}:t; @@ const u=t;
+js/devices.js @@ d.exs=[...new Set(d.exs.map(e=>base[e]||e))]; @@
+js/devices.js @@ if(old.includes(JSON.stringify(d.name)))d.name=clone(GEAR.find(g=>g.id===keep).name); @@
+js/devices.js @@ if(old.includes(JSON.stringify(d.name))) @@ if(true)
 js/devices.js @@ if(!a.nr&&d.nr)a.nr=d.nr; @@
 js/devices.js @@ if(!a.step&&d.step)a.step=d.step; @@
 js/devices.js @@ a.exs=[...new Set([...a.exs,...d.exs])]; @@
-js/devices.js @@ d.id='g-addu'} @@ }
+js/devices.js @@ d.id=keep} @@ }
 js/library.js @@ const many=!fSplit&&!w.length; @@ const many=!fSplit;
 js/library.js @@ many?famOf(i).some(v=>muscleOf(v)===m):muscleOf(i)===m @@ muscleOf(i)===m
 js/training.js @@ ${warmBtn(isWarm(activeEx(slot,entry(slot))),`data-w="warm" data-id="${slot.id}"`,esc(`${n}: ${tx('Warm-up')}`))} @@
@@ -231,3 +230,21 @@ js/training.js @@ ${isWarm(id)?`<span class="tag">${tx('Warm-up')}</span>`:''} @
 js/training.js @@ const k=baseOf(activeEx(slot,entry(slot))),on=!isWarm(k); @@ const k=baseOf(slot.ex),on=!isWarm(k);
 js/training.js @@ if(on)S.warm.push(k)},tx(on? @@ },tx(on?
 js/training.js @@ const b=$(`[data-w=warm][data-id="${id}"]`);if(b)b.focus({preventScroll:true})} @@ }
+js/store.js @@ const CURL_MOVE={lcurl:'lying-leg-curl'}; @@ const CURL_MOVE={};
+js/store.js @@ return v<17?{...aliPlan(u,CURL_MOVE),devices:curlUp(u.devices)}:u} @@ return v<17?{...u,devices:curlUp(u.devices)}:u}
+js/store.js @@ devices:curlUp(u.devices)}:u} @@ devices:u.devices}:u}
+js/store.js @@ n.hist=aliHist(n.hist,CURL_MOVE); @@
+js/store.js @@ n.muscle=aliMuscle(n.muscle,CURL_MOVE); @@
+js/store.js @@ n.cur=aliCur(n.cur,CURL_MOVE)} @@ }
+js/store.js @@   if(d.v<17)n.warm=aliList(n.warm,CURL_MOVE); @@
+js/store.js @@ VERSION=17; @@ VERSION=16;
+js/store.js @@ const ali=(ex,M=ALIAS)=>has(M,ex)?M[ex]:ex; @@ const ali=(ex,M=ALIAS)=>has(ALIAS,ex)?ALIAS[ex]:ex;
+js/backup.js @@ hist:d.v<17?aliHist(h7,CURL_MOVE):h7 @@ hist:h7
+js/backup.js @@ muscle:d.v<17?aliMuscle(m,CURL_MOVE):m @@ muscle:m
+js/backup.js @@ warm:d.v<17?aliList(w15,CURL_MOVE):w15 @@ warm:w15
+js/catalog.js @@  {ids:['lying-leg-curl','lcurl'],labels:['lying','seated'], @@  {ids:['lying-leg-curl'],labels:['lying'],
+js/devices.js @@ const curlUp=list=>mergeDev(list,'g-lcurl','g-lyingcurl', @@ const curlUp=list=>mergeDev(list,'g-lcurl','g-x',
+js/history.js @@ ${appVersion()?`<p class="meta" id="appv">${tx('App version')} ${appVersion()}</p>`:''} @@
+js/history.js @@ return m?m[1]:''}; @@ return ''};
+js/training.js @@ const vl=fam?tx(VLABELS[id]):'' @@ const vl=''
+js/training.js @@ ${title}${vt}</button> @@ ${title}</button>
