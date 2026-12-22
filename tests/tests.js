@@ -6,7 +6,7 @@ const mem=(init,opt={})=>{const m=new Map(Object.entries(init||{}));return{m,fai
 const SHIPPED=SEED.length;
 // made-up numbers, only for the tests
 const fs=(w,a,r)=>r.map(x=>({w,a,r:x}));
-SEED.push({session:'legs',ex:[{id:'lcurl',sets:fs('17','',['11'])}]},{session:'pull',ex:[{id:'latpd',sets:fs('33','1',['11','7','12'])},{id:'b4',sets:fs('27','',['11'])}]},{session:'push',ex:[{id:'d8',sets:fs('44','1.5',['7','9','5'])},{id:'d4',sets:fs('36','',['11'])}]});
+SEED.push({session:'legs',ex:[{id:'lying-leg-curl',sets:fs('17','',['11'])}]},{session:'pull',ex:[{id:'latpd',sets:fs('33','1',['11','7','12'])},{id:'b4',sets:fs('27','',['11'])}]},{session:'push',ex:[{id:'d8',sets:fs('44','1.5',['7','9','5'])},{id:'d4',sets:fs('36','',['11'])}]});
 /* most tests work on a filled plan; newcomers start empty, see v16 */
 const emptyFresh=freshState;freshState=()=>({...emptyFresh(),mode:'adv',view:'train',...defaultPlan()});
 const T=[],test=(n,f)=>T.push([n,f]);
@@ -70,7 +70,7 @@ test('UI: type, tick, focus, timer, finish dialog, history',()=>{
   click('[data-ans="no"]');eq(S.hist.length,3);click('[data-finish]');click('[data-ans="with"]');eq(S.hist.length,4);eq(S.view,'stretch');eq(S.hist[3].ex[0].sets.length,2);ok(!$('#timer').classList.contains('on'))});
 test('UI: every session and view in every language renders, no undefined/NaN',()=>{for(const l of['en','de','fr'])for(const v of['train','stretch','more','ex','plan'])for(const p of DEFAULT_PLAN){Object.assign(S,{lang:l,view:v,pos:p.id});render();ok(!/undefined|NaN|\[object/.test($('#app').innerHTML),[l,v,p.id].join())}});
 test('UI: all controls have accessible names',()=>{S.view='train';render();for(const el of document.querySelectorAll('#page button,#page input,#page select'))ok(el.getAttribute('aria-label')||el.textContent.trim(),el.outerHTML)});
-test('UI: invalid input is marked and cannot be finished',()=>{S.view='train';S.pos='legs';S.cur={};render();type(inp('lcurl',0,'w'),'4x');eq($(inp('lcurl',0,'w')).getAttribute('aria-invalid'),'true');click('[data-done="lcurl:0"]');ok(!S.cur.legs.lcurl.sets[0].d);type(inp('lcurl',0,'w'),'40');ok(!$(inp('lcurl',0,'w')).hasAttribute('aria-invalid'))});
+test('UI: invalid input is marked and cannot be finished',()=>{S.view='train';S.pos='legs';S.cur={};render();type(inp('lying-leg-curl',0,'w'),'4x');eq($(inp('lying-leg-curl',0,'w')).getAttribute('aria-invalid'),'true');click('[data-done="lying-leg-curl:0"]');ok(!S.cur.legs['lying-leg-curl'].sets[0].d);type(inp('lying-leg-curl',0,'w'),'40');ok(!$(inp('lying-leg-curl',0,'w')).hasAttribute('aria-invalid'))});
 test('UI: enlarge opens, closes, returns focus',()=>{S.view='train';S.pos='push';render();const s='[data-slot="d8"] .xa [data-zoom]';$(s).focus();click(s);ok(!$('#zoom').hidden);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));ok($('#zoom').hidden);ok($('#page').inert===false);ok(document.activeElement.matches(s),'focus not returned')});
 test('UI: every animation paints something',()=>{const c=document.createElement('canvas');c.width=c.height=120;const C={bg:'#0a0a0b',ink:'#f1ede8',line:'#2b2b2f',acc:'#ff7a18',sf:'#141416'};for(const k in SC)for(const t of[0,.7,1.5]){paint(c,SC[k],t,C,false);ok(c.getContext('2d').getImageData(0,0,120,120).data.some(x=>x),k)}});
 test('UI: wipe asks first',()=>{S.view='more';render();click('[data-wipe]');click('[data-ans="no"]');ok(S.hist.length);click('[data-wipe]');click('[data-ans="yes"]');eq(S.hist,[])});
@@ -465,7 +465,7 @@ test('own exercise: not offered inside the order of a session',()=>{ov('push','p
 
 
 // v18: all devices from the start, visible remove, ten more devices
-const NEW10=['g-mshould','g-mpull','g-mbic','g-mtri','g-lyingcurl','g-stcalf','g-smith','g-tbar','g-pullbar','g-kb'];
+const NEW10=['g-mshould','g-mpull','g-mbic','g-mtri','g-lcurl','g-stcalf','g-smith','g-tbar','g-pullbar','g-kb'];
 test('PO: the ten new devices exist, with exercises that have muscle, figure and 3 names',()=>{eq(new Set(GEAR.map(g=>g.id)).size,GEAR.length);for(const i of NEW10){const g=GEAR.find(g=>g.id===i);ok(g&&g.exs.length,i);for(const l of['en','de','fr'])ok(g.name[l]);for(const e of g.exs.flatMap(family)){ok(MUSCLE_OF[e]&&MUSCLE_OF[e]!=='Other',e);ok(SC[EX[e].scene],e)}}});
 test('no cardio devices',()=>ok(!/treadmill|laufband|crosstrainer|ergometer|\bbike\b|\bvelo\b/i.test(JSON.stringify([GEAR,Object.values(EX).map(e=>e.name)]))));
 test('muscles of the new exercises',()=>{const m={'machine-shoulder-press':'Shoulders','machine-pullover':'Back','machine-preacher-curl':'Biceps','machine-triceps-extension':'Triceps','lying-leg-curl':'Hamstrings','standing-calf-raise':'Calves','smith-squat':'Quads','smith-bench-press':'Chest','smith-incline-press':'Chest','smith-row':'Back','t-bar-row':'Back','chin-up':'Back','kettlebell-swing':'Glutes','kettlebell-press':'Shoulders'};for(const k in m)eq([k,MUSCLE_OF[k]],[k,m[k]])});
@@ -813,7 +813,7 @@ const hipOld=()=>{fresh();const o=clone(S);o.v=15;o.devices=o.devices.filter(d=>
 test('store v16: the two hip machines become one, number and step stay, a chosen name stays; plan, history and copy kept',()=>{const o=hipOld(),h=JSON.stringify(o.hist),cy=JSON.stringify(o.cycle),raw=JSON.stringify(o),b=chk(raw);eq(Store.problem,'');eq(S.v,VERSION);
   const m=S.devices.filter(d=>d.id==='g-addu'||d.id==='g-abdu');eq(m.length,1);eq([m[0].id,m[0].nr,m[0].step,m[0].name.de],['g-addu','17',5,'Adduktoren-/Abduktoren-Maschine']);eq(m[0].exs,['addu']);
   const c=S.devices.find(d=>d.id==='g-cable-low');if(c){ok(!c.exs.includes('cable-abduction'));eq(c.exs.filter(e=>e==='cable-adduction').length,1)}
-  eq(JSON.stringify(S.hist),h);eq(JSON.stringify(S.cycle),cy);eq(b.m.get(KEY+'.before-v16'),raw);
+  eq(JSON.stringify(S.hist),h);eq(JSON.stringify(S.cycle),cy);eq(b.m.get(KEY+'.before-v'+VERSION),raw);
   const p=hipOld();p.devices.find(d=>d.id==='g-addu').name='My hip machine';chk(JSON.stringify(p));eq(S.devices.find(d=>d.id==='g-addu').name,'My hip machine');
   const x=hipOld();x.devices.find(d=>d.id==='g-abdu').exs.push('lext');chk(JSON.stringify(x));eq(S.devices.find(d=>d.id==='g-addu').exs,['addu','lext']);
   const q=hipOld();q.devices=q.devices.filter(d=>d.id!=='g-addu');chk(JSON.stringify(q));ok(!S.devices.some(d=>d.id==='g-abdu'));eq(S.devices.find(d=>d.id==='g-addu').exs,['addu'])});
@@ -831,6 +831,19 @@ test('UI v38: the card menu marks the exercise as warm-up and back, keeps focus,
   click(sel);ok(isWarm('d8'));eq($('#toast').textContent,'Marked as warm-up.');eq($(sel).getAttribute('aria-pressed'),'true');ok(document.activeElement.matches(sel));ok($('.xf[data-slot=d8] h2 .tag').textContent.includes('Warm-up'));
   click(sel);ok(!isWarm('d8'));eq($('#toast').textContent,'No longer a warm-up.');ok(!$('.xf[data-slot=d8] h2 .tag'));tools='';S.mode='adv'}});
 test('UI v38: on a swapped card the exercise done today is marked',()=>{go();S.warm=[];pick(slotOf('lat2'),'dumbbell-fly');render();click('[data-tools=lat2]');click('[data-w=warm][data-id=lat2]');ok(isWarm('dumbbell-fly'));ok(!isWarm('lat2'));tools=''});
+// ---------- v39: leg curl lying/seated is one card on one machine; the old leg curl's data becomes lying ----------
+test('v39 curl: one card lying and seated, one machine',()=>{eq(famOf('lcurl'),['lying-leg-curl','lcurl']);eq(baseOf('lcurl'),'lying-leg-curl');S.lang='de';eq(cardName(baseOf('lcurl')),'Beincurl');eq([tx(VLABELS['lying-leg-curl']),tx(VLABELS.lcurl)],['liegend','sitzend']);eq(exName('lcurl'),'Beincurl sitzend');S.lang='en';
+  eq(GEAR.find(g=>g.id==='g-lcurl').exs,['lying-leg-curl']);ok(!GEAR.some(g=>g.id==='g-lyingcurl'));ok(ON_GEAR.has('lcurl'))});
+const curlOld=()=>{fresh();const o=clone(S);o.v=16;const lg=o.cycle.find(c=>c.id==='legs');lg.slots=lg.slots.filter(x=>x.ex!=='lying-leg-curl');lg.slots.unshift({id:'lc',ex:'lcurl',sets:3,reps:'10',rest:60,pause:90,alts:['nordic-curl']});
+  o.hist=[{id:'c1',date:Date.now()-5*864e5,session:'legs',ex:[{id:'lcurl',sets:fs('30','',['10','9'])}]},{id:'c2',date:Date.now()-2*864e5,session:'legs',ex:[{id:'lcurl',sets:fs('32','',['10'])},{id:'lying-leg-curl',sets:fs('20','',['8'])},{id:'lext',sets:fs('40','',['12'])}]}];
+  o.cur={legs:{lc:{alt:null,open:false,sets:[{w:'33',a:'',r:'10',d:true},{w:'',a:'',r:'',d:false}]}}};o.warm=['lcurl'];o.muscle={lcurl:'Glutes'};
+  o.devices=o.devices.filter(d=>d.id!=='g-lcurl'&&d.id!=='g-lyingcurl');o.devices.push({id:'g-lcurl',name:{en:'Leg Curl',de:'Beincurl-Maschine',fr:'Machine curl jambes'},type:'m',nr:'12',exs:['lcurl']},{id:'g-lyingcurl',name:{en:'Lying Leg Curl',de:'Beincurl liegend',fr:'Leg curl allongé'},type:'m',step:2.5,exs:['lying-leg-curl']});return o};
+test('store v17: leg curl data moves to lying: history, plan with its rest, open workout, warm-up, muscle; one machine; copy kept',()=>{const o=curlOld(),raw=JSON.stringify(o),b=chk(raw);eq(Store.problem,'');eq(S.v,VERSION);
+  eq(S.hist.map(w=>w.ex.map(e=>e.id+':'+e.sets.length).join(',')),['lying-leg-curl:2','lying-leg-curl:2,lext:1']);ok(!JSON.stringify(S).includes('"lcurl"'));
+  const sl=S.cycle.find(c=>c.id==='legs').slots[0];eq([sl.id,sl.ex,sl.pause,sl.alts],['lc','lying-leg-curl',90,['nordic-curl']]);eq(S.cur.legs.lc.sets[0].w,'33');eq(S.warm,['lying-leg-curl']);eq(S.muscle,{'lying-leg-curl':'Glutes'});
+  const m=S.devices.filter(d=>d.id==='g-lcurl'||d.id==='g-lyingcurl');eq(m.map(d=>[d.id,d.nr,d.step,d.exs]),[['g-lcurl','12',2.5,['lying-leg-curl']]]);eq(b.m.get(KEY+'.before-v17'),raw)});
+test('backup v17: an older backup brings the leg curl data as lying',()=>{const o=curlOld();fresh();const r=parseBackup(JSON.stringify({app:'liftlog',v:16,created:'x',hist:o.hist,own:{},muscle:o.muscle,warm:o.warm,plan:cleanPlan(o)}));ok(!r.error,r.error);
+  eq(r.hist[1].ex.map(e=>e.id),['lying-leg-curl','lext']);eq(r.warm,['lying-leg-curl']);eq(r.muscle,{'lying-leg-curl':'Glutes'});eq(r.plan.cycle.find(c=>c.id==='legs').slots[0].ex,'lying-leg-curl');eq(r.plan.devices.filter(d=>/curl$/.test(d.id)).map(d=>d.id),['g-lcurl'])});
 let fails=0;
 const log=T.map(([n,f])=>{try{f();return'ok    '+n}catch(e){fails++;return'FAIL  '+n+'\n      '+e.message}});
 $('#root').remove();$('#out').textContent=log.join('\n')+`\n\nRESULT ${T.length-fails}/${T.length} passed`;

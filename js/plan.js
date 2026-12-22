@@ -28,7 +28,7 @@ const DEFAULT_PLAN=[
 {id:"legs",name:{"en":"Legs","de":"Beine","fr":"Jambes"},slots:[
   {"ex":"kick","sets":3,"reps":"10","rest":60,"alts":["cable-kickback","hip-thrust","bodyweight-donkey-kick"]},
   {"ex":"lpress","sets":4,"reps":"10","rest":120,"alts":["hack-squat-machine","goblet-squat","walking-lunges"]},
-  {"ex":"lcurl","sets":3,"reps":"10","rest":60,"alts":["stability-ball-leg-curl","nordic-curl","dumbbell-leg-curl"]},
+  {"ex":"lying-leg-curl","sets":3,"reps":"10","rest":60,"alts":["stability-ball-leg-curl","nordic-curl","dumbbell-leg-curl"]},
   {"ex":"thrust","sets":3,"reps":"10","rest":90,"alts":["barbell-hip-thrust","glute-bridge","cable-pull-through"]},
   {"ex":"calfm","sets":3,"reps":"10","rest":45,"alts":["seated-calf-raise","leg-press-calf-raise","single-leg-calf-raise"]},
   {"ex":"lext","sets":3,"reps":"10","rest":60,"alts":["sissy-squat","bulgarian-split-squat","step-ups"]},

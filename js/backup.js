@@ -27,7 +27,9 @@ function parseBackup(text){
       for(const s of e.sets)if(!validSet(s)||num(s.w)===null||num(s.a)===null||reps(s.r)===null)return{error:'bad'};
       ex.push({id:e.id,sets:e.sets.map(s=>({w:s.w,a:s.a,r:s.r}))})}
     hist.push({id:h.id,date:h.date,session:h.session,...(h.name===undefined?{}:{name:cleanName(h.name)}),ex})}
-  return{hist:d.v<7?aliHist(hist):hist,own:d.v>1?cleanOwn(d.own):{},muscle:aliMuscle(d.muscle||{}),warm:aliList(d.v<15?(d.v>1?warmOfOwn(d.own):[]):d.warm||[]),plan:d.v>1?cleanPlan(planUp(d.v,d.plan)):null}}
+  // v17: leg curl data of older files to lying
+  const h7=d.v<7?aliHist(hist):hist,w15=aliList(d.v<15?(d.v>1?warmOfOwn(d.own):[]):d.warm||[]),m=aliMuscle(d.muscle||{});
+  return{hist:d.v<17?aliHist(h7,CURL_MOVE):h7,own:d.v>1?cleanOwn(d.own):{},muscle:d.v<17?aliMuscle(m,CURL_MOVE):m,warm:d.v<17?aliList(w15,CURL_MOVE):w15,plan:d.v>1?cleanPlan(planUp(d.v,d.plan)):null}}
 const newOnes=hist=>{const k=new Set(S.hist.map(h=>h.id));return hist.filter(h=>!k.has(h.id))};
 /* a backup from before v9 has no goal; then the goal here stays */
 const samePlan=p=>{const s=x=>JSON.stringify([x.splits,x.cycle,x.spare,x.devices]);return s(p)===s(cleanPlan(S))&&(p.goal===undefined||p.goal===S.goal)};
