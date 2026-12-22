@@ -844,6 +844,7 @@ test('store v17: leg curl data moves to lying: history, plan with its rest, open
   const m=S.devices.filter(d=>d.id==='g-lcurl'||d.id==='g-lyingcurl');eq(m.map(d=>[d.id,d.nr,d.step,d.exs]),[['g-lcurl','12',2.5,['lying-leg-curl']]]);eq(b.m.get(KEY+'.before-v17'),raw)});
 test('backup v17: an older backup brings the leg curl data as lying',()=>{const o=curlOld();fresh();const r=parseBackup(JSON.stringify({app:'liftlog',v:16,created:'x',hist:o.hist,own:{},muscle:o.muscle,warm:o.warm,plan:cleanPlan(o)}));ok(!r.error,r.error);
   eq(r.hist[1].ex.map(e=>e.id),['lying-leg-curl','lext']);eq(r.warm,['lying-leg-curl']);eq(r.muscle,{'lying-leg-curl':'Glutes'});eq(r.plan.cycle.find(c=>c.id==='legs').slots[0].ex,'lying-leg-curl');eq(r.plan.devices.filter(d=>/curl$/.test(d.id)).map(d=>d.id),['g-lcurl'])});
+test('UI v39: the gear page shows which version runs, from the file version',()=>{go();const sc=document.querySelector('script[src*="app.js"]'),old=sc.getAttribute('src');S.view='more';render();ok(!$('#appv'));sc.setAttribute('src',old+'?v=99');render();eq($('#appv').textContent,'App version 99');S.lang='de';render();eq($('#appv').textContent,'App-Version 99');S.lang='en';sc.setAttribute('src',old)});
 let fails=0;
 const log=T.map(([n,f])=>{try{f();return'ok    '+n}catch(e){fails++;return'FAIL  '+n+'\n      '+e.message}});
 $('#root').remove();$('#out').textContent=log.join('\n')+`\n\nRESULT ${T.length-fails}/${T.length} passed`;
