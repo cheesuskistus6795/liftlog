@@ -826,6 +826,11 @@ test('store v16, PO case: after the reload history, plan, open workout, rests an
   const keep=d=>JSON.stringify([d.hist,d.cycle,d.splits,d.spare,d.cur,d.own,d.muscle,d.warm,d.pos]),before=keep(o);chk(JSON.stringify(o));eq(Store.problem,'');eq(keep(S),before);
   S.lang='en';const sl=slotOf(ab.id);eq(sl.ex,'abdu');eq(restOf(sl),60);eq(lastSets('abdu').length,3);eq(lastSets('addu').length,2);ok(isWarm('abdu'));
   S.view='train';allOpen=true;render();ok($(`.xf[data-slot="${ab.id}"] h2`).textContent.includes('Adductor / Abductor'));eq($(inp(ab.id,0,'w')).value,'35')});
+// ---------- v38: warm-up switch on the workout card, also in Basic ----------
+test('UI v38: the card menu marks the exercise as warm-up and back, keeps focus, the title shows it; also in Basic',()=>{for(const b of[false,true]){go();S.warm=[];if(b)S.mode='basic';render();click('[data-tools=d8]');const sel='[data-w=warm][data-id=d8]';eq($(sel).getAttribute('aria-pressed'),'false');ok(!$('.xf[data-slot=d8] h2 .tag'));
+  click(sel);ok(isWarm('d8'));eq($('#toast').textContent,'Marked as warm-up.');eq($(sel).getAttribute('aria-pressed'),'true');ok(document.activeElement.matches(sel));ok($('.xf[data-slot=d8] h2 .tag').textContent.includes('Warm-up'));
+  click(sel);ok(!isWarm('d8'));eq($('#toast').textContent,'No longer a warm-up.');ok(!$('.xf[data-slot=d8] h2 .tag'));tools='';S.mode='adv'}});
+test('UI v38: on a swapped card the exercise done today is marked',()=>{go();S.warm=[];pick(slotOf('lat2'),'dumbbell-fly');render();click('[data-tools=lat2]');click('[data-w=warm][data-id=lat2]');ok(isWarm('dumbbell-fly'));ok(!isWarm('lat2'));tools=''});
 let fails=0;
 const log=T.map(([n,f])=>{try{f();return'ok    '+n}catch(e){fails++;return'FAIL  '+n+'\n      '+e.message}});
 $('#root').remove();$('#out').textContent=log.join('\n')+`\n\nRESULT ${T.length-fails}/${T.length} passed`;

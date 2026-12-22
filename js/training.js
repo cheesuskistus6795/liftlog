@@ -25,7 +25,7 @@ function pauseChange(el){const id=el.dataset.rest,day=S.pos,v=+el.value;change((
 let tools='';
 function toolsHTML(slot,n){
   const a=curSession().slots,i=a.indexOf(slot),b=(k,l,s,off)=>`<button class="mini" data-w="${k}" data-id="${slot.id}" aria-label="${esc(`${n}: ${l}`)}"${off?' disabled':''}>${s}</button>`;
-  return `<div class="tools" role="group" aria-label="${esc(n)}">${b('up',tx('move up'),'▲',!i)}${b('down',tx('move down'),'▼',i===a.length-1)}<button class="chip" data-w="dup" data-id="${slot.id}">${tx('Duplicate exercise')}</button><button class="chip" data-w="${entry(slot).skip?'unskip':'skip'}" data-id="${slot.id}">${tx(entry(slot).skip?'Do it after all':'Skip for today')}</button><button class="chip" data-w="rem" data-id="${slot.id}">${tx('Remove exercise')}</button></div>`}
+  return `<div class="tools" role="group" aria-label="${esc(n)}">${b('up',tx('move up'),'▲',!i)}${b('down',tx('move down'),'▼',i===a.length-1)}<button class="chip" data-w="dup" data-id="${slot.id}">${tx('Duplicate exercise')}</button><button class="chip" data-w="${entry(slot).skip?'unskip':'skip'}" data-id="${slot.id}">${tx(entry(slot).skip?'Do it after all':'Skip for today')}</button>${warmBtn(isWarm(activeEx(slot,entry(slot))),`data-w="warm" data-id="${slot.id}"`,esc(`${n}: ${tx('Warm-up')}`))}<button class="chip" data-w="rem" data-id="${slot.id}">${tx('Remove exercise')}</button></div>`}
 const versHTML=(slot,en)=>{const f=famOf(slot.ex);return f.length<2||en.alt?'':`<div class="vers" role="group" aria-label="${tx('Version')}: ${esc(cardName(baseOf(slot.ex)))}">${f.map(v=>`<button data-ver="${v}" data-id="${slot.id}" aria-pressed="${v===slot.ex}">${tx(VLABELS[v])}</button>`).join('')}</div>`};
 /* Folding. Open by themselves: the first unfinished card and every started one (a set ticked or a value typed),
    so two exercises done in turns both stay open. Finished and untouched upcoming cards fold.
@@ -51,7 +51,7 @@ function toggleFold(id){const slot=slotOf(id),k=tkey(slot);
 function cardHTML(slot){
   const en=entry(slot),id=activeEx(slot,en),n=esc(exName(id)),ty=exOf(id).type,mode=turned[tkey(slot)],title=!en.alt&&famOf(id).length>1?esc(cardName(baseOf(id))):n,open=tools===slot.id,full=complete(en);
   if(!cardOpen(slot))return foldedHTML(slot,en,n);
-  return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}>${en.skip?`<p class="skipnote">${tx('Skipped today. It is not saved.')} <button class="chip" data-w="unskip" data-id="${slot.id}">${tx('Do it after all')}</button></p>`:''}<div class="top"><div><h2>${badIn(en)?title:`<button class="ttl" data-fold="${slot.id}" aria-expanded="true" aria-label="${title}: ${tx('Collapse')}">${title}</button>`}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}</h2>
+  return `<div class="xf${mode?' on':''}" data-slot="${slot.id}"><div class="xi"><section class="ex xa"${mode?' inert':''}>${en.skip?`<p class="skipnote">${tx('Skipped today. It is not saved.')} <button class="chip" data-w="unskip" data-id="${slot.id}">${tx('Do it after all')}</button></p>`:''}<div class="top"><div><h2>${badIn(en)?title:`<button class="ttl" data-fold="${slot.id}" aria-expanded="true" aria-label="${title}: ${tx('Collapse')}">${title}</button>`}${en.alt?`<span class="tag">${tx('Swapped')}</span>`:''}${isWarm(id)?`<span class="tag">${tx('Warm-up')}</span>`:''}</h2>
    <p class="meta">${tx(muscleOf(id))} · ${nrOf(id)?esc(nrOf(id))+' · ':''}${pauseHTML(slot,n)}</p>
    ${isBasic()?'':`<button class="dbtn" data-roll="${slot.id}" aria-label="${tx('Roll the dice')}: ${n}"><span class="die" data-die="${slot.id}">${dieFace(en.dice||5)}</span><span>${en.dice?`${en.dice} ${tx('sets')}`:tx('Roll the dice')}</span></button>`}</div>${figHTML(id)}</div>${isBasic()?'':versHTML(slot,en)}
    <div class="cols ${ty?'':'na'}"><span></span><span>${ty?tx('Stack (kg)'):exOf(id).total?tx('Total weight (kg)'):tx('Weight (kg)')}</span>${ty?`<span>${tx('Add-on')}</span>`:''}<span>${tx('Reps')}${goalOf()?`<small class="aim"> (${repsOf({...slot,ex:id})})</small>`:''}</span><span></span></div>${en.sets.map((s,i)=>rowHTML(slot,id,s,i)).join('')}
@@ -103,6 +103,8 @@ function pickVersion(id,v){
 function toolClick(a,id){
   const day=S.pos,slot=slotOf(id),show=x=>{const el=$(`.xf[data-slot="${x}"]`);if(el)el.scrollIntoView({block:'nearest'})};
   if(a==='up'||a==='down'){change(()=>move(dayOf(day).slots,id,a==='up'?-1:1));show(id)}
+  /* v38: a warm-up is marked on its card in the workout too, in Basic as well; it counts for the whole card */
+  else if(a==='warm'){const k=baseOf(activeEx(slot,entry(slot))),on=!isWarm(k);change(()=>{S.warm=S.warm.filter(x=>x!==k);if(on)S.warm.push(k)},tx(on?'Marked as warm-up.':'No longer a warm-up.'));const b=$(`[data-w=warm][data-id="${id}"]`);if(b)b.focus({preventScroll:true})}
   else if(a==='skip'||a==='unskip'){const k=tkey(slot),on=a==='skip';tools='';delete turned[k];foldShut.delete(k);
     if(on)opened.delete(k);
     change(()=>{const en=entry(slot);if(on)en.skip=true;else delete en.skip},tx(on?'Skipped for today.':'Back in the workout.'));

@@ -194,6 +194,8 @@ const TXT={
  "Search exercise, muscle or device":["Übung, Muskel oder Gerät suchen","Chercher exercice, muscle ou appareil"],
  "middle":["mitte","milieu"],
  "inner":["innen","intérieur"],
+ "Marked as warm-up.":["Als Aufwärmen markiert.","Marqué comme échauffement."],
+ "No longer a warm-up.":["Nicht mehr Aufwärmen.","N'est plus un échauffement."],
  "outer":["aussen","extérieur"],
  "upward":["nach oben","vers le haut"],
  "downward":["nach unten","vers le bas"],
