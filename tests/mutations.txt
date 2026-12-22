@@ -226,3 +226,8 @@ js/devices.js @@ a.exs=[...new Set([...a.exs,...d.exs])]; @@
 js/devices.js @@ d.id='g-addu'} @@ }
 js/library.js @@ const many=!fSplit&&!w.length; @@ const many=!fSplit;
 js/library.js @@ many?famOf(i).some(v=>muscleOf(v)===m):muscleOf(i)===m @@ muscleOf(i)===m
+js/training.js @@ ${warmBtn(isWarm(activeEx(slot,entry(slot))),`data-w="warm" data-id="${slot.id}"`,esc(`${n}: ${tx('Warm-up')}`))} @@
+js/training.js @@ ${isWarm(id)?`<span class="tag">${tx('Warm-up')}</span>`:''} @@
+js/training.js @@ const k=baseOf(activeEx(slot,entry(slot))),on=!isWarm(k); @@ const k=baseOf(slot.ex),on=!isWarm(k);
+js/training.js @@ if(on)S.warm.push(k)},tx(on? @@ },tx(on?
+js/training.js @@ const b=$(`[data-w=warm][data-id="${id}"]`);if(b)b.focus({preventScroll:true})} @@ }
